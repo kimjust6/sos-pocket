@@ -1,126 +1,143 @@
 "use server";
 
-import { getProviders } from "next-auth/react";
-import { IUsersDB } from "@/app/common/data/interfaces";
+import { cookies } from "next/headers";
+import PocketBase from "pocketbase";
+import {
+  Collections,
+  TypedPocketBase,
+  UsersRoleOptions,
+} from "@/pocketbase-types";
 
-const BASE_URL = process.env.API_BASE_URL + "api/v1/";
+const POCKETBASE_URL =
+  process.env.PB_TYPEGEN_URL ||
+  process.env.NEXT_PUBLIC_POCKETBASE_URL ||
+  "https://sos-be.jkim.win";
+
+async function getServerPocketBase(): Promise<TypedPocketBase> {
+  const pb = new PocketBase(POCKETBASE_URL) as TypedPocketBase;
+  const cookieStore = await cookies();
+  const authCookie = cookieStore.get("pb_auth");
+
+  if (authCookie) {
+    pb.authStore.loadFromCookie(`pb_auth=${authCookie.value}`);
+  }
+
+  return pb;
+}
 
 /**
  * @name getAllUsers
- * @description gets all users from express backend excluding password hashes
- * @returns array of resole order objects
+ * @description gets all users from PocketBase
+ * @returns object with status and user list
  */
-export async function getAllUsers() {
-  // api call to node.js backend from next.js server side
+export async function getAllUsers(page = 1, limit = 50) {
+  const pb = await getServerPocketBase();
   try {
-    const response = await fetch(BASE_URL + "auth/users/all", {
-      method: "GET",
-      headers: { "Content-Type": "application/json" },
-      cache: "no-store",
+    const result = await pb.collection(Collections.Users).getList(page, limit, {
+      sort: "-created",
     });
 
-    const data = await response.json();
-    return data;
-  } catch (error) {
-    console.error(error);
-    return {};
+    return {
+      status: "ok",
+      data: result.items,
+      totalItems: result.totalItems,
+    };
+  } catch (error: any) {
+    console.error("getAllUsers error:", error);
+    return { status: "error", data: [], message: error?.message };
   }
 }
 
 /**
  * @name registerUser
- * @description register a user on the backend
+ * @description register a user in PocketBase
  * @param userData
  * @returns
  */
 export async function registerUser(userData: any) {
-  let user: IUsersDB = {
-    email: userData?.email,
-    password: userData?.password1 ?? userData?.password,
-    image: userData?.image ?? null,
-    fName: userData?.fName,
-    lName: userData?.lName,
-    role: "user",
-    orders: [],
-    phone: null,
-    forgotPasswordToken: null,
-    forgotPasswordTokenExpiration: null,
-    verifyToken: null,
-    verifyTokenExpiration: null,
-    isVerified: false,
-    provider: userData.provider,
-    tocAccepted: userData.tocAccepted,
-  };
+  const pb = await getServerPocketBase();
+  const password = userData?.password1 ?? userData?.password;
+  const fullName = [userData?.fName, userData?.lName]
+    .filter(Boolean)
+    .join(" ")
+    .trim();
 
   try {
-    const response = await fetch(BASE_URL + "auth/users/register", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      cache: "no-store",
-      body: JSON.stringify(user),
+    const record = await pb.collection(Collections.Users).create({
+      email: userData?.email,
+      password,
+      passwordConfirm: password,
+      name: fullName || userData?.name || "",
+      emailVisibility: true,
+      role: UsersRoleOptions.user,
+      phone: userData?.phone || undefined,
+      toc_accepted: Boolean(userData?.tocAccepted),
     });
 
-    const data = await response.json();
-    return data;
-  } catch (error) {
-    console.error(error);
-    return {};
+    return { status: "ok", data: record };
+  } catch (error: any) {
+    console.error("registerUser error:", error);
+    return {
+      status: "error",
+      message: error?.message || "Registration failed",
+    };
   }
 }
 
 /**
  * @name loginUser
- * @description get user data
- * @param userData
+ * @description authenticate user with PocketBase
+ * @param userEmail
+ * @param userPassword
  * @returns
  */
 export async function loginUser(userEmail: string, userPassword: string) {
+  const pb = await getServerPocketBase();
   try {
-    const response = await fetch(BASE_URL + "auth/users/login", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      cache: "no-store",
-      body: JSON.stringify({
-        email: userEmail,
-        password: userPassword,
-        provider: "credentials",
-      }),
-    });
+    const authData = await pb
+      .collection(Collections.Users)
+      .authWithPassword(userEmail, userPassword);
 
-    const data = await response.json();
-    return data;
-  } catch (error) {
-    console.error(error);
-    return {};
+    return {
+      status: "ok",
+      data: authData.record,
+      token: authData.token,
+    };
+  } catch (error: any) {
+    console.error("loginUser error:", error);
+    return { status: "error", message: error?.message || "Login failed" };
   }
 }
 
 /**
  * @name getOauthUser
- * @description get oauth user data
- * @param userData
+ * @description get current authenticated user or lookup user by email in PocketBase
+ * @param userEmail
+ * @param provider
  * @returns
  */
-export async function getOauthUser(userEmail: string, provider: string) {
+export async function getOauthUser(userEmail: string, provider?: string) {
+  const pb = await getServerPocketBase();
   try {
-    const response = await fetch(
-      BASE_URL +
-        "auth/users/session?" +
-        new URLSearchParams({ email: userEmail, provider: provider }),
-      {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-          "x-auth-token": process.env.X_AUTH_TOKEN as string,
-        },
-        cache: "no-store",
-      }
-    );
+    if (
+      pb.authStore.isValid &&
+      pb.authStore.record &&
+      (!userEmail || pb.authStore.record.email === userEmail)
+    ) {
+      return { status: "ok", data: pb.authStore.record };
+    }
 
-    const data = await response.json();
-    return data;
-  } catch (error) {
-    console.error(error);
-    return {};
+    if (!userEmail) {
+      return { status: "error", message: "Email is required" };
+    }
+
+    const user = await pb
+      .collection(Collections.Users)
+      .getFirstListItem(`email = "${userEmail}"`);
+
+    return { status: "ok", data: user };
+  } catch (error: any) {
+    console.error("getOauthUser error:", error);
+    return { status: "error", message: error?.message || "User not found" };
   }
 }

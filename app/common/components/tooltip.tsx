@@ -18,8 +18,7 @@ export default function Tooltip({
           {children}
           <span
             className={`flex items-center outline-1 outline outline-stone-200 fixed whitespace-nowrap 
-                            left-12 scale-0 transition-all rounded bg-zinc-800 p-2 text-xs text-white group-hover:scale-100 ${classNames}`}
-          >
+                            left-12 scale-0 transition-all rounded bg-zinc-800 p-2 text-xs text-white group-hover:scale-100 ${classNames}`}>
             {tip}
           </span>
         </div>

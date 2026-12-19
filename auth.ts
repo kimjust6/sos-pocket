@@ -38,8 +38,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
         const response = await loginUser(email ?? "", password ?? "");
 
-        if (response?.status === "ok") {
-          return response?.data;
+        if (response?.status === "ok" && response?.data) {
+          return response.data as any;
         } else {
           return null;
         }
@@ -103,7 +103,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         const response = await registerUser(userData);
         if (
           response?.status === "ok" ||
-          response?.error?.message.includes("already exists.")
+          response?.message?.includes("already exists")
         ) {
           return true;
         } else {
@@ -138,15 +138,16 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         try {
           // Note: using user.email here. ensure typings or casting.
           const value = await getOauthUser(user.email, account.provider);
-          if (value?.status == "ok") {
+          if (value?.status == "ok" && value.data) {
+            const data = value.data as any;
             const nice = {
               ...token,
               id: user.id,
-              fName: value.data.fName,
-              lName: value.data.lName,
-              name: value.data.name,
-              role: value.data.role,
-              token: value.data.token,
+              fName: data.fName ?? data.name,
+              lName: data.lName ?? "",
+              name: data.name,
+              role: data.role,
+              token: data.token,
               provider: account.provider,
             };
             return nice;

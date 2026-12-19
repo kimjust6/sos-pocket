@@ -1,23 +1,45 @@
 "use server";
 
-import { auth } from "@/auth";
+import { cookies } from "next/headers";
+import PocketBase from "pocketbase";
 import { IAddress, IResoleInfo } from "@/app/common/data/interfaces";
-import { getPocketBase } from "@/app/common/services/pocketbase.service";
-import { Collections, ResoleItemsStatusOptions } from "@/pocketbase-types";
+import {
+  AddressesTypeOptions,
+  Collections,
+  ResoleItemsStatusOptions,
+  TypedPocketBase,
+} from "@/pocketbase-types";
+
+const POCKETBASE_URL =
+  process.env.PB_TYPEGEN_URL ||
+  process.env.NEXT_PUBLIC_POCKETBASE_URL ||
+  "https://sos-be.jkim.win";
+
+async function getServerPocketBase(): Promise<TypedPocketBase> {
+  const pb = new PocketBase(POCKETBASE_URL) as TypedPocketBase;
+  const cookieStore = await cookies();
+  const authCookie = cookieStore.get("pb_auth");
+
+  if (authCookie) {
+    pb.authStore.loadFromCookie(`pb_auth=${authCookie.value}`);
+  }
+
+  return pb;
+}
 
 /**
  * @name getAllResoleOrders
  * @description gets all resole orders from PocketBase
- * @returns array of resole order objects
+ * @returns paginated resole order list
  */
 export async function getAllResoleOrders(page: number, limit: number) {
-  const pb = getPocketBase();
+  const pb = await getServerPocketBase();
   try {
     const result = await pb
       .collection(Collections.Orders)
       .getList(page, limit, {
         sort: "-created",
-        expand: "shoes", // Assuming 'shoes' relation exists
+        expand: "shoes,shipping_address",
       });
     return result;
   } catch (error) {
@@ -26,32 +48,10 @@ export async function getAllResoleOrders(page: number, limit: number) {
   }
 }
 
-import { cookies } from "next/headers";
-import PocketBase from "pocketbase";
-
-export async function getUserOrders(userId: string, provider: string) {
-  // Create a new instance per request to avoid singleton state issues on server
-  const pb = new PocketBase(
-    process.env.NEXT_PUBLIC_POCKETBASE_URL || "https://sos-be.jkim.win"
-  );
-
-  const cookieStore = await cookies();
-  const authCookie = cookieStore.get("pb_auth");
-
-  if (authCookie) {
-    pb.authStore.loadFromCookie(`pb_auth=${authCookie.value}`);
-  }
-
-  // Debug to confirm auth state on server
-  console.log(
-    "Server PB Auth Valid?",
-    pb.authStore.isValid,
-    "User:",
-    pb.authStore.model?.id
-  );
+export async function getUserOrders(userId: string, _provider?: string) {
+  const pb = await getServerPocketBase();
 
   try {
-    // Filter by user relation ID
     const result = await pb.collection(Collections.Orders).getList(1, 50, {
       filter: `user = "${userId}"`,
       sort: "-created",
@@ -59,7 +59,7 @@ export async function getUserOrders(userId: string, provider: string) {
     });
     return result;
   } catch (error) {
-    console.error("getUserResoleOrders error:", error);
+    console.error("getUserOrders error:", error);
     return { items: [], totalItems: 0 };
   }
 }
@@ -69,17 +69,7 @@ export async function getUserOrders(userId: string, provider: string) {
  * @param orderID the id of the order being requested
  */
 export async function getUserResoleOrdersByID(orderID: string): Promise<any> {
-  // Create a new instance per request to avoid singleton state issues on server
-  const pb = new PocketBase(
-    process.env.NEXT_PUBLIC_POCKETBASE_URL || "https://sos-be.jkim.win"
-  );
-
-  const cookieStore = await cookies();
-  const authCookie = cookieStore.get("pb_auth");
-
-  if (authCookie) {
-    pb.authStore.loadFromCookie(`pb_auth=${authCookie.value}`);
-  }
+  const pb = await getServerPocketBase();
 
   try {
     const record = await pb.collection(Collections.Orders).getOne(orderID, {
@@ -94,13 +84,10 @@ export async function getUserResoleOrdersByID(orderID: string): Promise<any> {
 
 /**
  * @name getMultiShoesByOrder
- * @description Helper to get shoe details if they weren't expanded.
- * With PB expand, this is often unnecessary, but kept for compatibility or deep fetching.
+ * @description Extract expanded shoe details from orders, or fetch from resole_items if needed.
  */
 export async function getMultiShoesByOrder(orders: any[]) {
-  // In PB, we use expand. If orders already have expanded shoes, return them.
-  // This function might need to extract them from the expand property.
-  const shoes = [];
+  const shoes: any[] = [];
   for (const order of orders) {
     if (order.expand?.shoes) {
       shoes.push(
@@ -116,57 +103,200 @@ export async function getMultiShoesByOrder(orders: any[]) {
 /**
  * @name postResoleOrder
  * @description create a resole order in PocketBase
- * @param order order object
  */
 export async function postResoleOrder(
   shoeAddress: IAddress,
   shoes: IResoleInfo[]
 ) {
-  const session: any = await auth();
-  const pb = getPocketBase();
+  const pb = await getServerPocketBase();
+  const userId = pb.authStore.record?.id;
+  const createdShoeIds: string[] = [];
 
   try {
-    // 1. Create Shoe Records first
-    const shoeIds: string[] = [];
+    // 1. Create ResoleItem records first
     for (const shoe of shoes) {
-      const shoeData = {
-        size: shoe.size, // Ensure type matches (number vs string)
+      const shoeData: Record<string, any> = {
+        size: Number(shoe.size) || shoe.size,
         manufacturer: shoe.manufacturer,
         model: shoe.model,
         service_type: shoe.serviceType,
-        addons: "", // Map addons if needed
-        image: shoe.image, // Assuming this is a file ID or URL handled correctly
-        location: "Missisauga",
+        addons: "",
+        location: "Mississauga",
         status: ResoleItemsStatusOptions["Ordered"],
+        ...(userId ? { user: userId } : {}),
+        ...(shoe.image ? { image: shoe.image } : {}),
       };
       const record = await pb
         .collection(Collections.ResoleItems)
         .create(shoeData);
-      shoeIds.push(record.id);
+      createdShoeIds.push(record.id);
     }
 
-    // 2. Create Order Record
-    const orderData = {
-      first_name: shoeAddress.fName,
-      last_name: shoeAddress.lName,
-      email: shoeAddress.email,
-      street_address: shoeAddress.address,
-      city: shoeAddress.city,
-      province: shoeAddress.province,
-      postal_code: shoeAddress.postal.replace(/\s/g, ""),
-      country: "Canada",
-      phone: shoeAddress.phone,
-      status: "Order Received",
+    // 2. Create shipping address record if user is authenticated
+    let shippingAddressId: string | undefined;
+    if (userId) {
+      try {
+        const addressRecord = await pb
+          .collection(Collections.Addresses)
+          .create({
+            user: userId,
+            type: AddressesTypeOptions.shipping,
+            first_name: shoeAddress.fName,
+            last_name: shoeAddress.lName,
+            phone: shoeAddress.phone,
+            street_line1: shoeAddress.address,
+            street_line2: shoeAddress.apartment || "",
+            city: shoeAddress.city,
+            province: shoeAddress.province,
+            postal_code: shoeAddress.postal.replace(/\s/g, ""),
+            country: "Canada",
+          });
+        shippingAddressId = addressRecord.id;
+      } catch (addrErr) {
+        console.warn("Could not create shipping address record:", addrErr);
+      }
+    }
+
+    // 3. Create Order record
+    const orderData: Record<string, any> = {
+      order_status: "Order Received",
+      payment_status: "Pending",
       delivery_type: "Pickup",
-      user: session?.user?.id, // Link to user if possible
-      shoes: shoeIds, // Assuming 'shoes' relation field exists (array of Relation)
-      // subtotals?
+      ...(userId ? { user: userId } : {}),
+      ...(shippingAddressId ? { shipping_address: shippingAddressId } : {}),
+      shoes: createdShoeIds,
+      order_notes: {
+        first_name: shoeAddress.fName,
+        last_name: shoeAddress.lName,
+        email: shoeAddress.email,
+        phone: shoeAddress.phone,
+        street_address: shoeAddress.address,
+        apartment: shoeAddress.apartment || "",
+        city: shoeAddress.city,
+        province: shoeAddress.province,
+        postal_code: shoeAddress.postal.replace(/\s/g, ""),
+        country: "Canada",
+      },
     };
 
     const order = await pb.collection(Collections.Orders).create(orderData);
     return order;
   } catch (error) {
     console.error("postResoleOrder error:", error);
+    // Roll back created resole items if order creation failed
+    for (const shoeId of createdShoeIds) {
+      try {
+        await pb.collection(Collections.ResoleItems).delete(shoeId);
+      } catch (cleanupErr) {
+        console.error("Failed to cleanup resole item:", shoeId, cleanupErr);
+      }
+    }
     return {};
+  }
+}
+
+/**
+ * @name updateResoleOrderById
+ * @description update an order in PocketBase by ID
+ */
+export async function updateResoleOrderById(
+  orderID: string,
+  data: Record<string, any>
+) {
+  const pb = await getServerPocketBase();
+  try {
+    const record = await pb
+      .collection(Collections.Orders)
+      .update(orderID, data);
+    return { status: "success", data: record };
+  } catch (error: any) {
+    console.error("updateResoleOrderById error:", error);
+    return { status: "error", message: error?.message || "Update failed" };
+  }
+}
+
+/**
+ * @name deleteResoleOrderById
+ * @description delete an order and its associated resole items in PocketBase
+ */
+export async function deleteResoleOrderById(orderID: string) {
+  const pb = await getServerPocketBase();
+  try {
+    await pb.collection(Collections.Orders).delete(orderID);
+    return { status: "success" };
+  } catch (error: any) {
+    console.error("deleteResoleOrderById error:", error);
+    return { status: "error", message: error?.message || "Delete failed" };
+  }
+}
+
+/**
+ * @name getAllResoleShoes
+ * @description gets all resole items from PocketBase
+ */
+export async function getAllResoleShoes(page = 1, limit = 50) {
+  const pb = await getServerPocketBase();
+  try {
+    const result = await pb
+      .collection(Collections.ResoleItems)
+      .getList(page, limit, { sort: "-created" });
+    return {
+      status: "success",
+      data: result.items,
+      totalItems: result.totalItems,
+    };
+  } catch (error: any) {
+    console.error("getAllResoleShoes error:", error);
+    return { status: "error", data: [], message: error?.message };
+  }
+}
+
+/**
+ * @name getResoleShoeById
+ * @description gets a single resole item by ID from PocketBase
+ */
+export async function getResoleShoeById(shoeID: string) {
+  const pb = await getServerPocketBase();
+  try {
+    const record = await pb.collection(Collections.ResoleItems).getOne(shoeID);
+    return { status: "success", data: record };
+  } catch (error: any) {
+    console.error("getResoleShoeById error:", error);
+    return { status: "error", message: error?.message || "Not found" };
+  }
+}
+
+/**
+ * @name updateResoleShoeById
+ * @description updates a single resole item by ID in PocketBase
+ */
+export async function updateResoleShoeById(
+  shoeID: string,
+  data: Record<string, any>
+) {
+  const pb = await getServerPocketBase();
+  try {
+    const record = await pb
+      .collection(Collections.ResoleItems)
+      .update(shoeID, data);
+    return { status: "success", data: record };
+  } catch (error: any) {
+    console.error("updateResoleShoeById error:", error);
+    return { status: "error", message: error?.message || "Update failed" };
+  }
+}
+
+/**
+ * @name deleteResoleShoeById
+ * @description deletes a single resole item by ID in PocketBase
+ */
+export async function deleteResoleShoeById(shoeID: string) {
+  const pb = await getServerPocketBase();
+  try {
+    await pb.collection(Collections.ResoleItems).delete(shoeID);
+    return { status: "success" };
+  } catch (error: any) {
+    console.error("deleteResoleShoeById error:", error);
+    return { status: "error", message: error?.message || "Delete failed" };
   }
 }
