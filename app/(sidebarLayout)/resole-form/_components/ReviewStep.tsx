@@ -161,7 +161,7 @@ export function ReviewStep({ values, onEditStep }: ReviewStepProps) {
       </Card>
 
       {/* Inspection & Payment Reassurance */}
-      <div className="flex items-start gap-3 rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-4 text-sm">
+      <div className="flex items-start gap-3 rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-4 text-sm">
         <ShieldCheck className="h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400 mt-0.5" />
         <div className="space-y-1">
           <p className="font-medium text-foreground">

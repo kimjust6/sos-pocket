@@ -30,8 +30,10 @@ export function LandingHeader() {
       <div className="mx-auto flex h-16 max-w-7xl 3xl:max-w-[1800px] items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link
           href="/"
-          className="flex items-center gap-2 font-bold tracking-tight">
-          <Mountain className="h-5 w-5 text-primary" />
+          className="flex items-center gap-2.5 font-bold tracking-tight">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-summit text-white shadow-sm">
+            <Mountain className="h-4 w-4" />
+          </div>
           <span className="text-base font-bold">SOS Resoles</span>
         </Link>
 
@@ -55,7 +57,7 @@ export function LandingHeader() {
               {isAuthenticated ? "My Orders" : "Log in"}
             </Link>
           </Button>
-          <Button asChild size="sm" className="gap-1.5">
+          <Button asChild variant="gradient" size="sm" className="gap-1.5">
             <Link href="/resole-form">
               Start Resole
               <ArrowRight className="h-4 w-4" />
@@ -76,8 +78,10 @@ export function LandingHeader() {
             </SheetTrigger>
             <SheetContent side="right" className="w-72">
               <SheetHeader className="text-left">
-                <SheetTitle className="flex items-center gap-2">
-                  <Mountain className="h-5 w-5 text-primary" />
+                <SheetTitle className="flex items-center gap-2.5">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-summit text-white shadow-sm">
+                    <Mountain className="h-4 w-4" />
+                  </div>
                   SOS Resoles
                 </SheetTitle>
               </SheetHeader>
@@ -92,7 +96,7 @@ export function LandingHeader() {
                   </a>
                 ))}
                 <div className="my-2 border-t" />
-                <Button asChild className="w-full gap-2">
+                <Button asChild variant="gradient" className="w-full gap-2">
                   <Link
                     href="/resole-form"
                     onClick={() => setMobileMenuOpen(false)}>

@@ -105,7 +105,7 @@ export function OrderSummaryRail({
                       <FileThumbnail
                         file={(shoe.imageFiles || [])[0] as File | undefined}
                         alt="Pair thumbnail"
-                        className="h-9 w-9 rounded-md"
+                        className="h-9 w-9"
                         iconClassName="h-4 w-4"
                       />
                       <div className="min-w-0">

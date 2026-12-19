@@ -91,7 +91,7 @@ export function DeliveryStep({
                     aria-checked={deliveryType === "Shipping"}
                     onClick={() => form.setValue("deliveryType", "Shipping")}
                     className={cn(
-                      "flex items-center justify-between gap-2 rounded-xl border p-4 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                      "flex cursor-pointer items-center justify-between gap-2 rounded-lg border p-4 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                       deliveryType === "Shipping"
                         ? "border-primary bg-primary/[0.04] ring-1 ring-primary shadow-sm"
                         : "border-border bg-card hover:border-primary/40 hover:bg-muted/40"
@@ -150,7 +150,7 @@ export function DeliveryStep({
                       ]);
                     }}
                     className={cn(
-                      "flex items-center justify-between gap-2 rounded-xl border p-4 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                      "flex cursor-pointer items-center justify-between gap-2 rounded-lg border p-4 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                       deliveryType === "Pickup"
                         ? "border-primary bg-primary/[0.04] ring-1 ring-primary shadow-sm"
                         : "border-border bg-card hover:border-primary/40 hover:bg-muted/40"
@@ -325,7 +325,7 @@ export function DeliveryStep({
 
           <CardContent>
             {!isAuthenticated ? (
-              <div className="flex flex-col items-center justify-center rounded-xl border border-dashed bg-muted/20 p-6 text-center space-y-3">
+              <div className="flex flex-col items-center justify-center rounded-lg border border-dashed bg-muted/20 p-6 text-center space-y-3">
                 <MapPin className="h-7 w-7 text-muted-foreground" />
                 <div className="space-y-1">
                   <p className="text-sm font-medium">
@@ -344,7 +344,7 @@ export function DeliveryStep({
                 </Button>
               </div>
             ) : savedAddresses.length === 0 ? (
-              <div className="flex flex-col items-center justify-center rounded-xl border border-dashed bg-muted/20 p-6 text-center space-y-3">
+              <div className="flex flex-col items-center justify-center rounded-lg border border-dashed bg-muted/20 p-6 text-center space-y-3">
                 <MapPin className="h-7 w-7 text-muted-foreground" />
                 <div className="space-y-1">
                   <p className="text-sm font-medium">No saved addresses yet</p>
@@ -382,7 +382,7 @@ export function DeliveryStep({
                         }
                       }}
                       className={cn(
-                        "group relative flex cursor-pointer flex-col justify-between rounded-xl border p-4 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                        "group relative flex cursor-pointer flex-col justify-between rounded-lg border p-4 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                         isSelected
                           ? "border-primary bg-primary/[0.04] ring-1 ring-primary shadow-sm"
                           : "border-border bg-card hover:border-primary/40 hover:bg-muted/40"

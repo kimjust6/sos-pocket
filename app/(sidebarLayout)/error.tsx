@@ -27,7 +27,7 @@ export default function SidebarLayoutError({
     <div className="flex min-h-[60vh] w-full items-center justify-center p-4">
       <Card className="w-full max-w-md text-center">
         <CardHeader className="space-y-2">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-destructive/10 text-destructive">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-lg bg-destructive/10 text-destructive">
             <AlertTriangle className="h-6 w-6" />
           </div>
           <CardTitle>Unable to load this page</CardTitle>

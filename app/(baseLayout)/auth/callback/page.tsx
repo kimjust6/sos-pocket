@@ -1,9 +1,11 @@
 "use client";
 
 import { Suspense, useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { authenticateWithGoogle } from "@/services/pocketbase.service";
 import Spinner from "@/components/shared/spinner";
+import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/use-toast";
 
 function AuthCallbackContent() {
@@ -69,11 +71,9 @@ function AuthCallbackContent() {
     return (
       <section className="h-full w-full flex flex-col items-center justify-center gap-4">
         <p className="text-destructive text-lg">{error}</p>
-        <button
-          onClick={() => router.push("/auth/login")}
-          className="underline hover:text-primary">
-          Return to login
-        </button>
+        <Button asChild variant="link">
+          <Link href="/auth/login">Return to login</Link>
+        </Button>
       </section>
     );
   }

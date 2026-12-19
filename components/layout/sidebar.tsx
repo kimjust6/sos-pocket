@@ -1,6 +1,6 @@
 "use client";
 
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import {
   Tooltip,
@@ -87,26 +87,22 @@ const Sidebar = () => {
           <>
             <Separator className="my-4" />
             {sidebar ? (
-              <button
-                className={cn(
-                  buttonVariants({ variant: "ghost" }),
-                  "hover:bg-transparent hover:underline justify-start"
-                )}
+              <Button
+                variant="ghost"
+                className="justify-start hover:bg-transparent hover:underline"
                 onClick={handleLogout}>
                 <IoLogOutOutline />
                 <span className="ml-3">Sign Out</span>
-              </button>
+              </Button>
             ) : (
               <Tooltip delayDuration={0}>
                 <TooltipTrigger asChild>
-                  <button
-                    className={cn(
-                      buttonVariants({ variant: "ghost" }),
-                      "hover:bg-transparent hover:underline justify-start"
-                    )}
+                  <Button
+                    variant="ghost"
+                    className="w-fit justify-start hover:bg-transparent hover:underline"
                     onClick={handleLogout}>
                     <IoLogOutOutline />
-                  </button>
+                  </Button>
                 </TooltipTrigger>
                 <TooltipContent side="right">
                   <p>Sign Out</p>

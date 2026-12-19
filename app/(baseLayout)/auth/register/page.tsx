@@ -229,7 +229,7 @@ export function RegisterForm() {
                       <DialogTrigger asChild>
                         <button
                           type="button"
-                          className="font-medium text-foreground underline underline-offset-2">
+                          className="cursor-pointer font-medium text-foreground underline underline-offset-2">
                           Terms of Service
                         </button>
                       </DialogTrigger>

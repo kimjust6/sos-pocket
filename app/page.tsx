@@ -1,3 +1,4 @@
+import Footer from "@/components/layout/footer";
 import { LandingHeader } from "@/components/landing/LandingHeader";
 import {
   Accordion,
@@ -135,7 +136,7 @@ const Home = () => {
     <div className="flex min-h-screen w-full flex-col bg-background text-foreground scroll-smooth">
       <LandingHeader />
 
-      <main className="flex-1">
+      <main className="flex-1 bg-gradient-to-b from-primary/[0.03] via-muted/20 to-muted/30">
         {/* Hero Section */}
         <section className="border-b py-12 sm:py-20">
           <div className="mx-auto max-w-7xl 3xl:max-w-[1800px] px-4 sm:px-6 lg:px-8">
@@ -161,6 +162,7 @@ const Home = () => {
                 <div className="flex flex-wrap items-center gap-3">
                   <Button
                     asChild
+                    variant="gradient"
                     size="lg"
                     className="group h-12 px-7 text-base font-semibold">
                     <Link href="/resole-form">
@@ -198,7 +200,7 @@ const Home = () => {
 
               {/* Hero Photo */}
               <div className="lg:col-span-6">
-                <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border bg-muted shadow-xl">
+                <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl border bg-muted shadow-xl">
                   <Image
                     src="/images/hero-climbing-shoe.webp"
                     alt="Climber edging on rock in a resoled climbing shoe"
@@ -252,7 +254,7 @@ const Home = () => {
                   key={service.title}
                   className={`flex flex-col justify-between transition-shadow hover:shadow-md ${
                     service.featured
-                      ? "border-primary/50 bg-primary/[0.04] shadow-md"
+                      ? "border-primary/50 bg-gradient-summit-subtle shadow-sm"
                       : ""
                   }`}>
                   <CardHeader>
@@ -260,7 +262,7 @@ const Home = () => {
                       <div
                         className={`flex h-10 w-10 items-center justify-center rounded-lg ${
                           service.featured
-                            ? "bg-primary text-primary-foreground shadow-sm"
+                            ? "bg-gradient-summit text-white shadow-sm"
                             : "bg-primary/10 text-primary"
                         }`}>
                         <service.icon className="h-5 w-5" />
@@ -283,7 +285,7 @@ const Home = () => {
                   <CardFooter>
                     <Button
                       asChild
-                      variant={service.featured ? "default" : "outline"}
+                      variant={service.featured ? "gradient" : "outline"}
                       className="w-full gap-2">
                       <Link href="/resole-form">
                         Select {service.title}
@@ -318,7 +320,7 @@ const Home = () => {
                       className="absolute left-14 top-6 hidden h-px w-[calc(100%-2.5rem)] bg-border lg:block"
                     />
                   )}
-                  <div className="relative z-10 mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-primary text-base font-bold text-primary-foreground shadow-sm">
+                  <div className="relative z-10 mb-4 flex h-12 w-12 items-center justify-center rounded-lg bg-gradient-summit text-base font-bold text-white shadow-sm">
                     {item.step}
                   </div>
                   <h3 className="font-semibold">{item.title}</h3>
@@ -390,7 +392,7 @@ const Home = () => {
             <Accordion
               type="single"
               collapsible
-              className="rounded-xl border bg-card px-5">
+              className="rounded-lg border bg-card px-5">
               {faqs.map((faq, index) => (
                 <AccordionItem
                   key={faq.question}
@@ -425,7 +427,7 @@ const Home = () => {
                   asChild
                   size="lg"
                   variant="secondary"
-                  className="group h-12 shrink-0 bg-white px-7 text-base font-semibold text-foreground hover:bg-white/90">
+                  className="group h-12 shrink-0 bg-white px-7 text-base font-semibold text-slate-900 hover:bg-white/90">
                   <Link href="/resole-form">
                     Start Your Order
                     <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1 motion-reduce:transition-none" />
@@ -437,35 +439,7 @@ const Home = () => {
         </section>
       </main>
 
-      {/* Footer */}
-      <footer className="border-t bg-muted/30">
-        <div className="mx-auto flex max-w-7xl 3xl:max-w-[1800px] flex-col items-center justify-between gap-4 px-4 py-8 text-sm text-muted-foreground sm:flex-row sm:px-6 lg:px-8">
-          <div className="flex items-center gap-2 font-semibold text-foreground">
-            <Mountain className="h-4 w-4 text-primary" />
-            <span>Summit Outdoor Store</span>
-          </div>
-          <nav aria-label="Footer" className="flex flex-wrap gap-6">
-            <a href="#services" className="hover:text-foreground">
-              Services
-            </a>
-            <a href="#how-it-works" className="hover:text-foreground">
-              How It Works
-            </a>
-            <a href="#faq" className="hover:text-foreground">
-              FAQ
-            </a>
-            <Link href="/resole-form" className="hover:text-foreground">
-              Resole Form
-            </Link>
-            <Link href="/store" className="hover:text-foreground">
-              Store
-            </Link>
-          </nav>
-          <span className="text-xs">
-            © {new Date().getFullYear()} Summit Outdoor Store
-          </span>
-        </div>
-      </footer>
+      <Footer />
     </div>
   );
 };

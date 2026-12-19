@@ -52,7 +52,7 @@ export function MultiImageDropzone({
         <div
           {...getRootProps()}
           className={cn(
-            "flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-border bg-muted/20 px-4 py-6 text-center transition-colors hover:bg-muted/40",
+            "flex cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed border-border bg-muted/20 px-4 py-6 text-center transition-colors hover:bg-muted/40",
             isFocused && "border-primary ring-1 ring-primary",
             isDragAccept && "border-primary bg-primary/5",
             isDragReject && "border-destructive bg-destructive/5",
@@ -84,7 +84,7 @@ export function MultiImageDropzone({
                 type="button"
                 aria-label={`Remove photo ${idx + 1}`}
                 onClick={() => handleRemove(idx)}
-                className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-background/90 text-foreground shadow-sm transition-transform hover:scale-105 hover:bg-destructive hover:text-destructive-foreground">
+                className="absolute right-1 top-1 flex h-5 w-5 cursor-pointer items-center justify-center rounded-full bg-background/90 text-foreground shadow-sm transition-transform hover:scale-105 hover:bg-destructive hover:text-destructive-foreground">
                 <X className="h-3 w-3" />
               </button>
             </div>

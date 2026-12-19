@@ -26,7 +26,7 @@ export default function GlobalError({
     <div className="flex min-h-screen w-full items-center justify-center bg-background p-4">
       <Card className="w-full max-w-md text-center">
         <CardHeader className="space-y-2">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-destructive/10 text-destructive">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-lg bg-destructive/10 text-destructive">
             <AlertTriangle className="h-6 w-6" />
           </div>
           <CardTitle>Something went wrong</CardTitle>

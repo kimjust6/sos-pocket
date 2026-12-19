@@ -14,7 +14,7 @@ export default function NotFound() {
     <div className="flex min-h-screen w-full items-center justify-center bg-background p-4">
       <Card className="w-full max-w-md text-center">
         <CardHeader className="space-y-2">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-lg bg-primary/10 text-primary">
             <Mountain className="h-6 w-6" />
           </div>
           <CardTitle className="text-5xl font-bold tracking-tight">

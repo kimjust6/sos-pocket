@@ -76,7 +76,7 @@ export function AuthPromptCard({
     <div className="mx-auto flex min-h-[65vh] max-w-md items-center justify-center px-4">
       <Card className="w-full text-center">
         <CardHeader className="space-y-2">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-lg bg-primary/10 text-primary">
             {icon}
           </div>
           <CardTitle>{title}</CardTitle>

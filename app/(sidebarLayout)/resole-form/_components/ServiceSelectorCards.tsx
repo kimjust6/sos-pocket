@@ -38,7 +38,7 @@ export function ServiceSelectorCards({
                     aria-checked={isSelected}
                     onClick={() => onChange(service.name)}
                     className={cn(
-                      "relative flex flex-col justify-between rounded-xl border p-3.5 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                      "relative flex cursor-pointer flex-col justify-between rounded-lg border p-3.5 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                       isSelected
                         ? "border-primary bg-gradient-summit-subtle ring-1 ring-primary shadow-sm"
                         : "border-border bg-card hover:border-primary/40 hover:bg-muted/40"
