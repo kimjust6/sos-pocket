@@ -1,7 +1,7 @@
 "use client";
 
-import { ThemeToggle } from "@/app/common/components/themeToggle";
-import { isAuthenticated } from "@/app/common/services/pocketbase.service";
+import { ThemeToggle } from "@/components/shared/themeToggle";
+import { isAuthenticated } from "@/services/pocketbase.service";
 import {
   Accordion,
   AccordionContent,

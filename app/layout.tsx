@@ -1,5 +1,4 @@
-import Provider from "@/app/common/components/SessionProvider";
-import { ThemeProvider } from "@/app/common/components/ThemeProvider";
+import { ThemeProvider } from "@/components/shared/ThemeProvider";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { fontSans } from "@/lib/fonts";
@@ -28,7 +27,7 @@ export default function RootLayout({
         )}>
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
           <TooltipProvider>
-            <Provider>{children}</Provider>
+            {children}
             <Toaster />
           </TooltipProvider>
         </ThemeProvider>

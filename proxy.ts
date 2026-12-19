@@ -1,14 +1,13 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import PocketBase from "pocketbase";
+import { POCKETBASE_URL } from "@/lib/pocketbase-config";
 
 export async function proxy(request: NextRequest) {
   const { nextUrl } = request;
 
   // Initialize PocketBase with the cookie from the request
-  const pb = new PocketBase(
-    process.env.PB_TYPEGEN_URL || "https://sos-be.jkim.win"
-  );
+  const pb = new PocketBase(POCKETBASE_URL);
   const authCookie = request.cookies.get("pb_auth")?.value;
 
   if (authCookie) {
@@ -16,7 +15,7 @@ export async function proxy(request: NextRequest) {
   }
 
   const isLoggedIn = pb.authStore.isValid;
-  const user = pb.authStore.model;
+  const user = pb.authStore.record;
 
   // Protected routes
   if (

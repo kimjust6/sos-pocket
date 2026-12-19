@@ -1,10 +1,10 @@
 "use client";
 
-import Spinner from "@/app/common/components/spinner";
+import Spinner from "@/components/shared/spinner";
 import {
   confirmPasswordReset,
   requestPasswordReset,
-} from "@/app/common/services/pocketbase.service";
+} from "@/services/pocketbase.service";
 import { Button } from "@/components/ui/button";
 import {
   Card,

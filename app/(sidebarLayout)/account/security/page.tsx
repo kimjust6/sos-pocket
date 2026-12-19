@@ -1,11 +1,11 @@
 "use client";
-import { ProfileAvatar } from "@/app/common/components/profile-avatar";
+import { ProfileAvatar } from "@/components/shared/profile-avatar";
 import React, { useEffect, useState, useRef } from "react";
 import {
   getCurrentUser,
   onAuthStateChange,
   getPocketBase,
-} from "@/app/common/services/pocketbase.service";
+} from "@/services/pocketbase.service";
 import { UsersResponse } from "@/pocketbase-types";
 import { Button } from "@/components/ui/button";
 import {

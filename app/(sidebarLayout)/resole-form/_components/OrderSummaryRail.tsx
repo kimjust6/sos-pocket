@@ -1,6 +1,6 @@
 "use client";
 
-import Spinner from "@/app/common/components/spinner";
+import Spinner from "@/components/shared/spinner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {

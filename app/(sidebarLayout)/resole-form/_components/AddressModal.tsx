@@ -1,11 +1,8 @@
 "use client";
 
-import Spinner from "@/app/common/components/spinner";
-import { provinces } from "@/app/common/data/data";
-import {
-  createAddress,
-  updateAddress,
-} from "@/app/common/services/address.service";
+import Spinner from "@/components/shared/spinner";
+import { provinces } from "@/lib/constants";
+import { createAddress, updateAddress } from "@/services/address.service";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,

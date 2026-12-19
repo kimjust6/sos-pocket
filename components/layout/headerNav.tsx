@@ -6,11 +6,11 @@ import {
   navbarItemsGuest,
   navbarItemsUser,
   userSidebarItems,
-} from "@/app/common/data/data";
+} from "@/lib/constants";
 import {
   getCurrentUser,
   onAuthStateChange,
-} from "@/app/common/services/pocketbase.service";
+} from "@/services/pocketbase.service";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import {
@@ -29,7 +29,7 @@ import Link, { LinkProps } from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import * as React from "react";
 import { useEffect, useState } from "react";
-import { sidebarAtom } from "../atoms/atoms";
+import { sidebarAtom } from "@/stores/atoms";
 
 const HeaderNav = () => {
   const [topNavItems, setTopNavItems] = useState<any[]>([]);

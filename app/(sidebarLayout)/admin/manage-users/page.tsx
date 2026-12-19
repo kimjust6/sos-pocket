@@ -1,8 +1,8 @@
 "use client";
 
-import Spinner from "@/app/common/components/spinner";
-import { getAllUsers } from "@/app/common/services/auth.service";
-import { getCurrentUser } from "@/app/common/services/pocketbase.service";
+import Spinner from "@/components/shared/spinner";
+import { getAllUsers } from "@/services/auth.service";
+import { getCurrentUser } from "@/services/pocketbase.service";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {

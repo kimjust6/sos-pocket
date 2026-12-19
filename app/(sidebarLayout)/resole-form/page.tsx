@@ -4,14 +4,14 @@ import {
   addressAtom,
   lastCreatedOrderAtom,
   shoeDetailsAtom,
-} from "@/app/common/atoms/atoms";
-import { IResoleInfo } from "@/app/common/data/interfaces";
-import { getUserAddresses } from "@/app/common/services/address.service";
+} from "@/stores/atoms";
+import { IResoleInfo } from "@/types";
+import { getUserAddresses } from "@/services/address.service";
 import {
   getCurrentUser,
   onAuthStateChange,
-} from "@/app/common/services/pocketbase.service";
-import { postResoleOrder } from "@/app/common/services/resole-order.service";
+} from "@/services/pocketbase.service";
+import { postResoleOrder } from "@/services/resole-order.service";
 import { Button } from "@/components/ui/button";
 import { Form } from "@/components/ui/form";
 import { useToast } from "@/components/ui/use-toast";
@@ -374,7 +374,9 @@ export default function ResoleWizardPage() {
         ],
       });
       router.push(
-        `/resole-form-3?orderId=${encodeURIComponent(result.data.id)}`
+        `/resole-form/confirmation?orderId=${encodeURIComponent(
+          result.data.id
+        )}`
       );
     } else {
       toast({

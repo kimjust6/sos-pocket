@@ -1,11 +1,6 @@
 import PocketBase from "pocketbase";
+import { POCKETBASE_URL } from "@/lib/pocketbase-config";
 import { TypedPocketBase } from "@/pocketbase-types";
-
-// PocketBase URL - uses PB_TYPEGEN_URL (server-side) or NEXT_PUBLIC_POCKETBASE_URL (client-side)
-const POCKETBASE_URL =
-  process.env.PB_TYPEGEN_URL ||
-  process.env.NEXT_PUBLIC_POCKETBASE_URL ||
-  "https://sos-be.jkim.win";
 
 // Create a singleton PocketBase instance
 let pb: TypedPocketBase | null = null;

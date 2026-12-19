@@ -1,11 +1,11 @@
 "use client";
 
-import Spinner from "@/app/common/components/spinner";
-import { getCurrentUser } from "@/app/common/services/pocketbase.service";
+import Spinner from "@/components/shared/spinner";
+import { getCurrentUser } from "@/services/pocketbase.service";
 import {
   getAllResoleShoes,
   updateResoleShoeById,
-} from "@/app/common/services/resole-order.service";
+} from "@/services/resole-order.service";
 import { Button } from "@/components/ui/button";
 import {
   Card,

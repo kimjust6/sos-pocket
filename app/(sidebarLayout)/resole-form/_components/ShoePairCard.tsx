@@ -1,6 +1,6 @@
 "use client";
 
-import { shoeManufacturers } from "@/app/common/data/data";
+import { shoeManufacturers } from "@/lib/constants";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {

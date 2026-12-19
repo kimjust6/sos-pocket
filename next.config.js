@@ -1,9 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: false,
-  typescript: {
-    ignoreBuildErrors: true,
-  },
   output: "standalone",
   images: {
     remotePatterns: [
@@ -30,15 +27,6 @@ const nextConfig = {
         port: "8090",
       },
     ],
-  },
-
-  experimental: {
-    // turbo: {
-    //     resolveAlias: {
-    //         underscore: "lodash",
-    //         mocha: { browser: "mocha/browser-entry.js" },
-    //     },
-    // },
   },
 };
 

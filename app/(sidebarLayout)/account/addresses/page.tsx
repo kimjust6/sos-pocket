@@ -1,7 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import { getUserAddresses } from "@/app/common/services/address.service";
+import { getUserAddresses } from "@/services/address.service";
 import { AddressesView } from "./addresses-view";
 
 const AddressesPage = async () => {

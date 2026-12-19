@@ -1,8 +1,8 @@
 "use client";
 
-import { lastCreatedOrderAtom } from "@/app/common/atoms/atoms";
-import Spinner from "@/app/common/components/spinner";
-import { getUserResoleOrdersByID } from "@/app/common/services/resole-order.service";
+import { lastCreatedOrderAtom } from "@/stores/atoms";
+import Spinner from "@/components/shared/spinner";
+import { getUserResoleOrdersByID } from "@/services/resole-order.service";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {

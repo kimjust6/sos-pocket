@@ -12,8 +12,8 @@ import {
 } from "@/components/ui/dialog";
 import { MapPin, Plus, Trash2, Pencil, MoreVertical } from "lucide-react";
 import { AddressesRecord } from "@/pocketbase-types";
-import { AddressForm } from "@/app/common/components/address-form";
-import { deleteAddress } from "@/app/common/services/address.service";
+import { AddressForm } from "@/components/shared/address-form";
+import { deleteAddress } from "@/services/address.service";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/components/ui/use-toast";
 import {

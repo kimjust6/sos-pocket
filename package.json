@@ -9,8 +9,8 @@
     "pb:migrate": "pocketbase migrate up --dir=./pocketbase/pb_data --migrationsDir=./pocketbase/pb_migrations",
     "pb:superuser": "pocketbase superuser upsert admin@sos.local admin123456 --dir=./pocketbase/pb_data",
     "build": "next build",
-    "start": "next dev",
-    "lint": "next lint",
+    "start": "next start",
+    "lint": "eslint .",
     "prepare": "husky install .husky",
     "precommit": "npx lint-staged",
     "typegen": "npx pocketbase-typegen --env"

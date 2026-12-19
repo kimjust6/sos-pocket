@@ -3,7 +3,7 @@ import {
   getCurrentUser,
   logout,
   onAuthStateChange,
-} from "@/app/common/services/pocketbase.service";
+} from "@/services/pocketbase.service";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -25,8 +25,8 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ProfileAvatar } from "./profile-avatar";
-import { ThemeToggle } from "./themeToggle";
+import { ProfileAvatar } from "@/components/shared/profile-avatar";
+import { ThemeToggle } from "@/components/shared/themeToggle";
 
 const HeaderOptions = () => {
   const router = useRouter();

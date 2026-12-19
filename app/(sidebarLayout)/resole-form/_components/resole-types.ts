@@ -1,4 +1,4 @@
-import { resoleServices } from "@/app/common/data/data";
+import { resoleServices } from "@/lib/constants";
 import { z } from "zod";
 
 export type ResoleStep = 1 | 2 | 3;

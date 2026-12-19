@@ -14,10 +14,7 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/components/ui/use-toast";
-import {
-  createAddress,
-  updateAddress,
-} from "@/app/common/services/address.service";
+import { createAddress, updateAddress } from "@/services/address.service";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { AddressesRecord } from "@/pocketbase-types";

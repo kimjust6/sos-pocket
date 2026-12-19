@@ -1,12 +1,12 @@
 "use client";
 
-import Spinner from "@/app/common/components/spinner";
+import Spinner from "@/components/shared/spinner";
 import {
   isAuthenticated,
   loginWithGoogle,
   onAuthStateChange,
   registerWithEmail,
-} from "@/app/common/services/pocketbase.service";
+} from "@/services/pocketbase.service";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {

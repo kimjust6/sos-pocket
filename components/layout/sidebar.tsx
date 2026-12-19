@@ -4,7 +4,7 @@ import {
   adminSidebarItems,
   guestSidebarItems,
   userSidebarItems,
-} from "@/app/common/data/data";
+} from "@/lib/constants";
 import { buttonVariants } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import {
@@ -21,12 +21,12 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { IoLogOutOutline } from "react-icons/io5";
-import { sidebarAtom } from "@/app/common/atoms/atoms";
+import { sidebarAtom } from "@/stores/atoms";
 import {
   getCurrentUser,
   logout,
   onAuthStateChange,
-} from "@/app/common/services/pocketbase.service";
+} from "@/services/pocketbase.service";
 
 const Sidebar = () => {
   const [sidebar, setSidebar] = useAtom(sidebarAtom);

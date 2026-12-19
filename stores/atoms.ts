@@ -1,6 +1,6 @@
 import { atom } from "jotai";
 import { atomWithStorage } from "jotai/utils";
-import { IAddress, IResoleInfo } from "@/app/common/data/interfaces";
+import { IAddress, IResoleInfo } from "@/types";
 
 // Manages whether or not the desktop sidebar is expanded
 export const sidebarAtom = atomWithStorage("sidebar", false);

@@ -1,30 +1,15 @@
 "use server";
 
-import PocketBase from "pocketbase";
-import { cookies } from "next/headers";
+import { getServerPocketBase } from "@/lib/pocketbase-server";
 import {
-  Collections,
   AddressesRecord,
   AddressesResponse,
+  Collections,
 } from "@/pocketbase-types";
 
-// Helper to get authenticated PB instance on server
-async function getAuthenticatedPb() {
-  const pb = new PocketBase(
-    process.env.NEXT_PUBLIC_POCKETBASE_URL || "https://sos-be.jkim.win"
-  );
-  const cookieStore = await cookies();
-  const authCookie = cookieStore.get("pb_auth");
-
-  if (authCookie) {
-    pb.authStore.loadFromCookie(`pb_auth=${authCookie.value}`);
-  }
-  return pb;
-}
-
 export async function getUserAddresses() {
-  const pb = await getAuthenticatedPb();
-  const user = pb.authStore.model;
+  const pb = await getServerPocketBase();
+  const user = pb.authStore.record;
 
   if (!user) return [];
 
@@ -43,8 +28,8 @@ export async function getUserAddresses() {
 }
 
 export async function createAddress(data: Partial<AddressesRecord>) {
-  const pb = await getAuthenticatedPb();
-  const user = pb.authStore.model;
+  const pb = await getServerPocketBase();
+  const user = pb.authStore.record;
 
   if (!user) {
     return { success: false, error: "Not authenticated" };
@@ -66,7 +51,7 @@ export async function createAddress(data: Partial<AddressesRecord>) {
 }
 
 export async function deleteAddress(id: string) {
-  const pb = await getAuthenticatedPb();
+  const pb = await getServerPocketBase();
 
   try {
     await pb.collection(Collections.Addresses).delete(id);
@@ -84,7 +69,7 @@ export async function updateAddress(
   id: string,
   data: Partial<AddressesRecord>
 ) {
-  const pb = await getAuthenticatedPb();
+  const pb = await getServerPocketBase();
 
   try {
     const record = await pb.collection(Collections.Addresses).update(id, data);

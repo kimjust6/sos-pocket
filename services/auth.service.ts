@@ -1,29 +1,7 @@
 "use server";
 
-import { cookies } from "next/headers";
-import PocketBase from "pocketbase";
-import {
-  Collections,
-  TypedPocketBase,
-  UsersRoleOptions,
-} from "@/pocketbase-types";
-
-const POCKETBASE_URL =
-  process.env.PB_TYPEGEN_URL ||
-  process.env.NEXT_PUBLIC_POCKETBASE_URL ||
-  "https://sos-be.jkim.win";
-
-async function getServerPocketBase(): Promise<TypedPocketBase> {
-  const pb = new PocketBase(POCKETBASE_URL) as TypedPocketBase;
-  const cookieStore = await cookies();
-  const authCookie = cookieStore.get("pb_auth");
-
-  if (authCookie) {
-    pb.authStore.loadFromCookie(`pb_auth=${authCookie.value}`);
-  }
-
-  return pb;
-}
+import { getServerPocketBase } from "@/lib/pocketbase-server";
+import { Collections, UsersRoleOptions } from "@/pocketbase-types";
 
 /**
  * @name getAllUsers

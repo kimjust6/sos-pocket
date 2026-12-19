@@ -2,8 +2,8 @@
 
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { authenticateWithGoogle } from "@/app/common/services/pocketbase.service";
-import Spinner from "@/app/common/components/spinner";
+import { authenticateWithGoogle } from "@/services/pocketbase.service";
+import Spinner from "@/components/shared/spinner";
 import { toast } from "@/components/ui/use-toast";
 
 function AuthCallbackContent() {
