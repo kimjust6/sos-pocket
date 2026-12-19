@@ -40,7 +40,7 @@ export function ServiceSelectorCards({
                     className={cn(
                       "relative flex flex-col justify-between rounded-xl border p-3.5 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                       isSelected
-                        ? "border-primary bg-primary/[0.04] ring-1 ring-primary shadow-sm"
+                        ? "border-primary bg-gradient-summit-subtle ring-1 ring-primary shadow-sm"
                         : "border-border bg-card hover:border-primary/40 hover:bg-muted/40"
                     )}>
                     <div className="flex items-start justify-between gap-2">
@@ -63,7 +63,7 @@ export function ServiceSelectorCards({
                         Starting at
                       </span>
                       <Badge
-                        variant={isSelected ? "default" : "secondary"}
+                        variant={isSelected ? "highlight" : "secondary"}
                         className="font-semibold">
                         ${service.price}
                       </Badge>
@@ -86,7 +86,7 @@ export function ServiceSelectorCards({
         </div>
 
         <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-          <Info className="h-3.5 w-3.5 shrink-0 text-primary/70" />
+          <Info className="h-3.5 w-3.5 shrink-0 text-highlight" />
           Not sure if you need rand repair? Upload a toe photo below and
           we&apos;ll confirm upon inspection.
         </p>

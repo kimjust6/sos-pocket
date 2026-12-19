@@ -88,8 +88,8 @@ export function OrderSummaryRail({
     <>
       {/* Desktop Sticky Rail */}
       <div className="hidden lg:block lg:sticky lg:top-8 space-y-4">
-        <Card>
-          <CardHeader className="border-b pb-4">
+        <Card className="overflow-hidden">
+          <CardHeader className="border-b bg-gradient-summit-subtle pb-4">
             <div className="flex items-center justify-between gap-2">
               <CardTitle className="text-lg">Order Summary</CardTitle>
               <Badge variant="outline" className="gap-1 font-normal text-xs">
@@ -174,6 +174,7 @@ export function OrderSummaryRail({
             <div className="flex flex-col gap-2 pt-1">
               <Button
                 type="button"
+                variant="gradient"
                 size="lg"
                 disabled={isSubmitting}
                 onClick={onNext}
@@ -230,6 +231,7 @@ export function OrderSummaryRail({
 
           <Button
             type="button"
+            variant="gradient"
             size="default"
             disabled={isSubmitting}
             onClick={onNext}

@@ -52,7 +52,7 @@ export default function StorePage() {
             Select a climbing shoe repair service or start a multi-pair order.
           </p>
         </div>
-        <Button asChild className="gap-2">
+        <Button asChild variant="gradient" className="gap-2">
           <Link href="/resole-form">
             Start Resole Order
             <ArrowRight className="h-4 w-4" />
@@ -61,14 +61,27 @@ export default function StorePage() {
       </div>
 
       <div className="grid gap-6 md:grid-cols-3">
-        {storeServices.map((item) => (
-          <Card key={item.title} className="flex flex-col justify-between">
+        {storeServices.map((item, idx) => (
+          <Card
+            key={item.title}
+            className={`flex flex-col justify-between transition-shadow hover:shadow-md ${
+              idx === 0
+                ? "border-primary/50 bg-gradient-summit-subtle shadow-sm"
+                : ""
+            }`}>
             <CardHeader>
               <div className="mb-3 flex items-center justify-between">
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                <div
+                  className={`flex h-10 w-10 items-center justify-center rounded-lg ${
+                    idx === 0
+                      ? "bg-gradient-summit text-white shadow-sm"
+                      : "bg-primary/10 text-primary"
+                  }`}>
                   <item.icon className="h-5 w-5" />
                 </div>
-                <Badge variant="secondary">{item.badge}</Badge>
+                <Badge variant={idx === 0 ? "highlight" : "secondary"}>
+                  {item.badge}
+                </Badge>
               </div>
               <CardTitle>{item.title}</CardTitle>
               <div className="text-2xl font-bold">From {item.price}</div>
@@ -79,7 +92,10 @@ export default function StorePage() {
               </p>
             </CardContent>
             <CardFooter>
-              <Button asChild variant="outline" className="w-full gap-2">
+              <Button
+                asChild
+                variant={idx === 0 ? "gradient" : "outline"}
+                className="w-full gap-2">
                 <Link href="/resole-form">
                   Order Now
                   <ArrowRight className="h-4 w-4" />
@@ -90,7 +106,7 @@ export default function StorePage() {
         ))}
       </div>
 
-      <Card className="bg-muted/30">
+      <Card className="border-primary/20 bg-gradient-summit-subtle">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-lg">
             <Layers className="h-5 w-5 text-primary" />

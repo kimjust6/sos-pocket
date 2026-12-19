@@ -164,10 +164,8 @@ const Home = () => {
         <div className="mx-auto flex h-16 max-w-7xl 3xl:max-w-[1800px] items-center justify-between px-4 sm:px-6 lg:px-8">
           <Link
             href="/"
-            className="flex items-center gap-2.5 font-bold tracking-tight">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-              <Mountain className="h-5 w-5" />
-            </div>
+            className="flex items-center gap-2 font-bold tracking-tight">
+            <Mountain className="h-5 w-5 text-primary" />
             <span className="text-base font-bold">SOS Resoles</span>
           </Link>
 
@@ -256,14 +254,16 @@ const Home = () => {
           <div className="mx-auto max-w-7xl 3xl:max-w-[1800px] px-4 sm:px-6 lg:px-8">
             <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
               <div className="space-y-6 lg:col-span-6">
-                <Badge variant="secondary" className="gap-1.5 px-3 py-1">
-                  <Mountain className="h-3.5 w-3.5" />
+                <Badge
+                  variant="secondary"
+                  className="gap-1.5 border border-primary/20 bg-primary/5 px-3 py-1 text-foreground">
+                  <Mountain className="h-3.5 w-3.5 text-highlight" />
                   Ontario Climbing Shoe Resoles
                 </Badge>
 
                 <h1 className="text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">
                   Give Your Shoes{" "}
-                  <span className="text-muted-foreground">a Second Summit</span>
+                  <span className="text-primary">a Second Summit</span>
                 </h1>
 
                 <p className="max-w-md text-lg text-muted-foreground">
@@ -325,7 +325,7 @@ const Home = () => {
                       <span className="text-sm font-medium">
                         Vibram® XS Grip 2 · XS Edge · Unparallel® RS
                       </span>
-                      <Badge className="bg-white text-black hover:bg-white/90">
+                      <Badge variant="highlight" className="shadow-sm">
                         From $45
                       </Badge>
                     </div>
@@ -363,16 +363,23 @@ const Home = () => {
               {services.map((service) => (
                 <Card
                   key={service.title}
-                  className={`flex flex-col justify-between ${
-                    service.featured ? "border-primary shadow-md" : ""
+                  className={`flex flex-col justify-between transition-shadow hover:shadow-md ${
+                    service.featured
+                      ? "border-primary/50 bg-primary/[0.04] shadow-md"
+                      : ""
                   }`}>
                   <CardHeader>
                     <div className="mb-3 flex items-center justify-between">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                      <div
+                        className={`flex h-10 w-10 items-center justify-center rounded-lg ${
+                          service.featured
+                            ? "bg-primary text-primary-foreground shadow-sm"
+                            : "bg-primary/10 text-primary"
+                        }`}>
                         <service.icon className="h-5 w-5" />
                       </div>
                       <Badge
-                        variant={service.featured ? "default" : "secondary"}>
+                        variant={service.featured ? "highlight" : "secondary"}>
                         {service.badge}
                       </Badge>
                     </div>
@@ -424,7 +431,7 @@ const Home = () => {
                       className="absolute left-14 top-6 hidden h-px w-[calc(100%-2.5rem)] bg-border lg:block"
                     />
                   )}
-                  <div className="relative z-10 mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-primary text-base font-bold text-primary-foreground">
+                  <div className="relative z-10 mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-primary text-base font-bold text-primary-foreground shadow-sm">
                     {item.step}
                   </div>
                   <h3 className="font-semibold">{item.title}</h3>
@@ -517,13 +524,13 @@ const Home = () => {
         {/* Final CTA */}
         <section className="py-16">
           <div className="mx-auto max-w-7xl 3xl:max-w-[1800px] px-4 sm:px-6 lg:px-8">
-            <Card className="border-0 bg-primary text-primary-foreground">
+            <Card className="border-0 bg-gradient-summit text-white shadow-lg">
               <CardContent className="flex flex-col items-center justify-between gap-6 px-6 py-10 text-center sm:flex-row sm:px-10 sm:text-left">
                 <div>
                   <h2 className="text-2xl font-bold sm:text-3xl">
                     Ready for fresh rubber?
                   </h2>
-                  <p className="mt-1 text-sm text-primary-foreground/80 sm:text-base">
+                  <p className="mt-1 text-sm text-white/85 sm:text-base">
                     Start your resole order in under 2 minutes.
                   </p>
                 </div>
@@ -531,7 +538,7 @@ const Home = () => {
                   asChild
                   size="lg"
                   variant="secondary"
-                  className="group h-12 shrink-0 px-7 text-base font-semibold">
+                  className="group h-12 shrink-0 bg-white px-7 text-base font-semibold text-foreground hover:bg-white/90">
                   <Link href="/resole-form">
                     Start Your Order
                     <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1 motion-reduce:transition-none" />

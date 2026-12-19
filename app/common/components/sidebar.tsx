@@ -77,7 +77,7 @@ const Sidebar = () => {
       }>
       <nav className="flex flex-col">
         <Link href="/" className="flex items-center gap-2.5 mb-4 mx-1">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-summit text-white shadow-sm">
             <Mountain className="h-5 w-5" />
           </div>
           {sidebar && (
@@ -95,8 +95,8 @@ const Sidebar = () => {
               className={cn(
                 buttonVariants({ variant: "ghost" }),
                 pathname === navItem.link || pathname.includes(navItem.link)
-                  ? "bg-muted hover:bg-muted"
-                  : "hover:bg-transparent hover:underline",
+                  ? "bg-gradient-summit-subtle text-primary font-semibold border-l-2 border-primary"
+                  : "hover:bg-accent/70 hover:text-foreground",
                 !sidebar && "w-fit",
                 "justify-start mt-1"
               )}>
@@ -111,8 +111,8 @@ const Sidebar = () => {
                   className={cn(
                     buttonVariants({ variant: "ghost" }),
                     pathname === navItem.link || pathname.includes(navItem.link)
-                      ? "bg-muted hover:bg-muted"
-                      : "hover:bg-transparent hover:underline",
+                      ? "bg-gradient-summit-subtle text-primary font-semibold"
+                      : "hover:bg-accent/70 hover:text-foreground",
                     !sidebar && "w-fit",
                     "justify-start mt-1"
                   )}>

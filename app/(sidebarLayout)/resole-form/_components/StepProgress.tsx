@@ -55,7 +55,7 @@ export function StepProgress({
                 <span
                   className={cn(
                     "flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold transition-colors",
-                    isCurrent && "bg-primary text-primary-foreground shadow-sm",
+                    isCurrent && "bg-gradient-summit text-white shadow-sm",
                     !isCurrent && isCompleted && "bg-primary/15 text-primary",
                     !isCurrent &&
                       !isCompleted &&
@@ -75,8 +75,10 @@ export function StepProgress({
                 <div
                   aria-hidden="true"
                   className={cn(
-                    "mx-2 h-px flex-1 transition-colors sm:mx-4",
-                    currentStep > item.step ? "bg-primary/50" : "bg-border"
+                    "mx-2 h-0.5 flex-1 rounded-full transition-colors sm:mx-4",
+                    currentStep > item.step
+                      ? "bg-gradient-to-r from-primary to-highlight/70"
+                      : "bg-border"
                   )}
                 />
               )}

@@ -116,7 +116,7 @@ const HeaderNav = () => {
             href="/"
             className="flex items-center gap-2.5"
             onOpenChange={setMobileSidebar}>
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-summit text-white shadow-sm">
               <Mountain className="h-4 w-4" />
             </div>
             <span className="font-bold tracking-tight">SOS Resoles</span>
