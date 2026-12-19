@@ -7,39 +7,32 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { useAuth } from "@/hooks/use-auth";
+import { useAuth, useSignOut } from "@/hooks/use-auth";
 import {
   adminSidebarItems,
   guestSidebarItems,
   userSidebarItems,
 } from "@/lib/constants";
 import { cn } from "@/lib/utils";
-import { logout } from "@/services/pocketbase.service";
 import { sidebarAtom } from "@/stores/atoms";
 import { TooltipArrow } from "@radix-ui/react-tooltip";
 import { useAtomValue } from "jotai";
 import { Mountain } from "lucide-react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { IoLogOutOutline } from "react-icons/io5";
 
 const Sidebar = () => {
   const sidebar = useAtomValue(sidebarAtom);
-  const router = useRouter();
   const pathname = usePathname();
   const { user, isStaff } = useAuth();
+  const handleLogout = useSignOut();
 
   const items = isStaff
     ? adminSidebarItems
     : user
       ? userSidebarItems
       : guestSidebarItems;
-
-  const handleLogout = () => {
-    logout();
-    router.push("/");
-    router.refresh();
-  };
 
   return (
     <aside

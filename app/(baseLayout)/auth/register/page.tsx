@@ -3,6 +3,7 @@
 import { AuthSplitShell } from "@/components/shared/auth-split-shell";
 import { GoogleOAuthButton } from "@/components/shared/google-oauth-button";
 import Spinner from "@/components/shared/spinner";
+import { getErrorMessage } from "@/lib/utils";
 import { registerWithEmail } from "@/services/pocketbase.service";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -94,8 +95,7 @@ export function RegisterForm() {
       toast({
         title: "Registration failed",
         variant: "destructive",
-        description:
-          error instanceof Error ? error.message : "Internal Server Error.",
+        description: getErrorMessage(error, "Internal Server Error."),
       });
     } finally {
       setIsLoadingEmail(false);

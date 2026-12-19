@@ -1,5 +1,6 @@
 "use client";
 
+import { FileThumbnail } from "@/components/shared/file-thumbnail";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -9,8 +10,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Edit2, Footprints, MapPin, ShieldCheck, Truck } from "lucide-react";
-import { useEffect, useState } from "react";
+import { resolveManufacturer } from "@/lib/utils";
+import { Edit2, MapPin, ShieldCheck, Truck } from "lucide-react";
 import {
   formatShoeSize,
   getServicePrice,
@@ -21,35 +22,6 @@ import {
 interface ReviewStepProps {
   values: ResoleWizardFormValues;
   onEditStep: (step: ResoleStep) => void;
-}
-
-function ShoeThumbnail({ file }: { file?: File | null }) {
-  const [url, setUrl] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (file instanceof File) {
-      const nextUrl = URL.createObjectURL(file);
-      setUrl(nextUrl);
-      return () => URL.revokeObjectURL(nextUrl);
-    }
-    setUrl(null);
-  }, [file]);
-
-  if (url) {
-    return (
-      <img
-        src={url}
-        alt="Shoe photo"
-        className="h-12 w-12 shrink-0 rounded-lg border object-cover"
-      />
-    );
-  }
-
-  return (
-    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-      <Footprints className="h-5 w-5" />
-    </div>
-  );
 }
 
 export function ReviewStep({ values, onEditStep }: ReviewStepProps) {
@@ -79,10 +51,11 @@ export function ReviewStep({ values, onEditStep }: ReviewStepProps) {
         </CardHeader>
         <CardContent className="divide-y pt-2">
           {values.shoes.map((shoe, idx) => {
-            const brand =
-              shoe.manufacturer === "Other"
-                ? shoe.otherManufacturer || "Custom"
-                : shoe.manufacturer;
+            const brand = resolveManufacturer(
+              shoe.manufacturer,
+              shoe.otherManufacturer,
+              "Custom"
+            );
             const price = getServicePrice(shoe.serviceType);
             const sizeText = formatShoeSize(shoe.size, shoe.sizeUnit || "EU");
 
@@ -91,8 +64,10 @@ export function ReviewStep({ values, onEditStep }: ReviewStepProps) {
                 key={idx}
                 className="flex items-center justify-between gap-4 py-3.5">
                 <div className="flex items-center gap-3 min-w-0">
-                  <ShoeThumbnail
+                  <FileThumbnail
                     file={(shoe.imageFiles || [])[0] as File | undefined}
+                    className="h-12 w-12"
+                    iconClassName="h-5 w-5"
                   />
                   <div className="min-w-0">
                     <p className="font-medium text-sm truncate">

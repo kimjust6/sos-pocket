@@ -1,6 +1,7 @@
 "use server";
 
 import { getServerAuthContext } from "@/lib/pocketbase-server";
+import { getErrorMessage } from "@/lib/utils";
 import {
   AddressesRecord,
   AddressesResponse,
@@ -40,8 +41,7 @@ export async function createAddress(data: Partial<AddressesRecord>) {
     console.error("createAddress error:", error);
     return {
       success: false,
-      error:
-        error instanceof Error ? error.message : "Failed to create address",
+      error: getErrorMessage(error, "Failed to create address"),
     } as const;
   }
 }
@@ -59,8 +59,7 @@ export async function deleteAddress(id: string) {
     console.error("deleteAddress error:", error);
     return {
       success: false,
-      error:
-        error instanceof Error ? error.message : "Failed to delete address",
+      error: getErrorMessage(error, "Failed to delete address"),
     } as const;
   }
 }
@@ -81,8 +80,7 @@ export async function updateAddress(
     console.error("updateAddress error:", error);
     return {
       success: false,
-      error:
-        error instanceof Error ? error.message : "Failed to update address",
+      error: getErrorMessage(error, "Failed to update address"),
     } as const;
   }
 }

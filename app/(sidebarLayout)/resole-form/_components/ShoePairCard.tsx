@@ -1,6 +1,8 @@
 "use client";
 
+import { FileThumbnail } from "@/components/shared/file-thumbnail";
 import { shoeManufacturers } from "@/lib/constants";
+import { resolveManufacturer } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -32,13 +34,11 @@ import {
   ChevronDown,
   ChevronUp,
   Copy,
-  Footprints,
   Ruler,
   Tag,
   Trash2,
   Wrench,
 } from "lucide-react";
-import { useEffect, useState } from "react";
 import { UseFormReturn } from "react-hook-form";
 import { MultiImageDropzone } from "./MultiImageDropzone";
 import { ServiceSelectorCards } from "./ServiceSelectorCards";
@@ -76,22 +76,12 @@ export function ShoePairCard({
   const imageFiles = (form.watch(`shoes.${index}.imageFiles`) || []) as File[];
   const firstImage = imageFiles[0];
 
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (firstImage instanceof File) {
-      const url = URL.createObjectURL(firstImage);
-      setPreviewUrl(url);
-      return () => URL.revokeObjectURL(url);
-    }
-    setPreviewUrl(null);
-  }, [firstImage]);
-
   const pairPrice = getServicePrice(serviceType || "");
-  const displayBrand =
-    manufacturer === "Other"
-      ? otherManufacturer?.trim() || "Custom Brand"
-      : manufacturer;
+  const displayBrand = resolveManufacturer(
+    manufacturer,
+    otherManufacturer,
+    manufacturer === "Other" ? "Custom Brand" : ""
+  );
   const formattedSize = formatShoeSize(size || "", sizeUnit);
   const hasSummary = Boolean(displayBrand || model);
 
@@ -106,17 +96,12 @@ export function ShoePairCard({
           type="button"
           onClick={onToggleExpand}
           className="flex min-w-0 flex-1 items-center gap-3 text-left focus-visible:outline-none">
-          {previewUrl ? (
-            <img
-              src={previewUrl}
-              alt={`Pair ${index + 1} preview`}
-              className="h-10 w-10 shrink-0 rounded-lg border object-cover"
-            />
-          ) : (
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-              <Footprints className="h-5 w-5" />
-            </div>
-          )}
+          <FileThumbnail
+            file={firstImage}
+            alt={`Pair ${index + 1} preview`}
+            className="h-10 w-10"
+            iconClassName="h-5 w-5"
+          />
 
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">

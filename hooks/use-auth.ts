@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { UsersResponse } from "@/pocketbase-types";
 import {
   getCurrentUser,
   isStaffUser,
+  logout,
   onAuthStateChange,
 } from "@/services/pocketbase.service";
 
@@ -27,4 +29,13 @@ export function useAuth() {
     isStaff: isStaffUser(user),
     isLoading,
   };
+}
+
+export function useSignOut(redirectTo = "/") {
+  const router = useRouter();
+  return useCallback(() => {
+    logout();
+    router.push(redirectTo);
+    router.refresh();
+  }, [router, redirectTo]);
 }

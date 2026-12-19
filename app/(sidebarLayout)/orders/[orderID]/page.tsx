@@ -3,6 +3,7 @@
 import Spinner from "@/components/shared/spinner";
 import {
   ExpandedOrderRecord,
+  getOrderTotals,
   NormalizedOrder,
   normalizeOrder,
 } from "@/lib/orders";
@@ -79,10 +80,7 @@ export default function OrderDetailsPage() {
     );
   }
 
-  const subtotal = Number(order.subtotals || 0);
-  const shipping = Number(order.shipping_amount || 0);
-  const tax = Number(order.tax || 0);
-  const total = subtotal + shipping + tax;
+  const { subtotal, shipping, tax, total } = getOrderTotals(order);
 
   return (
     <div className="mx-auto max-w-7xl 3xl:max-w-[1800px] space-y-6 px-4 py-8 sm:px-6 lg:px-8">

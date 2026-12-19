@@ -3,6 +3,7 @@
 import Spinner from "@/components/shared/spinner";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/use-toast";
+import { getErrorMessage } from "@/lib/utils";
 import { loginWithGoogle } from "@/services/pocketbase.service";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -46,10 +47,7 @@ export function GoogleOAuthButton({
       toast({
         title: "Sign in failed",
         variant: "destructive",
-        description:
-          error instanceof Error
-            ? error.message
-            : "Google authentication failed.",
+        description: getErrorMessage(error, "Google authentication failed."),
       });
     } finally {
       setIsLoading(false);

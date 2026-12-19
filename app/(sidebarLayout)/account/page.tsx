@@ -4,13 +4,12 @@ import { ProfileAvatar } from "@/components/shared/profile-avatar";
 import React from "react";
 import Link from "next/link";
 import { useAuth } from "@/hooks/use-auth";
-import { getPocketBaseFileUrl, logout } from "@/services/pocketbase.service";
+import { getPocketBaseFileUrl } from "@/services/pocketbase.service";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
   User2,
   Package,
-  LogOut,
   Loader2,
   Shield,
   MapPin,
@@ -18,13 +17,33 @@ import {
   Pencil,
 } from "lucide-react";
 
+interface ActionCardProps {
+  title: string;
+  description: string;
+  icon: React.ComponentType<{ className?: string }>;
+  href: string;
+}
+
+function ActionCard({ title, description, icon: Icon, href }: ActionCardProps) {
+  return (
+    <Link href={href} className="flex-1">
+      <Card className="h-full hover:shadow-md transition-all cursor-pointer border-muted bg-card hover:border-primary/50 group">
+        <CardContent className="p-6 flex items-start gap-4">
+          <div className="bg-primary/10 p-3 rounded-lg group-hover:bg-primary/20 transition-colors">
+            <Icon className="w-6 h-6 text-primary" />
+          </div>
+          <div className="space-y-1">
+            <h3 className="font-semibold text-lg">{title}</h3>
+            <p className="text-sm text-muted-foreground">{description}</p>
+          </div>
+        </CardContent>
+      </Card>
+    </Link>
+  );
+}
+
 const ProfilePage = () => {
   const { user, isLoading } = useAuth();
-
-  const handleSignOut = () => {
-    logout();
-    window.location.href = "/";
-  };
 
   const profileImage = user ? getPocketBaseFileUrl(user, user.avatar) : null;
 
@@ -48,34 +67,6 @@ const ProfilePage = () => {
   }
 
   const displayName = user.name || user.email;
-
-  const ActionCard = ({
-    title,
-    description,
-    icon: Icon,
-    href,
-  }: {
-    title: string;
-    description: string;
-    icon: React.ComponentType<{ className?: string }>;
-    href: string;
-  }) => {
-    return (
-      <Link href={href} className="flex-1">
-        <Card className="h-full hover:shadow-md transition-all cursor-pointer border-muted bg-card hover:border-primary/50 group">
-          <CardContent className="p-6 flex items-start gap-4">
-            <div className="bg-primary/10 p-3 rounded-lg group-hover:bg-primary/20 transition-colors">
-              <Icon className="w-6 h-6 text-primary" />
-            </div>
-            <div className="space-y-1">
-              <h3 className="font-semibold text-lg">{title}</h3>
-              <p className="text-sm text-muted-foreground">{description}</p>
-            </div>
-          </CardContent>
-        </Card>
-      </Link>
-    );
-  };
 
   return (
     <div className="flex flex-col min-h-screen bg-muted/5">

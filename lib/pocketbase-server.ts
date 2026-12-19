@@ -1,7 +1,10 @@
 import { cookies } from "next/headers";
 import PocketBase from "pocketbase";
+import { isStaffRole } from "@/lib/utils";
 import { TypedPocketBase, UsersResponse } from "@/pocketbase-types";
 import { POCKETBASE_URL } from "./pocketbase-config";
+
+export { isStaffRole };
 
 /**
  * Create a request-scoped PocketBase instance authenticated via the `pb_auth` cookie.
@@ -17,10 +20,6 @@ export async function getServerPocketBase(): Promise<TypedPocketBase> {
   }
 
   return pb;
-}
-
-export function isStaffRole(role?: string | null): boolean {
-  return role === "admin" || role === "employee";
 }
 
 /**

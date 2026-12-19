@@ -9,6 +9,11 @@ import {
   requireServerAdmin,
 } from "@/lib/pocketbase-server";
 import {
+  getErrorMessage,
+  normalizePostalCode,
+  resolveManufacturer,
+} from "@/lib/utils";
+import {
   AddressesTypeOptions,
   Collections,
   OrdersResponse,
@@ -16,10 +21,6 @@ import {
   ResoleItemsStatusOptions,
 } from "@/pocketbase-types";
 import { IAddress, IResoleInfo } from "@/types";
-
-function getErrorMessage(error: unknown, fallback: string): string {
-  return error instanceof Error ? error.message : fallback;
-}
 
 /**
  * Fetch paginated resole orders (admin/employee only).
@@ -148,9 +149,7 @@ async function createResoleItems(
     shoeFormData.append("size", String(Number(shoe.size) || shoe.size));
     shoeFormData.append(
       "manufacturer",
-      shoe.manufacturer === "Other" && shoe.otherManufacturer
-        ? shoe.otherManufacturer
-        : shoe.manufacturer
+      resolveManufacturer(shoe.manufacturer, shoe.otherManufacturer)
     );
     shoeFormData.append("model", shoe.model);
     shoeFormData.append("service_type", shoe.serviceType);
@@ -196,7 +195,7 @@ async function resolveShippingAddress(
       street_line2: submission.address.apartment || "",
       city: submission.address.city,
       province: submission.address.province,
-      postal_code: (submission.address.postal || "").replace(/\s/g, ""),
+      postal_code: normalizePostalCode(submission.address.postal || ""),
       country: "Canada",
     });
     return record.id;
@@ -273,7 +272,7 @@ export async function postResoleOrder(
         apartment: address.apartment || "",
         city: address.city || "",
         province: address.province || "",
-        postal_code: (address.postal || "").replace(/\s/g, ""),
+        postal_code: normalizePostalCode(address.postal || ""),
         country: "Canada",
       },
     };

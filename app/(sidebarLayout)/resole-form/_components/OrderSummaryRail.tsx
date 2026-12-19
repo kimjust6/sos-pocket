@@ -1,5 +1,6 @@
 "use client";
 
+import { FileThumbnail } from "@/components/shared/file-thumbnail";
 import Spinner from "@/components/shared/spinner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -10,15 +11,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import {
-  ArrowLeft,
-  ArrowRight,
-  Clock,
-  Footprints,
-  MapPin,
-  Truck,
-} from "lucide-react";
-import { useEffect, useState } from "react";
+import { resolveManufacturer } from "@/lib/utils";
+import { ArrowLeft, ArrowRight, Clock, MapPin, Truck } from "lucide-react";
 import {
   formatShoeSize,
   getServicePrice,
@@ -33,35 +27,6 @@ interface OrderSummaryRailProps {
   isSubmitting: boolean;
   onNext: () => void;
   onBack: () => void;
-}
-
-function MiniThumb({ file }: { file?: File | null }) {
-  const [url, setUrl] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (file instanceof File) {
-      const next = URL.createObjectURL(file);
-      setUrl(next);
-      return () => URL.revokeObjectURL(next);
-    }
-    setUrl(null);
-  }, [file]);
-
-  if (url) {
-    return (
-      <img
-        src={url}
-        alt="Pair thumbnail"
-        className="h-9 w-9 shrink-0 rounded-md border object-cover"
-      />
-    );
-  }
-
-  return (
-    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
-      <Footprints className="h-4 w-4" />
-    </div>
-  );
 }
 
 export function OrderSummaryRail({
@@ -117,10 +82,11 @@ export function OrderSummaryRail({
           <CardContent className="space-y-4 pt-4">
             <div className="space-y-3 max-h-[320px] overflow-y-auto pr-1">
               {shoes.map((shoe, idx) => {
-                const brand =
-                  shoe.manufacturer === "Other"
-                    ? shoe.otherManufacturer || "Custom"
-                    : shoe.manufacturer;
+                const brand = resolveManufacturer(
+                  shoe.manufacturer,
+                  shoe.otherManufacturer,
+                  "Custom"
+                );
                 const price = getServicePrice(shoe.serviceType || "");
                 const sizeText = formatShoeSize(
                   shoe.size || "",
@@ -136,8 +102,11 @@ export function OrderSummaryRail({
                     key={idx}
                     className="flex items-center justify-between gap-3 text-sm">
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <MiniThumb
+                      <FileThumbnail
                         file={(shoe.imageFiles || [])[0] as File | undefined}
+                        alt="Pair thumbnail"
+                        className="h-9 w-9 rounded-md"
+                        iconClassName="h-4 w-4"
                       />
                       <div className="min-w-0">
                         <p className="font-medium truncate">{title}</p>

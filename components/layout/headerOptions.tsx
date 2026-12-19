@@ -12,8 +12,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { useAuth } from "@/hooks/use-auth";
-import { getPocketBaseFileUrl, logout } from "@/services/pocketbase.service";
+import { useAuth, useSignOut } from "@/hooks/use-auth";
+import { getPocketBaseFileUrl } from "@/services/pocketbase.service";
 import {
   ChevronDown,
   CreditCard,
@@ -28,12 +28,7 @@ import { useRouter } from "next/navigation";
 const HeaderOptions = () => {
   const router = useRouter();
   const { user, isLoading } = useAuth();
-
-  const handleLogout = () => {
-    logout();
-    router.push("/");
-    router.refresh();
-  };
+  const handleLogout = useSignOut();
 
   if (isLoading) {
     return null;

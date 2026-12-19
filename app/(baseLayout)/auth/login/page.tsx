@@ -3,6 +3,7 @@
 import { AuthSplitShell } from "@/components/shared/auth-split-shell";
 import { GoogleOAuthButton } from "@/components/shared/google-oauth-button";
 import Spinner from "@/components/shared/spinner";
+import { getErrorMessage } from "@/lib/utils";
 import { loginWithEmail } from "@/services/pocketbase.service";
 import { Button } from "@/components/ui/button";
 import {
@@ -62,8 +63,7 @@ function LoginForm() {
       toast({
         title: "Sign in failed",
         variant: "destructive",
-        description:
-          error instanceof Error ? error.message : "Something went wrong.",
+        description: getErrorMessage(error, "Something went wrong."),
       });
     } finally {
       setIsLoadingEmail(false);

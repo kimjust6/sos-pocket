@@ -66,6 +66,21 @@ export function normalizeOrder(order: ExpandedOrderRecord): NormalizedOrder {
   };
 }
 
+export function getOrderTotals(order: {
+  subtotals?: number;
+  shipping_amount?: number;
+  tax?: number;
+  discount?: number;
+}) {
+  const subtotal = Number(order.subtotals || 0);
+  const shipping = Number(order.shipping_amount || 0);
+  const tax = Number(order.tax || 0);
+  const discount = Number(order.discount || 0);
+  const total = Math.max(0, subtotal + shipping + tax - discount);
+  const hasAdjustments = shipping > 0 || tax > 0 || discount > 0;
+  return { subtotal, shipping, tax, discount, total, hasAdjustments };
+}
+
 export function getOrderStatusVariant(
   status?: string
 ): "default" | "secondary" | "destructive" | "outline" {

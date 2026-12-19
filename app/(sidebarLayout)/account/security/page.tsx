@@ -1,4 +1,5 @@
 "use client";
+import { AuthPromptCard } from "@/components/shared/auth-guards";
 import { ProfileAvatar } from "@/components/shared/profile-avatar";
 import React, { useEffect, useState, useRef } from "react";
 import { useAuth } from "@/hooks/use-auth";
@@ -17,7 +18,7 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Loader2, ArrowLeft, Camera, User2 } from "lucide-react";
+import { Loader2, ArrowLeft, Camera, Shield } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -102,23 +103,12 @@ const SecurityPage = () => {
 
   if (!user) {
     return (
-      <div className="mx-auto flex min-h-[60vh] max-w-md items-center justify-center px-4">
-        <Card className="w-full text-center">
-          <CardHeader>
-            <CardTitle>Sign in required</CardTitle>
-            <CardDescription>
-              Please sign in to manage your profile and security settings.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Button asChild className="w-full">
-              <Link href="/auth/login?callbackUrl=/account/security">
-                Sign In
-              </Link>
-            </Button>
-          </CardContent>
-        </Card>
-      </div>
+      <AuthPromptCard
+        icon={<Shield className="h-6 w-6" />}
+        title="Sign in required"
+        description="Please sign in to manage your profile and security settings."
+        callbackUrl="/account/security"
+      />
     );
   }
 

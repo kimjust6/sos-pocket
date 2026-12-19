@@ -1,4 +1,5 @@
 import { getServicePrice, resoleServices } from "@/lib/constants";
+import { CANADIAN_POSTAL_REGEX } from "@/lib/utils";
 import { z } from "zod";
 
 export { getServicePrice };
@@ -56,9 +57,6 @@ export const shoeItemSchema = z
       path: ["otherManufacturer"],
     }
   );
-
-const CANADIAN_POSTAL_REGEX =
-  /^[ABCEGHJ-NPRSTVXY][0-9][ABCEGHJ-NPRSTV-Z][ -]?[0-9][ABCEGHJ-NPRSTV-Z][0-9]$/i;
 
 export const resoleWizardSchema = z
   .object({

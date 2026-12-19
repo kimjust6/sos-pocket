@@ -2,6 +2,7 @@
 
 import Spinner from "@/components/shared/spinner";
 import { provinces } from "@/lib/constants";
+import { CANADIAN_POSTAL_REGEX, formatPostalCodeInput } from "@/lib/utils";
 import { createAddress, updateAddress } from "@/services/address.service";
 import { Button } from "@/components/ui/button";
 import {
@@ -25,9 +26,6 @@ import {
 import { useToast } from "@/components/ui/use-toast";
 import { AddressesResponse, AddressesTypeOptions } from "@/pocketbase-types";
 import { useEffect, useState } from "react";
-
-const CANADIAN_POSTAL_REGEX =
-  /^[ABCEGHJ-NPRSTVXY][0-9][ABCEGHJ-NPRSTV-Z][ -]?[0-9][ABCEGHJ-NPRSTV-Z][0-9]$/i;
 
 interface AddressModalProps {
   open: boolean;
@@ -260,15 +258,9 @@ export function AddressModal({
               <Input
                 id="addr-postal"
                 value={postal}
-                onChange={(e) => {
-                  const raw = e.target.value
-                    .toUpperCase()
-                    .replace(/[^A-Z0-9]/g, "")
-                    .slice(0, 6);
-                  setPostal(
-                    raw.length > 3 ? `${raw.slice(0, 3)} ${raw.slice(3)}` : raw
-                  );
-                }}
+                onChange={(e) =>
+                  setPostal(formatPostalCodeInput(e.target.value))
+                }
                 placeholder="L5B 2T4"
               />
               {errors.postal && (

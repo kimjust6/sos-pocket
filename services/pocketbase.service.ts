@@ -1,5 +1,6 @@
 import PocketBase from "pocketbase";
 import { POCKETBASE_URL } from "@/lib/pocketbase-config";
+import { getErrorMessage, isStaffRole } from "@/lib/utils";
 import {
   Collections,
   TypedPocketBase,
@@ -41,7 +42,7 @@ export function getCurrentUser(): UsersResponse | null {
 }
 
 export function isStaffUser(user?: UsersResponse | null): boolean {
-  return user?.role === "admin" || user?.role === "employee";
+  return isStaffRole(user?.role);
 }
 
 export function getAuthToken(): string | null {
@@ -104,8 +105,7 @@ export async function authenticateWithGoogle(
     console.error("OAuth authentication error:", error);
     return {
       success: false as const,
-      error:
-        error instanceof Error ? error.message : "OAuth authentication failed",
+      error: getErrorMessage(error, "OAuth authentication failed"),
     };
   }
 }
@@ -126,8 +126,7 @@ export async function loginWithGoogle() {
     console.error("Google OAuth error:", error);
     return {
       success: false as const,
-      error:
-        error instanceof Error ? error.message : "Google authentication failed",
+      error: getErrorMessage(error, "Google authentication failed"),
     };
   }
 }
@@ -164,7 +163,7 @@ export async function registerWithEmail(
     console.error("Registration error:", error);
     return {
       success: false as const,
-      error: error instanceof Error ? error.message : "Registration failed",
+      error: getErrorMessage(error, "Registration failed"),
     };
   }
 }
@@ -178,10 +177,7 @@ export async function requestPasswordReset(email: string) {
     console.error("Password reset request error:", error);
     return {
       success: false as const,
-      error:
-        error instanceof Error
-          ? error.message
-          : "Password reset request failed",
+      error: getErrorMessage(error, "Password reset request failed"),
     };
   }
 }
@@ -201,10 +197,7 @@ export async function confirmPasswordReset(
     console.error("Password reset confirmation error:", error);
     return {
       success: false as const,
-      error:
-        error instanceof Error
-          ? error.message
-          : "Password reset confirmation failed",
+      error: getErrorMessage(error, "Password reset confirmation failed"),
     };
   }
 }
@@ -227,7 +220,7 @@ export async function refreshAuth() {
     console.error("Auth refresh error:", error);
     return {
       success: false as const,
-      error: error instanceof Error ? error.message : "Auth refresh failed",
+      error: getErrorMessage(error, "Auth refresh failed"),
     };
   }
 }

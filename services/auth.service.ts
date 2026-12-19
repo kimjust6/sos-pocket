@@ -1,6 +1,7 @@
 "use server";
 
 import { requireServerAdmin } from "@/lib/pocketbase-server";
+import { getErrorMessage } from "@/lib/utils";
 import { Collections, UsersResponse } from "@/pocketbase-types";
 
 /**
@@ -34,8 +35,10 @@ export async function getAllUsers(
     };
   } catch (error: unknown) {
     console.error("getAllUsers error:", error);
-    const message =
-      error instanceof Error ? error.message : "Failed to fetch users";
-    return { status: "error", data: [], message };
+    return {
+      status: "error",
+      data: [],
+      message: getErrorMessage(error, "Failed to fetch users"),
+    };
   }
 }
