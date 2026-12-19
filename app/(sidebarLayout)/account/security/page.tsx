@@ -1,6 +1,6 @@
 "use client";
+import { ProfileAvatar } from "@/app/common/components/profile-avatar";
 import React, { useEffect, useState, useRef } from "react";
-import Image from "next/image";
 import {
   getCurrentUser,
   onAuthStateChange,
@@ -153,7 +153,7 @@ const SecurityPage = () => {
 
   return (
     <div className="py-10 px-4 sm:px-6">
-      <div className="mx-auto max-w-2xl">
+      <div className="mx-auto max-w-4xl 3xl:max-w-5xl">
         <div className="mb-6">
           <Link
             href="/account"
@@ -174,17 +174,13 @@ const SecurityPage = () => {
                 <div
                   className="relative group cursor-pointer"
                   onClick={() => fileInputRef.current?.click()}>
-                  <div className="h-24 w-24 rounded-full overflow-hidden ring-4 ring-background shadow-lg relative bg-primary/10 flex items-center justify-center">
-                    {profileImageSrc ? (
-                      <Image
-                        src={profileImageSrc}
-                        alt="Profile"
-                        fill
-                        className="object-cover"
-                      />
-                    ) : (
-                      <User2 className="h-10 w-10 text-primary" />
-                    )}
+                  <div className="h-24 w-24 rounded-full overflow-hidden ring-4 ring-background shadow-lg relative bg-muted flex items-center justify-center">
+                    <ProfileAvatar
+                      src={profileImageSrc}
+                      alt="Profile"
+                      size={96}
+                      className="h-24 w-24"
+                    />
                   </div>
                   <div className="absolute inset-0 bg-black/40 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                     <Camera className="h-8 w-8 text-white" />

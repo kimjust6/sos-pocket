@@ -1,6 +1,6 @@
 "use client";
 
-import { shoeDetailsAtom, uploadingImageAtom } from "@/app/common/atoms/atoms";
+import { shoeDetailsAtom } from "@/app/common/atoms/atoms";
 import { SingleImageDropzoneUsage } from "@/app/common/components/SingleImageDrop";
 import Spinner from "@/app/common/components/spinner";
 import { resoleServices, shoeManufacturers } from "@/app/common/data/data";
@@ -89,7 +89,6 @@ function getServicePrice(serviceType: string) {
 }
 
 export default function SubmitShoeForm() {
-  const [imgArr] = useAtom(uploadingImageAtom);
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
   const [shoeDetails, setShoeDetails] = useAtom(shoeDetailsAtom);
@@ -115,18 +114,14 @@ export default function SubmitShoeForm() {
 
   const onSubmit = async (data: z.infer<typeof FormSchema>) => {
     setIsLoading(true);
-    const updatedShoes = data.shoes.map((shoe, idx) => ({
-      ...shoe,
-      image: imgArr[idx] || shoe.image || "",
-    }));
-    setShoeDetails({ shoes: updatedShoes as IResoleInfo[] });
+    setShoeDetails({ shoes: data.shoes as IResoleInfo[] });
     setIsLoading(false);
     router.push("/resole-form-2");
   };
 
   return (
     <div className="min-h-screen bg-muted/30 py-10 px-4 sm:px-6">
-      <div className="mx-auto max-w-3xl space-y-8">
+      <div className="mx-auto max-w-5xl 3xl:max-w-6xl space-y-8">
         {/* Step Indicator */}
         <div className="flex items-center justify-between text-sm">
           <div className="flex items-center gap-2 font-semibold text-foreground">

@@ -1,6 +1,7 @@
 "use client";
 
 import Spinner from "@/app/common/components/spinner";
+import { getPocketBaseFileUrl } from "@/app/common/services/pocketbase.service";
 import { getUserResoleOrdersByID } from "@/app/common/services/resole-order.service";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -125,7 +126,7 @@ export default function OrderDetailsPage() {
   const total = subtotal + shipping + tax;
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6 px-4 py-8 sm:px-6">
+    <div className="mx-auto max-w-7xl 3xl:max-w-[1800px] space-y-6 px-4 py-8 sm:px-6 lg:px-8">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <Link
@@ -223,37 +224,40 @@ export default function OrderDetailsPage() {
               No shoe items attached to this order.
             </p>
           ) : (
-            shoes.map((shoe, idx) => (
-              <div
-                key={shoe.id || idx}
-                className="flex flex-col gap-4 py-4 sm:flex-row sm:items-center sm:justify-between">
-                <div className="flex items-center gap-4">
-                  {shoe.image && typeof shoe.image === "string" ? (
-                    <Image
-                      src={shoe.image}
-                      alt={`${shoe.manufacturer} ${shoe.model}`}
-                      width={64}
-                      height={64}
-                      className="h-16 w-16 rounded-lg border object-cover"
-                    />
-                  ) : (
-                    <div className="flex h-16 w-16 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                      <Footprints className="h-7 w-7" />
+            shoes.map((shoe, idx) => {
+              const imageUrl = getPocketBaseFileUrl(shoe, shoe.image);
+              return (
+                <div
+                  key={shoe.id || idx}
+                  className="flex flex-col gap-4 py-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex items-center gap-4">
+                    {imageUrl ? (
+                      <Image
+                        src={imageUrl}
+                        alt={`${shoe.manufacturer} ${shoe.model}`}
+                        width={64}
+                        height={64}
+                        className="h-16 w-16 rounded-lg border object-cover"
+                      />
+                    ) : (
+                      <div className="flex h-16 w-16 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                        <Footprints className="h-7 w-7" />
+                      </div>
+                    )}
+                    <div>
+                      <p className="font-semibold">
+                        {shoe.manufacturer} {shoe.model}
+                      </p>
+                      <p className="text-sm text-muted-foreground">
+                        Size {shoe.size} ·{" "}
+                        {shoe.service_type || shoe.serviceType || "Full Resole"}
+                      </p>
                     </div>
-                  )}
-                  <div>
-                    <p className="font-semibold">
-                      {shoe.manufacturer} {shoe.model}
-                    </p>
-                    <p className="text-sm text-muted-foreground">
-                      Size {shoe.size} ·{" "}
-                      {shoe.service_type || shoe.serviceType || "Full Resole"}
-                    </p>
                   </div>
+                  <Badge variant="secondary">{shoe.status || "Ordered"}</Badge>
                 </div>
-                <Badge variant="secondary">{shoe.status || "Ordered"}</Badge>
-              </div>
-            ))
+              );
+            })
           )}
         </CardContent>
       </Card>

@@ -23,10 +23,10 @@ import {
   Settings,
   User2,
 } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { ProfileAvatar } from "./profile-avatar";
 import { ThemeToggle } from "./themeToggle";
 
 const HeaderOptions = () => {
@@ -88,18 +88,12 @@ const HeaderOptions = () => {
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button variant="outline">
-            {!profileImage ? (
-              <User2 strokeWidth={1.5} className="h-5 w-5 -ml-1" />
-            ) : (
-              <Image
-                src={profileImage}
-                alt="Profile Picture"
-                width={24}
-                height={24}
-                priority={true}
-                className="rounded-full -ml-1 aspect-square object-cover"
-              />
-            )}
+            <ProfileAvatar
+              src={profileImage}
+              alt="Profile Picture"
+              size={24}
+              className="-ml-1"
+            />
             <span className="mx-2 truncate max-w-[100px]">{displayName}</span>
             <ChevronDown strokeWidth={1.5} className="h-5 w-5" />
           </Button>

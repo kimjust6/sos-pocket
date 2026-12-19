@@ -1,47 +1,27 @@
 "use client";
 
+import { uploadingImageFilesAtom } from "@/app/common/atoms/atoms";
 import { SingleImageDropzone } from "@/app/common/components/SingleImageDropzone";
-import { useEdgeStore } from "@/app/common/utils/edgestore";
 import { cn } from "@/lib/utils";
-import { useState } from "react";
 import { useAtom } from "jotai";
-import { uploadingImageAtom } from "@/app/common/atoms/atoms";
+import { useState } from "react";
 
 type InputProps = {
   className?: string;
   index: number;
 };
+
 export function SingleImageDropzoneUsage(props: InputProps) {
   const [file, setFile] = useState<File>();
-  const [imgArr, setImgArr] = useAtom(uploadingImageAtom);
-  const { edgestore } = useEdgeStore();
+  const [, setFilesArr] = useAtom(uploadingImageFilesAtom);
 
-  const uploadFile = async (file?: File) => {
-    if (file) {
-      setImgArr((oldArr: string[]) => {
-        const next = [...oldArr];
-        next[props.index] = "";
-        return next;
-      });
-      try {
-        const res = await edgestore.publicFiles.upload({
-          file,
-        });
-        if (res?.url) {
-          setImgArr((oldArr: string[]) => {
-            const next = [...oldArr];
-            next[props.index] = res.url;
-            return next;
-          });
-        }
-      } catch (err) {
-        console.error("Image upload failed:", err);
-      }
-    } else {
-      setImgArr((oldArr: string[]) =>
-        oldArr.filter((_, idx) => idx !== props.index)
-      );
-    }
+  const handleFileChange = (nextFile?: File) => {
+    setFile(nextFile);
+    setFilesArr((oldArr) => {
+      const next = [...oldArr];
+      next[props.index] = nextFile ?? null;
+      return next;
+    });
   };
 
   return (
@@ -51,31 +31,11 @@ export function SingleImageDropzoneUsage(props: InputProps) {
         props?.className
       )}>
       <SingleImageDropzone
-        width={200}
+        width={220}
         height={160}
         value={file}
-        onChange={(file: any) => {
-          setFile(file);
-          uploadFile(file);
-        }}
+        onChange={handleFileChange}
       />
-      {/* <Button
-        onClick={async () => {
-          if (file) {
-            const res = await edgestore.publicFiles.upload({
-              file,
-              onProgressChange: (progress: any) => {
-                // you can use this to show a progress bar
-                console.log(progress);
-              },
-            });
-            // you can run some server action or api here
-            // to add the necessary data to your database
-            console.log(res);
-          }
-        }}>
-        Upload
-      </Button> */}
     </section>
   );
 }

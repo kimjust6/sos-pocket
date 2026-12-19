@@ -163,7 +163,7 @@ const Home = () => {
       <div className="flex min-h-screen w-full flex-col bg-background text-foreground scroll-smooth">
         {/* Sticky Navigation Header */}
         <header className="sticky top-0 z-50 w-full border-b bg-background/85 backdrop-blur-md supports-[backdrop-filter]:bg-background/70">
-          <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto flex h-16 max-w-7xl 3xl:max-w-[1800px] items-center justify-between px-4 sm:px-6 lg:px-8">
             <Link
               href="/"
               className="flex items-center gap-2.5 font-bold tracking-tight">
@@ -255,7 +255,7 @@ const Home = () => {
         <main className="flex-1">
           {/* Hero Section */}
           <section className="border-b py-12 sm:py-20">
-            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="mx-auto max-w-7xl 3xl:max-w-[1800px] px-4 sm:px-6 lg:px-8">
               <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
                 <div className="space-y-6 lg:col-span-6">
                   <Badge variant="secondary" className="gap-1.5 px-3 py-1">
@@ -346,7 +346,7 @@ const Home = () => {
           <section
             aria-label="Supported shoe brands"
             className="border-b bg-muted/30 py-6">
-            <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-8 gap-y-2 px-4 text-sm font-semibold text-muted-foreground sm:px-6 lg:px-8">
+            <div className="mx-auto flex max-w-7xl 3xl:max-w-[1800px] flex-wrap items-center justify-center gap-x-8 gap-y-2 px-4 text-sm font-semibold text-muted-foreground sm:px-6 lg:px-8">
               {supportedBrands.map((brand) => (
                 <span key={brand}>{brand}</span>
               ))}
@@ -358,7 +358,7 @@ const Home = () => {
             id="services"
             aria-labelledby="services-heading"
             className="py-16 sm:py-20">
-            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="mx-auto max-w-7xl 3xl:max-w-[1800px] px-4 sm:px-6 lg:px-8">
               <h2
                 id="services-heading"
                 className="mb-10 text-center text-3xl font-bold tracking-tight sm:text-4xl">
@@ -413,7 +413,7 @@ const Home = () => {
             id="how-it-works"
             aria-labelledby="process-heading"
             className="border-y bg-muted/30 py-16 sm:py-20">
-            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="mx-auto max-w-7xl 3xl:max-w-[1800px] px-4 sm:px-6 lg:px-8">
               <h2
                 id="process-heading"
                 className="mb-10 text-center text-3xl font-bold tracking-tight sm:text-4xl">
@@ -447,7 +447,7 @@ const Home = () => {
             id="reviews"
             aria-labelledby="reviews-heading"
             className="py-16 sm:py-20">
-            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="mx-auto max-w-7xl 3xl:max-w-[1800px] px-4 sm:px-6 lg:px-8">
               <h2
                 id="reviews-heading"
                 className="mb-10 text-center text-3xl font-bold tracking-tight sm:text-4xl">
@@ -521,7 +521,7 @@ const Home = () => {
 
           {/* Final CTA */}
           <section className="py-16">
-            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="mx-auto max-w-7xl 3xl:max-w-[1800px] px-4 sm:px-6 lg:px-8">
               <Card className="border-0 bg-primary text-primary-foreground">
                 <CardContent className="flex flex-col items-center justify-between gap-6 px-6 py-10 text-center sm:flex-row sm:px-10 sm:text-left">
                   <div>
@@ -549,7 +549,7 @@ const Home = () => {
 
         {/* Footer */}
         <footer className="border-t bg-muted/30">
-          <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 py-8 text-sm text-muted-foreground sm:flex-row sm:px-6 lg:px-8">
+          <div className="mx-auto flex max-w-7xl 3xl:max-w-[1800px] flex-col items-center justify-between gap-4 px-4 py-8 text-sm text-muted-foreground sm:flex-row sm:px-6 lg:px-8">
             <div className="flex items-center gap-2 font-semibold text-foreground">
               <Mountain className="h-4 w-4 text-primary" />
               <span>Summit Outdoor Store</span>

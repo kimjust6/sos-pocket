@@ -5,7 +5,7 @@ import { Instagram, Mountain } from "lucide-react";
 const Footer = () => {
   return (
     <footer className="mt-12 border-t bg-background w-full">
-      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl 3xl:max-w-[1800px] px-4 py-10 sm:px-6 lg:px-8">
         <div className="grid grid-cols-2 gap-8 md:grid-cols-4">
           <div className="col-span-2 md:col-span-1 space-y-2">
             <Link

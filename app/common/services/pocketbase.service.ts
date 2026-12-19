@@ -21,6 +21,20 @@ export function getPocketBase(): TypedPocketBase {
 }
 
 /**
+ * Build a public PocketBase file URL from a record and filename (or array of filenames)
+ */
+export function getPocketBaseFileUrl(
+  record: { id: string; collectionId?: string; collectionName?: string },
+  filename?: string | string[] | null
+): string | null {
+  const file = Array.isArray(filename) ? filename[0] : filename;
+  if (!file) return null;
+  if (file.startsWith("http://") || file.startsWith("https://")) return file;
+  const col = record.collectionId || record.collectionName || "resole_items";
+  return `${POCKETBASE_URL}/api/files/${col}/${record.id}/${file}`;
+}
+
+/**
  * Check if user is currently authenticated
  */
 export function isAuthenticated(): boolean {

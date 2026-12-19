@@ -13,7 +13,7 @@ import Link from "next/link";
 
 export default function PaymentsPage() {
   return (
-    <div className="mx-auto max-w-3xl space-y-6 px-4 py-8 sm:px-6">
+    <div className="mx-auto max-w-5xl 3xl:max-w-[1400px] space-y-6 px-4 py-8 sm:px-6 lg:px-8">
       <div>
         <h1 className="text-3xl font-bold tracking-tight">Payment Methods</h1>
         <p className="text-sm text-muted-foreground">

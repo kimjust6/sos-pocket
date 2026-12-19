@@ -4,7 +4,6 @@ import { Toaster } from "@/components/ui/toaster";
 import { fontSans } from "@/lib/fonts";
 import { cn } from "@/lib/utils";
 import type { Metadata } from "next";
-import { EdgeStoreProvider } from "./common/utils/edgestore";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -27,9 +26,7 @@ export default function RootLayout({
           fontSans.variable
         )}>
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-          <EdgeStoreProvider>
-            <Provider>{children}</Provider>
-          </EdgeStoreProvider>
+          <Provider>{children}</Provider>
           <Toaster />
         </ThemeProvider>
       </body>

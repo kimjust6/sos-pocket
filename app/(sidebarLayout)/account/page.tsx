@@ -1,7 +1,7 @@
 "use client";
 import React, { useEffect, useState } from "react";
+import { ProfileAvatar } from "@/app/common/components/profile-avatar";
 import Link from "next/link";
-import Image from "next/image";
 import {
   getCurrentUser,
   onAuthStateChange,
@@ -117,7 +117,7 @@ const ProfilePage = () => {
         {/* Dot Pattern Background */}
         <div className="absolute inset-0 h-full w-full bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] [background-size:16px_16px] [mask-image:radial-gradient(ellipse_50%_50%_at_50%_50%,#000_70%,transparent_100%)] dark:bg-[radial-gradient(#1f2937_1px,transparent_1px)] pointer-events-none" />
 
-        <div className="container relative px-4 mx-auto max-w-6xl">
+        <div className="relative mx-auto max-w-7xl 3xl:max-w-[1800px] px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-10 bg-background p-6 rounded-lg border shadow-sm">
             <div>
               <h1 className="text-3xl font-bold tracking-tight">
@@ -129,20 +129,12 @@ const ProfilePage = () => {
             </div>
             <div className="flex items-center gap-4">
               <div className="flex items-center gap-3 bg-background p-2 pr-4 rounded-full border shadow-sm">
-                <div className="relative h-10 w-10">
-                  {!profileImage ? (
-                    <div className="h-full w-full rounded-full bg-primary/10 flex items-center justify-center">
-                      <User2 className="h-5 w-5 text-primary" />
-                    </div>
-                  ) : (
-                    <Image
-                      src={profileImage}
-                      alt="Avatar"
-                      fill
-                      className="object-cover rounded-full"
-                    />
-                  )}
-                </div>
+                <ProfileAvatar
+                  src={profileImage}
+                  alt="Avatar"
+                  size={40}
+                  className="h-10 w-10"
+                />
                 <span className="font-medium text-sm hidden sm:inline-block">
                   {displayName}
                 </span>

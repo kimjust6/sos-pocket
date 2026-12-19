@@ -4,6 +4,7 @@ import {
   addressAtom,
   lastCreatedOrderAtom,
   shoeDetailsAtom,
+  uploadingImageFilesAtom,
 } from "@/app/common/atoms/atoms";
 import Spinner from "@/app/common/components/spinner";
 import { provinces, resoleServices } from "@/app/common/data/data";
@@ -76,6 +77,7 @@ export default function SubmitAddressForm() {
   const [savedAddresses, setSavedAddresses] = useState<any[]>([]);
   const [address, setAddress] = useAtom(addressAtom);
   const [shoeDetails, setShoeDetails] = useAtom(shoeDetailsAtom);
+  const [imageFiles, setImageFiles] = useAtom(uploadingImageFilesAtom);
   const [, setLastCreatedOrder] = useAtom(lastCreatedOrderAtom);
   const router = useRouter();
   const { toast } = useToast();
@@ -152,11 +154,22 @@ export default function SubmitAddressForm() {
     const normalized = { ...data, apartment: data.apartment || "" };
     setAddress(normalized);
 
-    const result = await postResoleOrder(normalized, validShoes, deliveryType);
+    const formData = new FormData();
+    formData.append("address", JSON.stringify(normalized));
+    formData.append("shoes", JSON.stringify(validShoes));
+    formData.append("deliveryType", deliveryType);
+    validShoes.forEach((_, idx) => {
+      if (imageFiles[idx]) {
+        formData.append(`shoe_image_${idx}`, imageFiles[idx] as File);
+      }
+    });
+
+    const result = await postResoleOrder(formData);
     setIsLoading(false);
 
     if (result.status === "success") {
       setLastCreatedOrder(result.data);
+      setImageFiles([]);
       setShoeDetails({
         shoes: [
           {
@@ -202,7 +215,7 @@ export default function SubmitAddressForm() {
 
   return (
     <div className="min-h-screen bg-muted/30 py-10 px-4 sm:px-6">
-      <div className="mx-auto max-w-4xl space-y-8">
+      <div className="mx-auto max-w-6xl 3xl:max-w-[1400px] space-y-8">
         {/* Step Indicator */}
         <div className="flex items-center justify-between text-sm">
           <Link

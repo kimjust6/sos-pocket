@@ -100,7 +100,13 @@ migrate(
         { name: "service_type", type: "text" },
         { name: "addons", type: "text" },
         { name: "location", type: "text" },
-        { name: "image", type: "text" },
+        {
+          name: "image",
+          type: "file",
+          maxSelect: 5,
+          maxSize: 10485760,
+          mimeTypes: ["image/jpeg", "image/png", "image/webp", "image/heic"],
+        },
         {
           name: "status",
           type: "select",

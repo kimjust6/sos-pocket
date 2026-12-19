@@ -6,6 +6,7 @@ import { IAddress, IResoleInfo } from "@/app/common/data/interfaces";
 export const sidebarAtom = atomWithStorage("sidebar", false);
 
 export const uploadingImageAtom = atom<string[]>([]);
+export const uploadingImageFilesAtom = atom<(File | null)[]>([]);
 
 export const addressAtom = atomWithStorage("shipAddress", {
   fName: "",

@@ -9,7 +9,7 @@ const AddressesPage = async () => {
 
   return (
     <div className="min-h-screen bg-muted/5 py-12">
-      <div className="container max-w-4xl">
+      <div className="mx-auto max-w-7xl 3xl:max-w-[1800px] px-4 sm:px-6 lg:px-8">
         <div className="mb-6">
           <Link
             href="/account"

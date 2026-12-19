@@ -102,16 +102,37 @@ export async function getMultiShoesByOrder(orders: any[]) {
 
 /**
  * @name postResoleOrder
- * @description create a resole order in PocketBase
+ * @description create a resole order in PocketBase (supports FormData with PocketBase file uploads)
  */
 export async function postResoleOrder(
-  shoeAddress: IAddress,
-  shoes: IResoleInfo[],
-  deliveryType: "Pickup" | "Shipping" = "Shipping"
+  input: FormData | IAddress,
+  legacyShoes?: IResoleInfo[],
+  legacyDeliveryType: "Pickup" | "Shipping" = "Shipping"
 ): Promise<{ status: "success" | "error"; data?: any; message?: string }> {
   const pb = await getServerPocketBase();
   const userId = pb.authStore.record?.id;
   const createdShoeIds: string[] = [];
+
+  let shoeAddress: IAddress;
+  let shoes: IResoleInfo[];
+  let deliveryType: "Pickup" | "Shipping";
+  const imageFiles: (File | null)[] = [];
+
+  if (input instanceof FormData) {
+    shoeAddress = JSON.parse((input.get("address") as string) || "{}");
+    shoes = JSON.parse((input.get("shoes") as string) || "[]");
+    deliveryType =
+      (input.get("deliveryType") as string as "Pickup" | "Shipping") ||
+      "Shipping";
+    shoes.forEach((_, idx) => {
+      const f = input.get(`shoe_image_${idx}`);
+      imageFiles.push(f instanceof File && f.size > 0 ? f : null);
+    });
+  } else {
+    shoeAddress = input;
+    shoes = legacyShoes || [];
+    deliveryType = legacyDeliveryType;
+  }
 
   try {
     const getServicePrice = (serviceType: string) => {
@@ -122,27 +143,33 @@ export async function postResoleOrder(
 
     let subtotal = 0;
 
-    // 1. Create ResoleItem records first
-    for (const shoe of shoes) {
+    // 1. Create ResoleItem records first (uploading any attached File directly to PocketBase)
+    for (let i = 0; i < shoes.length; i++) {
+      const shoe = shoes[i];
       const price = getServicePrice(shoe.serviceType);
       subtotal += price;
-      const shoeData: Record<string, any> = {
-        size: Number(shoe.size) || shoe.size,
-        manufacturer:
-          shoe.manufacturer === "Other" && shoe.otherManufacturer
-            ? shoe.otherManufacturer
-            : shoe.manufacturer,
-        model: shoe.model,
-        service_type: shoe.serviceType,
-        addons: "",
-        location: "Mississauga",
-        status: ResoleItemsStatusOptions["Ordered"],
-        ...(userId ? { user: userId } : {}),
-        ...(shoe.image ? { image: shoe.image } : {}),
-      };
+
+      const shoeFormData = new FormData();
+      shoeFormData.append("size", String(Number(shoe.size) || shoe.size));
+      shoeFormData.append(
+        "manufacturer",
+        shoe.manufacturer === "Other" && shoe.otherManufacturer
+          ? shoe.otherManufacturer
+          : shoe.manufacturer
+      );
+      shoeFormData.append("model", shoe.model);
+      shoeFormData.append("service_type", shoe.serviceType);
+      shoeFormData.append("addons", "");
+      shoeFormData.append("location", "Mississauga");
+      shoeFormData.append("status", ResoleItemsStatusOptions["Ordered"]);
+      if (userId) shoeFormData.append("user", userId);
+      if (imageFiles[i]) {
+        shoeFormData.append("image", imageFiles[i] as File);
+      }
+
       const record = await pb
         .collection(Collections.ResoleItems)
-        .create(shoeData);
+        .create(shoeFormData);
       createdShoeIds.push(record.id);
     }
 

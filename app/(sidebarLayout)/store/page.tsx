@@ -42,7 +42,7 @@ const storeServices = [
 
 export default function StorePage() {
   return (
-    <div className="mx-auto max-w-5xl space-y-10 px-4 py-8 sm:px-6">
+    <div className="mx-auto max-w-7xl 3xl:max-w-[1800px] space-y-10 px-4 py-8 sm:px-6 lg:px-8">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">
