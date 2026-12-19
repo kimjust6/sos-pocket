@@ -23,6 +23,11 @@ const nextConfig = {
         protocol: "https",
         hostname: "sos-be.jkim.win",
       },
+      {
+        protocol: "http",
+        hostname: "127.0.0.1",
+        port: "8090",
+      },
     ],
   },
 
