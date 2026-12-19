@@ -1,17 +1,21 @@
 "use client";
 
+import Spinner from "@/app/common/components/spinner";
 import {
   getCurrentUser,
   onAuthStateChange,
 } from "@/app/common/services/pocketbase.service";
-import { useEffect, useState } from "react";
-import Spinner from "@/app/common/components/spinner";
-import { getUserOrders as getOrders } from "@/app/common/services/resole-order.service";
-import AmazonOrderCard from "@/app/common/components/amazon-order-card";
-import { IResoleOrdersDB } from "@/app/common/data/interfaces";
-import { Input } from "@/components/ui/input";
+import { getUserOrders } from "@/app/common/services/resole-order.service";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Search } from "lucide-react";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -19,184 +23,341 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  ArrowRight,
+  Calendar,
+  Footprints,
+  LogIn,
+  Package,
+  Plus,
+  Search,
+} from "lucide-react";
+import Link from "next/link";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
-const Orders = () => {
-  const [orders, setOrders] = useState<any>(null);
+function getStatusVariant(
+  status?: string
+): "default" | "secondary" | "destructive" | "outline" {
+  const s = (status || "").toLowerCase();
+  if (s.includes("cancel")) return "destructive";
+  if (s.includes("complete") || s.includes("shipped") || s.includes("ready")) {
+    return "default";
+  }
+  return "secondary";
+}
+
+export default function OrdersPage() {
+  const [orders, setOrders] = useState<any[]>([]);
   const [user, setUser] = useState<any>(null);
-  const [loading, setLoading] = useState<boolean>(true);
+  const [loading, setLoading] = useState(true);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [timeFilter, setTimeFilter] = useState("all");
+  const [activeTab, setActiveTab] = useState<"all" | "active" | "cancelled">(
+    "all"
+  );
 
-  // ... (keep getShoeOrders logic same as before) ...
-  const getShoeOrders = async (u: any) => {
-    if (!u?.email) return;
-
-    // DEBUG: This ID corresponds to @request.auth.id in PocketBase rules
-    console.log("Current User ID (@request.auth.id):", u.id);
+  const fetchOrders = useCallback(async (u: any) => {
+    if (!u?.id) {
+      setOrders([]);
+      setLoading(false);
+      return;
+    }
 
     setLoading(true);
-
     try {
-      const response = await getOrders(u.id as string, "pocketbase");
-
+      const response = await getUserOrders(u.id as string);
       const ordersData = response?.items || [];
 
-      const processedOrders = ordersData.map((order: any) => {
+      const processed = ordersData.map((order: any) => {
         const expandedShoes = order.expand?.shoes;
-        let shoes: any[] = [];
-        if (expandedShoes) {
-          shoes = Array.isArray(expandedShoes)
+        const shoes = expandedShoes
+          ? Array.isArray(expandedShoes)
             ? expandedShoes
-            : [expandedShoes];
-        }
+            : [expandedShoes]
+          : [];
 
-        // Map address from relation if flat fields are missing
         const shipping = order.expand?.shipping_address;
-        const addressData = {
-          first_name: order.first_name || shipping?.first_name || "",
-          last_name: order.last_name || shipping?.last_name || "",
-          street_address: order.street_address || shipping?.street_line1 || "",
-          city: order.city || shipping?.city || "",
-          province: order.province || shipping?.province || "",
-          postal_code: order.postal_code || shipping?.postal_code || "",
-          country: order.country || shipping?.country || "Canada",
-        };
+        const notes = order.order_notes || {};
 
-        console.log("processed order", order.user);
         return {
           ...order,
-          ...addressData,
-          shoes: shoes,
+          statusLabel: order.order_status || order.status || "Order Received",
+          first_name:
+            order.first_name || shipping?.first_name || notes.first_name || "",
+          last_name:
+            order.last_name || shipping?.last_name || notes.last_name || "",
+          city: order.city || shipping?.city || notes.city || "",
+          province:
+            order.province || shipping?.province || notes.province || "",
+          shoes,
         };
       });
 
-      setOrders(processedOrders);
+      setOrders(processed);
     } catch (error) {
-      console.error("OrdersPage: Error fetching orders:", error);
+      console.error("Error fetching orders:", error);
+      setOrders([]);
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     const currentUser = getCurrentUser();
     setUser(currentUser);
-    if (currentUser?.email) {
-      getShoeOrders(currentUser);
-    }
+    fetchOrders(currentUser);
 
-    const unsubscribe = onAuthStateChange((token, record) => {
+    const unsubscribe = onAuthStateChange((_token, record) => {
       setUser(record);
-      if (record?.email) {
-        getShoeOrders(record);
-      }
+      fetchOrders(record);
     });
+    return () => unsubscribe();
+  }, [fetchOrders]);
 
-    return () => {
-      unsubscribe();
-    };
-  }, []);
+  const filteredOrders = useMemo(() => {
+    const now = Date.now();
+    return orders.filter((order) => {
+      const status = (order.statusLabel || "").toLowerCase();
+      if (activeTab === "cancelled" && !status.includes("cancel")) {
+        return false;
+      }
+      if (activeTab === "active" && status.includes("cancel")) {
+        return false;
+      }
 
-  const tabs = [
-    { id: "resoles", label: "Resoles" },
-    { id: "orders", label: "Orders" },
-    { id: "cancelled-orders", label: "Cancelled Orders" },
-  ];
+      if (timeFilter !== "all" && order.created) {
+        const daysAgo = (now - new Date(order.created).getTime()) / 86400000;
+        if (timeFilter === "30d" && daysAgo > 30) return false;
+        if (timeFilter === "90d" && daysAgo > 90) return false;
+        if (timeFilter === "365d" && daysAgo > 365) return false;
+      }
 
-  const [activeTab, setActiveTab] = useState("resoles");
+      if (searchQuery.trim()) {
+        const q = searchQuery.toLowerCase();
+        const matchesId = order.id?.toLowerCase().includes(q);
+        const matchesShoes = order.shoes?.some(
+          (s: any) =>
+            s.manufacturer?.toLowerCase().includes(q) ||
+            s.model?.toLowerCase().includes(q) ||
+            (s.service_type || s.serviceType || "").toLowerCase().includes(q)
+        );
+        if (!matchesId && !matchesShoes) return false;
+      }
 
-  const filteredOrders = orders?.filter((order: any) => {
-    if (activeTab === "cancelled-orders") {
-      return order.status === "Cancelled";
-    }
-    // For both "orders" and "resoles", we show non-cancelled orders for now.
-    // "resoles" could specifically filter for orders with shoes if product orders existed.
-    if (activeTab === "resoles") {
-      return order.status !== "Cancelled" && order.shoes?.length > 0;
-    }
+      return true;
+    });
+  }, [orders, activeTab, timeFilter, searchQuery]);
 
-    // Default "orders" tab shows all active orders
-    return order.status !== "Cancelled";
-  });
+  if (loading) {
+    return (
+      <div className="flex min-h-[60vh] items-center justify-center">
+        <Spinner />
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <div className="mx-auto flex min-h-[65vh] max-w-md items-center justify-center px-4">
+        <Card className="w-full text-center">
+          <CardHeader className="space-y-2">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <Package className="h-6 w-6" />
+            </div>
+            <CardTitle>Sign in to view your orders</CardTitle>
+            <CardDescription>
+              Track your climbing shoe resoles, view status updates, and access
+              order history.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-2">
+            <Link href="/auth/login?callbackUrl=/orders">
+              <Button className="w-full gap-2">
+                <LogIn className="h-4 w-4" />
+                Sign In
+              </Button>
+            </Link>
+            <Link href="/resole-form">
+              <Button variant="outline" className="w-full">
+                Start a New Resole
+              </Button>
+            </Link>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
   return (
-    <section className="w-full max-w-5xl mx-auto px-4 py-8">
-      {/* Header Section */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-4">
-        <h1 className="text-3xl font-regular text-foreground">Your Orders</h1>
-
-        <div className="flex w-full md:w-auto gap-2">
-          <div className="relative w-full md:w-80">
-            <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-            <Input
-              type="search"
-              placeholder="Search all orders"
-              className="pl-8 w-full bg-background border-input text-foreground"
-            />
-          </div>
-          <Button className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-full px-6">
-            Search Orders
-          </Button>
+    <div className="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight">My Orders</h1>
+          <p className="text-sm text-muted-foreground">
+            Track and manage your climbing shoe resole orders.
+          </p>
         </div>
+        <Link href="/resole-form">
+          <Button className="gap-2">
+            <Plus className="h-4 w-4" />
+            New Resole
+          </Button>
+        </Link>
       </div>
 
-      {/* Tabs / Filters */}
-      <div className="border-b mb-6 text-sm">
-        <div className="flex gap-6 overflow-x-auto pb-1">
-          {tabs.map((tab) => (
+      {/* Filters */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex gap-1 rounded-lg border bg-muted/40 p-1">
+          {[
+            { id: "all", label: "All Orders" },
+            { id: "active", label: "Active" },
+            { id: "cancelled", label: "Cancelled" },
+          ].map((tab) => (
             <button
               key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              className={
+              type="button"
+              onClick={() => setActiveTab(tab.id as any)}
+              className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
                 activeTab === tab.id
-                  ? "border-b-2 border-foreground font-semibold pb-2 px-1 text-foreground whitespace-nowrap"
-                  : "border-b-2 border-transparent hover:border-muted-foreground pb-2 px-1 text-muted-foreground hover:text-foreground whitespace-nowrap"
-              }>
+                  ? "bg-background text-foreground shadow-sm"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}>
               {tab.label}
             </button>
           ))}
         </div>
-      </div>
 
-      {/* Count & Time Range Filter */}
-      <div className="flex items-center gap-2 mb-6 text-sm flex-wrap">
-        <span className="font-semibold text-foreground">
-          {filteredOrders ? filteredOrders.length : 0} orders
-        </span>
-        <span className="text-muted-foreground">placed in</span>
-        <Select defaultValue="3months">
-          <SelectTrigger className="w-[180px] h-8 bg-background border-input text-foreground shadow-sm rounded-md">
-            <SelectValue placeholder="past 3 months" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="30days">past 30 days</SelectItem>
-            <SelectItem value="3months">past 3 months</SelectItem>
-            <SelectItem value="2026">2026</SelectItem>
-            <SelectItem value="2025">2025</SelectItem>
-            <SelectItem value="2024">2024</SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
-
-      {/* Orders List */}
-      <div className="flex flex-col gap-6">
-        {loading ? (
-          <div className="flex justify-center p-12">
-            <Spinner />
+        <div className="flex flex-1 gap-2 sm:max-w-md">
+          <div className="relative flex-1">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search order ID or shoe..."
+              className="pl-9"
+            />
           </div>
-        ) : filteredOrders && filteredOrders.length > 0 ? (
-          filteredOrders.map((order: IResoleOrdersDB) => {
-            return <AmazonOrderCard order={order} key={order.id} />;
-          })
-        ) : (
-          <div className="border rounded-lg p-8 text-center bg-muted/20">
-            <h2 className="text-xl font-semibold mb-2">No orders found</h2>
-            <p className="text-muted-foreground">
-              Looks like you haven't placed any orders yet.
+          <Select value={timeFilter} onValueChange={setTimeFilter}>
+            <SelectTrigger className="w-[140px]">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Time</SelectItem>
+              <SelectItem value="30d">Past 30 Days</SelectItem>
+              <SelectItem value="90d">Past 3 Months</SelectItem>
+              <SelectItem value="365d">Past Year</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+
+      {/* Order List */}
+      {filteredOrders.length === 0 ? (
+        <Card className="py-12 text-center">
+          <CardContent className="space-y-3">
+            <Package className="mx-auto h-10 w-10 text-muted-foreground" />
+            <h2 className="text-lg font-semibold">
+              {orders.length === 0
+                ? "No resole orders yet"
+                : "No matching orders"}
+            </h2>
+            <p className="text-sm text-muted-foreground">
+              {orders.length === 0
+                ? "Submit your first pair to get started."
+                : "Try clearing your search or changing the date filter."}
             </p>
-          </div>
-        )}
-      </div>
-    </section>
-  );
-};
+            {orders.length === 0 && (
+              <div className="pt-2">
+                <Link href="/resole-form">
+                  <Button>Start a Resole</Button>
+                </Link>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      ) : (
+        <div className="space-y-4">
+          {filteredOrders.map((order) => (
+            <Card key={order.id} className="overflow-hidden">
+              <CardHeader className="flex flex-col gap-3 border-b bg-muted/30 py-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
+                  <div>
+                    <span className="text-xs text-muted-foreground block">
+                      Order ID
+                    </span>
+                    <span className="font-mono font-medium">{order.id}</span>
+                  </div>
+                  <div>
+                    <span className="text-xs text-muted-foreground block">
+                      Placed
+                    </span>
+                    <span className="inline-flex items-center gap-1">
+                      <Calendar className="h-3.5 w-3.5 text-muted-foreground" />
+                      {order.created
+                        ? new Date(order.created).toLocaleDateString()
+                        : "—"}
+                    </span>
+                  </div>
+                  {typeof order.subtotals === "number" &&
+                    order.subtotals > 0 && (
+                      <div>
+                        <span className="text-xs text-muted-foreground block">
+                          Subtotal
+                        </span>
+                        <span className="font-semibold">
+                          ${order.subtotals.toFixed(2)}
+                        </span>
+                      </div>
+                    )}
+                </div>
+                <div className="flex items-center gap-3">
+                  <Badge variant={getStatusVariant(order.statusLabel)}>
+                    {order.statusLabel}
+                  </Badge>
+                  <Link href={`/orders/${order.id}`}>
+                    <Button variant="outline" size="sm" className="gap-1.5">
+                      Details
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </Button>
+                  </Link>
+                </div>
+              </CardHeader>
 
-export default Orders;
+              <CardContent className="divide-y py-2">
+                {order.shoes?.length > 0 ? (
+                  order.shoes.map((shoe: any, idx: number) => (
+                    <div
+                      key={shoe.id || idx}
+                      className="flex items-center justify-between gap-4 py-3">
+                      <div className="flex items-center gap-3">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                          <Footprints className="h-5 w-5" />
+                        </div>
+                        <div>
+                          <p className="font-medium">
+                            {shoe.manufacturer} {shoe.model}
+                          </p>
+                          <p className="text-xs text-muted-foreground">
+                            Size {shoe.size} ·{" "}
+                            {shoe.service_type || shoe.serviceType || "Resole"}
+                          </p>
+                        </div>
+                      </div>
+                      <Badge variant="outline" className="text-xs">
+                        {shoe.status || "Ordered"}
+                      </Badge>
+                    </div>
+                  ))
+                ) : (
+                  <p className="py-3 text-sm text-muted-foreground">
+                    Resole order ({order.delivery_type || "Shipping"})
+                  </p>
+                )}
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

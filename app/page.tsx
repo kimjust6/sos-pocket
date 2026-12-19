@@ -1,50 +1,85 @@
 "use client";
 
+import { ThemeToggle } from "@/app/common/components/themeToggle";
 import { isAuthenticated } from "@/app/common/services/pocketbase.service";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
-  CardDescription,
+  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
 import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import {
   ArrowRight,
-  CheckCircle2,
-  ChevronRight,
   Clock,
+  Menu,
   Mountain,
-  Package,
   Recycle,
   Shield,
   Sparkles,
   Star,
 } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+
+const navLinks = [
+  { label: "Services", href: "#services" },
+  { label: "How It Works", href: "#how-it-works" },
+  { label: "Reviews", href: "#reviews" },
+  { label: "FAQ", href: "#faq" },
+];
+
+const supportedBrands = [
+  "La Sportiva",
+  "Scarpa",
+  "Evolv",
+  "Five Ten",
+  "Black Diamond",
+  "Tenaya",
+  "Mad Rock",
+];
 
 const services = [
   {
     icon: Recycle,
     title: "Full Resole",
-    description:
-      "Complete replacement of worn rubber with premium Vibram or Unparallel rubber. Restore your shoes to like-new performance.",
+    badge: "Most Popular",
+    featured: true,
     price: "From $45",
+    summary: "Half-sole replacement with Vibram® or Unparallel® rubber.",
   },
   {
     icon: Sparkles,
     title: "Rand Repair",
-    description:
-      "Fix worn toe rand before it damages the shoe. Extends the life of your shoes and prevents costly repairs.",
+    badge: "Add-on",
+    featured: false,
     price: "From $25",
+    summary: "Toe rand patch to restore tension before upper damage.",
   },
   {
     icon: Shield,
     title: "Heel Patch",
-    description:
-      "Targeted heel repairs for aggressive downturned shoes. Keep your heel hooks sharp and precise.",
+    badge: "Targeted",
+    featured: false,
     price: "From $20",
+    summary: "Heel rubber reinforcement for aggressive downturned shoes.",
   },
 ];
 
@@ -52,382 +87,497 @@ const processSteps = [
   {
     step: "01",
     title: "Submit Form",
-    description:
-      "Fill out our simple resole form with your shoe details and preferences.",
+    description: "Pick your rubber and repair options online.",
   },
   {
     step: "02",
-    title: "Ship Your Shoes",
-    description:
-      "Send us your climbing shoes using our prepaid shipping label.",
+    title: "Ship Shoes",
+    description: "Send your clean, dry pair to our Ontario shop.",
   },
   {
     step: "03",
     title: "Expert Resole",
-    description:
-      "Our craftsmen meticulously resole your shoes with premium materials.",
+    description: "Hand-prepped, bonded, and edged to factory spec.",
   },
   {
     step: "04",
     title: "Climb Again",
-    description:
-      "Receive your restored shoes ready for your next climbing adventure.",
+    description: "Fresh rubber back at your door in ~2 weeks.",
   },
 ];
 
 const testimonials = [
   {
+    initials: "AK",
     name: "Alex K.",
-    role: "V10 Climber",
-    content:
-      "SOS brought my favorite Muiras back to life. The rubber feels even better than factory!",
-    rating: 5,
+    role: "V10 Boulderer",
+    content: "My Miuras edge even crisper than out of the box.",
   },
   {
+    initials: "SM",
     name: "Sarah M.",
     role: "Route Setter",
-    content:
-      "Quick turnaround and outstanding quality. I've sent all my worn shoes to SOS.",
-    rating: 5,
+    content: "Fast turnaround and consistent quality every single pair.",
   },
   {
+    initials: "MD",
     name: "Mike D.",
     role: "Gym Owner",
-    content:
-      "We recommend SOS to all our members. Sustainable, affordable, and professional.",
-    rating: 5,
+    content: "Fair pricing, great craft, and far less rubber waste.",
+  },
+];
+
+const faqs = [
+  {
+    question: "When should I resole my shoes?",
+    answer:
+      "Before a hole wears through the thin toe rand. Catching it early avoids extra rand repair costs.",
+  },
+  {
+    question: "What rubber do you use?",
+    answer:
+      "Vibram® XS Grip 2, Vibram® XS Edge, and Unparallel® RS. Choose your preference in the form.",
+  },
+  {
+    question: "How long does it take?",
+    answer:
+      "About 2 weeks from when your shoes arrive, depending on volume and rand work.",
+  },
+  {
+    question: "Which brands do you resole?",
+    answer:
+      "All major brands—La Sportiva, Scarpa, Evolv, Five Ten, Black Diamond, Tenaya, Mad Rock, and more.",
   },
 ];
 
 const Home = () => {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
     setIsLoggedIn(isAuthenticated());
   }, []);
 
   return (
-    <div>
-      {/* Hero Section - Full Screen */}
-      <section className="relative overflow-hidden w-screen py-20 lg:py-32">
-        {/* Gradient Background */}
-        <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-background to-accent/10" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-primary/10 via-transparent to-transparent" />
-
-        {/* Animated gradient orbs */}
-        <div className="absolute top-20 left-10 w-72 h-72 bg-primary/20 rounded-full blur-3xl animate-pulse" />
-        <div
-          className="absolute bottom-20 right-10 w-96 h-96 bg-accent/20 rounded-full blur-3xl animate-pulse"
-          style={{ animationDelay: "1s" }}
-        />
-
-        <div className="relative container mx-auto px-6">
-          <div className="grid lg:grid-cols-2 gap-12 items-center">
-            <div className="space-y-8">
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20">
-                <Mountain className="w-4 h-4 text-primary" />
-                <span className="text-sm font-medium">
-                  Ontario&apos;s Trusted Resole Service
-                </span>
+    <TooltipProvider>
+      <div className="flex min-h-screen w-full flex-col bg-background text-foreground scroll-smooth">
+        {/* Sticky Navigation Header */}
+        <header className="sticky top-0 z-50 w-full border-b bg-background/85 backdrop-blur-md supports-[backdrop-filter]:bg-background/70">
+          <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+            <Link
+              href="/"
+              className="flex items-center gap-2.5 font-bold tracking-tight">
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+                <Mountain className="h-5 w-5" />
               </div>
+              <span className="text-base font-bold">SOS Resoles</span>
+            </Link>
 
-              <h1 className="text-5xl lg:text-7xl font-bold tracking-tight">
-                <span className="bg-gradient-to-r from-foreground via-foreground to-muted-foreground bg-clip-text text-transparent">
-                  Give Your Shoes
-                </span>
-                <br />
-                <span className="bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent">
-                  A Second Summit
-                </span>
-              </h1>
+            <nav
+              aria-label="Primary"
+              className="hidden items-center gap-8 text-sm font-medium md:flex">
+              {navLinks.map((link) => (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  className="text-muted-foreground transition-colors hover:text-foreground">
+                  {link.label}
+                </a>
+              ))}
+            </nav>
 
-              <p className="text-xl text-muted-foreground max-w-lg">
-                Professional climbing shoe resoling with premium Vibram and
-                Unparallel rubber. Extend the life of your favorite kicks
-                sustainably and affordably.
-              </p>
+            <div className="hidden items-center gap-2 md:flex">
+              <ThemeToggle />
+              <Link href={isLoggedIn ? "/orders" : "/auth/login"}>
+                <Button variant="ghost" size="sm">
+                  {isLoggedIn ? "My Orders" : "Log in"}
+                </Button>
+              </Link>
+              <Link href="/resole-form">
+                <Button size="sm" className="gap-1.5">
+                  Start Resole
+                  <ArrowRight className="h-4 w-4" />
+                </Button>
+              </Link>
+            </div>
 
-              <div className="flex flex-wrap gap-4">
-                <Link href="/resole-form">
-                  <Button size="lg" className="group text-lg px-8 py-6">
-                    Start Your Resole
-                    <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
+            <div className="flex items-center gap-2 md:hidden">
+              <ThemeToggle />
+              <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
+                <SheetTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label="Open navigation menu">
+                    <Menu className="h-5 w-5" />
                   </Button>
-                </Link>
-                {!isLoggedIn && (
-                  <>
-                    <Link href="/auth/login">
-                      <Button
-                        variant="outline"
-                        size="lg"
-                        className="text-lg px-8 py-6">
-                        Login
+                </SheetTrigger>
+                <SheetContent side="right" className="w-72">
+                  <SheetHeader className="text-left">
+                    <SheetTitle className="flex items-center gap-2">
+                      <Mountain className="h-5 w-5 text-primary" />
+                      SOS Resoles
+                    </SheetTitle>
+                  </SheetHeader>
+                  <div className="mt-6 flex flex-col gap-3">
+                    {navLinks.map((link) => (
+                      <a
+                        key={link.href}
+                        href={link.href}
+                        onClick={() => setMobileMenuOpen(false)}
+                        className="rounded-md px-2 py-2 text-base font-medium text-muted-foreground hover:bg-muted hover:text-foreground">
+                        {link.label}
+                      </a>
+                    ))}
+                    <div className="my-2 border-t" />
+                    <Link
+                      href="/resole-form"
+                      onClick={() => setMobileMenuOpen(false)}>
+                      <Button className="w-full gap-2">
+                        Start Resole
+                        <ArrowRight className="h-4 w-4" />
                       </Button>
                     </Link>
-                    <Link href="/auth/register">
-                      <Button
-                        variant="outline"
-                        size="lg"
-                        className="text-lg px-8 py-6">
-                        Create Account
+                    <Link
+                      href={isLoggedIn ? "/orders" : "/auth/login"}
+                      onClick={() => setMobileMenuOpen(false)}>
+                      <Button variant="outline" className="w-full">
+                        {isLoggedIn ? "My Orders" : "Log in"}
                       </Button>
                     </Link>
-                  </>
-                )}
-              </div>
+                  </div>
+                </SheetContent>
+              </Sheet>
+            </div>
+          </div>
+        </header>
 
-              <div className="flex items-center gap-6 pt-4">
-                <div className="flex -space-x-3">
-                  {[1, 2, 3, 4].map((i) => (
-                    <div
-                      key={i}
-                      className="w-10 h-10 rounded-full bg-gradient-to-br from-primary/40 to-primary/20 border-2 border-background flex items-center justify-center text-xs font-bold">
-                      {i}K
-                    </div>
-                  ))}
-                </div>
-                <div>
-                  <p className="font-semibold">4,000+ Shoes Resoled</p>
-                  <p className="text-sm text-muted-foreground">
-                    Join our climbing community
+        <main className="flex-1">
+          {/* Hero Section */}
+          <section className="border-b py-12 sm:py-20">
+            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+              <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
+                <div className="space-y-6 lg:col-span-6">
+                  <Badge variant="secondary" className="gap-1.5 px-3 py-1">
+                    <Mountain className="h-3.5 w-3.5" />
+                    Ontario Climbing Shoe Resoles
+                  </Badge>
+
+                  <h1 className="text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">
+                    Give Your Shoes{" "}
+                    <span className="text-muted-foreground">
+                      a Second Summit
+                    </span>
+                  </h1>
+
+                  <p className="max-w-md text-lg text-muted-foreground">
+                    Vibram® &amp; Unparallel® resoles with a ~2-week
+                    turnaround. Keep your broken-in fit for less.
                   </p>
+
+                  <div className="flex flex-wrap items-center gap-3">
+                    <Link href="/resole-form">
+                      <Button
+                        size="lg"
+                        className="group h-12 px-7 text-base font-semibold">
+                        Start Your Resole
+                        <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1 motion-reduce:transition-none" />
+                      </Button>
+                    </Link>
+                    <a href="#services">
+                      <Button
+                        variant="outline"
+                        size="lg"
+                        className="h-12 px-6 text-base">
+                        Pricing
+                      </Button>
+                    </a>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-6 pt-1 text-sm text-muted-foreground">
+                    <div className="flex items-center gap-1.5">
+                      <div
+                        className="flex text-amber-500"
+                        aria-label="5 out of 5 stars">
+                        {Array.from({ length: 5 }).map((_, i) => (
+                          <Star key={i} className="h-4 w-4 fill-current" />
+                        ))}
+                      </div>
+                      <span className="font-semibold text-foreground">
+                        4.9/5
+                      </span>
+                      <span>(4,000+ pairs)</span>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <Clock className="h-4 w-4 text-primary" />
+                      <span>~2-week turnaround</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Hero Photo */}
+                <div className="lg:col-span-6">
+                  <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border bg-muted shadow-xl">
+                    <Image
+                      src="/images/hero-climbing-shoe.webp"
+                      alt="Climber edging on rock in a resoled climbing shoe"
+                      fill
+                      priority
+                      sizes="(max-width: 1024px) 100vw, 50vw"
+                      className="object-cover"
+                    />
+                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-5 text-white">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-sm font-medium">
+                          Vibram® XS Grip 2 · XS Edge · Unparallel® RS
+                        </span>
+                        <Badge className="bg-white text-black hover:bg-white/90">
+                          From $45
+                        </Badge>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
+          </section>
 
-            <div className="relative">
-              <div className="relative aspect-square max-w-lg mx-auto">
-                {/* Decorative rings */}
-                <div
-                  className="absolute inset-0 border-2 border-dashed border-primary/20 rounded-full animate-spin"
-                  style={{ animationDuration: "30s" }}
-                />
-                <div
-                  className="absolute inset-8 border-2 border-dashed border-primary/10 rounded-full animate-spin"
-                  style={{
-                    animationDuration: "25s",
-                    animationDirection: "reverse",
-                  }}
-                />
+          {/* Supported Brands Strip */}
+          <section
+            aria-label="Supported shoe brands"
+            className="border-b bg-muted/30 py-6">
+            <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-8 gap-y-2 px-4 text-sm font-semibold text-muted-foreground sm:px-6 lg:px-8">
+              {supportedBrands.map((brand) => (
+                <span key={brand}>{brand}</span>
+              ))}
+            </div>
+          </section>
 
-                {/* Main image container */}
-                <div className="absolute inset-16 rounded-full overflow-hidden bg-gradient-to-br from-primary/20 to-accent/20 backdrop-blur-sm border border-primary/20 flex items-center justify-center">
-                  <div className="text-center space-y-2 p-8">
-                    <Mountain className="w-16 h-16 mx-auto text-primary" />
-                    <p className="text-2xl font-bold">SOS</p>
-                    <p className="text-sm text-muted-foreground">
-                      Summit Outdoor Store
+          {/* Services & Pricing */}
+          <section
+            id="services"
+            aria-labelledby="services-heading"
+            className="py-16 sm:py-20">
+            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+              <h2
+                id="services-heading"
+                className="mb-10 text-center text-3xl font-bold tracking-tight sm:text-4xl">
+                Services &amp; Pricing
+              </h2>
+
+              <div className="grid gap-6 md:grid-cols-3">
+                {services.map((service) => (
+                  <Card
+                    key={service.title}
+                    className={`flex flex-col justify-between ${
+                      service.featured ? "border-primary shadow-md" : ""
+                    }`}>
+                    <CardHeader>
+                      <div className="mb-3 flex items-center justify-between">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                          <service.icon className="h-5 w-5" />
+                        </div>
+                        <Badge
+                          variant={service.featured ? "default" : "secondary"}>
+                          {service.badge}
+                        </Badge>
+                      </div>
+                      <CardTitle className="text-xl">{service.title}</CardTitle>
+                      <div className="text-2xl font-bold">{service.price}</div>
+                    </CardHeader>
+
+                    <CardContent className="flex-1">
+                      <p className="text-sm text-muted-foreground">
+                        {service.summary}
+                      </p>
+                    </CardContent>
+
+                    <CardFooter>
+                      <Link href="/resole-form" className="w-full">
+                        <Button
+                          variant={service.featured ? "default" : "outline"}
+                          className="w-full gap-2">
+                          Select {service.title}
+                          <ArrowRight className="h-4 w-4" />
+                        </Button>
+                      </Link>
+                    </CardFooter>
+                  </Card>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* How It Works */}
+          <section
+            id="how-it-works"
+            aria-labelledby="process-heading"
+            className="border-y bg-muted/30 py-16 sm:py-20">
+            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+              <h2
+                id="process-heading"
+                className="mb-10 text-center text-3xl font-bold tracking-tight sm:text-4xl">
+                How It Works
+              </h2>
+
+              <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+                {processSteps.map((item, index) => (
+                  <div key={item.step} className="relative flex flex-col">
+                    {index < processSteps.length - 1 && (
+                      <div
+                        aria-hidden="true"
+                        className="absolute left-14 top-6 hidden h-px w-[calc(100%-2.5rem)] bg-border lg:block"
+                      />
+                    )}
+                    <div className="relative z-10 mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-primary text-base font-bold text-primary-foreground">
+                      {item.step}
+                    </div>
+                    <h3 className="font-semibold">{item.title}</h3>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      {item.description}
                     </p>
                   </div>
-                </div>
-
-                {/* Floating badges */}
-                <div
-                  className="absolute top-0 right-10 bg-card border shadow-lg rounded-xl px-4 py-3 animate-bounce"
-                  style={{ animationDuration: "3s" }}>
-                  <div className="flex items-center gap-2">
-                    <Clock className="w-4 h-4 text-primary" />
-                    <span className="text-sm font-medium">
-                      2-Week Turnaround
-                    </span>
-                  </div>
-                </div>
-
-                <div
-                  className="absolute bottom-10 left-0 bg-card border shadow-lg rounded-xl px-4 py-3 animate-bounce"
-                  style={{ animationDuration: "3.5s" }}>
-                  <div className="flex items-center gap-2">
-                    <Shield className="w-4 h-4 text-primary" />
-                    <span className="text-sm font-medium">
-                      Quality Guaranteed
-                    </span>
-                  </div>
-                </div>
+                ))}
               </div>
             </div>
-          </div>
-        </div>
-      </section>
+          </section>
 
-      {/* Services Section */}
-      <section className="py-20 bg-muted/30">
-        <div className="container mx-auto px-6">
-          <div className="text-center space-y-4 mb-16">
-            <h2 className="text-4xl lg:text-5xl font-bold">Our Services</h2>
-            <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-              From complete resoles to targeted repairs, we have the solution
-              for every worn shoe.
-            </p>
-          </div>
+          {/* Testimonials */}
+          <section
+            id="reviews"
+            aria-labelledby="reviews-heading"
+            className="py-16 sm:py-20">
+            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+              <h2
+                id="reviews-heading"
+                className="mb-10 text-center text-3xl font-bold tracking-tight sm:text-4xl">
+                Climber Reviews
+              </h2>
 
-          <div className="grid md:grid-cols-3 gap-8">
-            {services.map((service, index) => (
-              <Card
-                key={index}
-                className="group hover:shadow-xl hover:shadow-primary/5 transition-all duration-300 hover:-translate-y-2 border-primary/10 hover:border-primary/30">
-                <CardHeader>
-                  <div className="w-14 h-14 rounded-xl bg-primary/10 flex items-center justify-center mb-4 group-hover:bg-primary/20 transition-colors">
-                    <service.icon className="w-7 h-7 text-primary" />
-                  </div>
-                  <CardTitle className="text-2xl">{service.title}</CardTitle>
-                  <CardDescription className="text-base">
-                    {service.description}
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="flex items-center justify-between">
-                    <span className="text-2xl font-bold text-primary">
-                      {service.price}
-                    </span>
-                    <Link href="/resole-form">
-                      <Button variant="ghost" size="sm" className="group/btn">
-                        Get Started
-                        <ChevronRight className="w-4 h-4 ml-1 group-hover/btn:translate-x-1 transition-transform" />
-                      </Button>
-                    </Link>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Process Section */}
-      <section className="py-20">
-        <div className="container mx-auto px-6">
-          <div className="text-center space-y-4 mb-16">
-            <h2 className="text-4xl lg:text-5xl font-bold">How It Works</h2>
-            <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-              Getting your shoes resoled is simple. Follow these four easy
-              steps.
-            </p>
-          </div>
-
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
-            {processSteps.map((item, index) => (
-              <div key={index} className="relative group">
-                {/* Connector line */}
-                {index < processSteps.length - 1 && (
-                  <div className="hidden lg:block absolute top-12 left-full w-full h-0.5 bg-gradient-to-r from-primary/30 to-transparent" />
-                )}
-
-                <div className="space-y-4">
-                  <div className="w-24 h-24 rounded-2xl bg-gradient-to-br from-primary to-primary/70 flex items-center justify-center text-primary-foreground text-3xl font-bold group-hover:scale-110 transition-transform">
-                    {item.step}
-                  </div>
-                  <h3 className="text-xl font-semibold">{item.title}</h3>
-                  <p className="text-muted-foreground">{item.description}</p>
-                </div>
+              <div className="grid gap-6 md:grid-cols-3">
+                {testimonials.map((t) => (
+                  <Card key={t.name}>
+                    <CardContent className="flex h-full flex-col justify-between pt-6">
+                      <div className="space-y-3">
+                        <div className="flex gap-0.5 text-amber-500">
+                          {Array.from({ length: 5 }).map((_, i) => (
+                            <Star key={i} className="h-4 w-4 fill-current" />
+                          ))}
+                        </div>
+                        <p className="text-sm leading-relaxed">
+                          &ldquo;{t.content}&rdquo;
+                        </p>
+                      </div>
+                      <div className="mt-5 flex items-center gap-3 border-t pt-4">
+                        <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary">
+                          {t.initials}
+                        </div>
+                        <div>
+                          <p className="text-sm font-semibold">{t.name}</p>
+                          <p className="text-xs text-muted-foreground">
+                            {t.role}
+                          </p>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
               </div>
-            ))}
-          </div>
-        </div>
-      </section>
+            </div>
+          </section>
 
-      {/* Testimonials Section */}
-      <section className="py-20 bg-muted/30">
-        <div className="container mx-auto px-6">
-          <div className="text-center space-y-4 mb-16">
-            <h2 className="text-4xl lg:text-5xl font-bold">
-              What Climbers Say
-            </h2>
-            <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-              Trusted by thousands of climbers across Ontario and beyond.
-            </p>
-          </div>
+          {/* FAQ */}
+          <section
+            id="faq"
+            aria-labelledby="faq-heading"
+            className="border-t bg-muted/30 py-16 sm:py-20">
+            <div className="mx-auto max-w-2xl px-4 sm:px-6 lg:px-8">
+              <h2
+                id="faq-heading"
+                className="mb-8 text-center text-3xl font-bold tracking-tight sm:text-4xl">
+                FAQ
+              </h2>
 
-          <div className="grid md:grid-cols-3 gap-8">
-            {testimonials.map((testimonial, index) => (
-              <Card key={index} className="bg-card/50 backdrop-blur-sm">
-                <CardContent className="pt-6">
-                  <div className="flex gap-1 mb-4">
-                    {Array.from({ length: testimonial.rating }).map((_, i) => (
-                      <Star
-                        key={i}
-                        className="w-5 h-5 fill-primary text-primary"
-                      />
-                    ))}
+              <Accordion
+                type="single"
+                collapsible
+                className="rounded-xl border bg-card px-5">
+                {faqs.map((faq, index) => (
+                  <AccordionItem
+                    key={faq.question}
+                    value={`faq-${index}`}
+                    className={index === faqs.length - 1 ? "border-b-0" : ""}>
+                    <AccordionTrigger className="text-left text-sm font-medium hover:no-underline sm:text-base">
+                      {faq.question}
+                    </AccordionTrigger>
+                    <AccordionContent className="text-sm text-muted-foreground">
+                      {faq.answer}
+                    </AccordionContent>
+                  </AccordionItem>
+                ))}
+              </Accordion>
+            </div>
+          </section>
+
+          {/* Final CTA */}
+          <section className="py-16">
+            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+              <Card className="border-0 bg-primary text-primary-foreground">
+                <CardContent className="flex flex-col items-center justify-between gap-6 px-6 py-10 text-center sm:flex-row sm:px-10 sm:text-left">
+                  <div>
+                    <h2 className="text-2xl font-bold sm:text-3xl">
+                      Ready for fresh rubber?
+                    </h2>
+                    <p className="mt-1 text-sm text-primary-foreground/80 sm:text-base">
+                      Start your resole order in under 2 minutes.
+                    </p>
                   </div>
-                  <p className="text-lg mb-6">
-                    &ldquo;{testimonial.content}&rdquo;
-                  </p>
-                  <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 rounded-full bg-gradient-to-br from-primary/40 to-primary/20 flex items-center justify-center font-bold">
-                      {testimonial.name.charAt(0)}
-                    </div>
-                    <div>
-                      <p className="font-semibold">{testimonial.name}</p>
-                      <p className="text-sm text-muted-foreground">
-                        {testimonial.role}
-                      </p>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* CTA Section */}
-      <section className="py-20">
-        <div className="container mx-auto px-6">
-          <Card className="relative overflow-hidden bg-gradient-to-br from-primary to-primary/80 text-primary-foreground border-0">
-            {/* Decorative elements */}
-            <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full blur-3xl" />
-            <div className="absolute bottom-0 left-0 w-48 h-48 bg-white/5 rounded-full blur-2xl" />
-
-            <CardContent className="relative py-16 text-center">
-              <div className="max-w-2xl mx-auto space-y-6">
-                <Package className="w-16 h-16 mx-auto opacity-90" />
-                <h2 className="text-4xl lg:text-5xl font-bold">
-                  Ready to Resole?
-                </h2>
-                <p className="text-xl opacity-90">
-                  Don&apos;t let worn rubber hold you back. Get your climbing
-                  shoes feeling brand new again.
-                </p>
-                <div className="flex flex-wrap justify-center gap-4 pt-4">
                   <Link href="/resole-form">
                     <Button
                       size="lg"
                       variant="secondary"
-                      className="text-lg px-8 py-6 group">
+                      className="group h-12 shrink-0 px-7 text-base font-semibold">
                       Start Your Order
-                      <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                      <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1 motion-reduce:transition-none" />
                     </Button>
                   </Link>
-                  <Link href="/contact">
-                    <Button
-                      size="lg"
-                      variant="outline"
-                      className="text-lg px-8 py-6 border-primary-foreground/30 text-primary-foreground hover:bg-primary-foreground/10">
-                      Contact Us
-                    </Button>
-                  </Link>
-                </div>
+                </CardContent>
+              </Card>
+            </div>
+          </section>
+        </main>
 
-                <div className="flex justify-center gap-8 pt-8 text-sm opacity-80">
-                  <div className="flex items-center gap-2">
-                    <CheckCircle2 className="w-5 h-5" />
-                    <span>Free Shipping</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <CheckCircle2 className="w-5 h-5" />
-                    <span>Premium Rubber</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <CheckCircle2 className="w-5 h-5" />
-                    <span>2-Week Turnaround</span>
-                  </div>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-      </section>
-    </div>
+        {/* Footer */}
+        <footer className="border-t bg-muted/30">
+          <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 py-8 text-sm text-muted-foreground sm:flex-row sm:px-6 lg:px-8">
+            <div className="flex items-center gap-2 font-semibold text-foreground">
+              <Mountain className="h-4 w-4 text-primary" />
+              <span>Summit Outdoor Store</span>
+            </div>
+            <nav aria-label="Footer" className="flex flex-wrap gap-6">
+              <a href="#services" className="hover:text-foreground">
+                Services
+              </a>
+              <a href="#how-it-works" className="hover:text-foreground">
+                How It Works
+              </a>
+              <a href="#faq" className="hover:text-foreground">
+                FAQ
+              </a>
+              <Link href="/resole-form" className="hover:text-foreground">
+                Resole Form
+              </Link>
+              <Link href="/store" className="hover:text-foreground">
+                Store
+              </Link>
+            </nav>
+            <span className="text-xs">
+              © {new Date().getFullYear()} Summit Outdoor Store
+            </span>
+          </div>
+        </footer>
+      </div>
+    </TooltipProvider>
   );
 };
 

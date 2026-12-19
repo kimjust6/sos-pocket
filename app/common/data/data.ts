@@ -64,11 +64,6 @@ export const userSidebarItems = [
     link: "/resole-form",
     icon: React.createElement(TbSquareRoundedPlusFilled),
   },
-  {
-    name: "Cart",
-    link: "/cart",
-    icon: React.createElement(AiOutlineShoppingCart),
-  },
 ];
 // left side bar (user)
 export const guestSidebarItems = [
@@ -150,37 +145,34 @@ export const shoeManufacturers = [
 ];
 
 export const resoleServices = [
-  { name: "Resole" },
-  { name: "Resole + Rand Repair" },
+  { name: "Full Resole", price: 45 },
+  { name: "Resole + Rand Repair", price: 70 },
+  { name: "Heel Patch", price: 20 },
 ];
 
 export const footerItems = [
   {
     name: "company",
     items: [
-      { name: "About Us", link: "/about" },
-      { name: "Contact Us", link: "/contact" },
-      { name: "FAQ", link: "/faq" },
+      { name: "Home", link: "/" },
+      { name: "Services & Pricing", link: "/#services" },
+      { name: "FAQ", link: "/#faq" },
     ],
   },
   {
-    name: "socials",
+    name: "resole",
     items: [
-      { name: "Mail", link: "mailto:" },
-      {
-        name: "Twitter",
-        link: "https://www.facebook.com/Resole-100105232277163",
-      },
-      { name: "Instagram", link: "https://www.instagram.com/resole.ca/" },
+      { name: "Start a Resole", link: "/resole-form" },
+      { name: "My Orders", link: "/orders" },
+      { name: "Store", link: "/store" },
     ],
-    contact: [{ name: "Email", link: "mailto:" }],
   },
   {
-    name: "policies",
+    name: "account",
     items: [
-      { name: "Privacy Policy", link: "/privacy-policy" },
-      { name: "Terms of Service", link: "/terms-of-service" },
-      { name: "Shipping Policy", link: "/shipping-policy" },
+      { name: "Sign In", link: "/auth/login" },
+      { name: "Create Account", link: "/auth/register" },
+      { name: "Account Settings", link: "/account" },
     ],
   },
 ];

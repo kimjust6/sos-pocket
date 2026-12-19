@@ -1,78 +1,93 @@
 "use client";
+
+import { lastCreatedOrderAtom } from "@/app/common/atoms/atoms";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { CheckCircle, Home, Package, Truck, ArrowRight } from "lucide-react";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { useAtom } from "jotai";
+import { ArrowRight, CheckCircle2, Home } from "lucide-react";
 import Link from "next/link";
 
 export default function ResoleFormSuccess() {
+  const [lastOrder] = useAtom(lastCreatedOrderAtom);
+
   return (
-    <div className="min-h-screen bg-muted/30 py-12 px-4 sm:px-6 flex items-center justify-center">
-      <div className="max-w-xl w-full">
-        <div className="bg-card border rounded-xl shadow-sm overflow-hidden text-center p-8 sm:p-12">
-          <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
-            <CheckCircle className="w-10 h-10 text-green-600" />
+    <div className="flex min-h-[85vh] items-center justify-center bg-muted/30 px-4 py-12">
+      <Card className="w-full max-w-xl text-center">
+        <CardHeader className="space-y-3 pb-4">
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+            <CheckCircle2 className="h-8 w-8" />
+          </div>
+          {lastOrder?.id && (
+            <div>
+              <Badge variant="secondary">Order #{lastOrder.id}</Badge>
+            </div>
+          )}
+          <CardTitle className="text-3xl font-bold">Order Received!</CardTitle>
+          <CardDescription className="text-base">
+            We&apos;ve received your resole request and will send shipping
+            instructions shortly.
+          </CardDescription>
+        </CardHeader>
+
+        <CardContent className="space-y-6">
+          <div className="rounded-lg bg-muted/50 p-5 text-left space-y-3">
+            <h2 className="text-sm font-semibold">What happens next?</h2>
+            <ol className="space-y-2.5 text-sm text-muted-foreground">
+              <li className="flex gap-3">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border bg-background text-xs font-medium text-foreground">
+                  1
+                </span>
+                <span>
+                  We review your order and email shipping / drop-off details
+                  within 24 hours.
+                </span>
+              </li>
+              <li className="flex gap-3">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border bg-background text-xs font-medium text-foreground">
+                  2
+                </span>
+                <span>
+                  Pack your clean, dry shoes and send them to our Mississauga
+                  workshop.
+                </span>
+              </li>
+              <li className="flex gap-3">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border bg-background text-xs font-medium text-foreground">
+                  3
+                </span>
+                <span>
+                  Track progress anytime from your Orders page (~2-week
+                  turnaround).
+                </span>
+              </li>
+            </ol>
           </div>
 
-          <h1 className="text-3xl font-bold tracking-tight text-foreground mb-4">
-            Order Received!
-          </h1>
-
-          <p className="text-muted-foreground text-lg mb-8">
-            Thanks for choosing SOS. We've received your resole request and sent
-            a confirmation email to your inbox.
-          </p>
-
-          <div className="bg-muted/50 rounded-lg p-6 mb-8 text-left space-y-4">
-            <h3 className="font-semibold text-foreground">
-              What happens next?
-            </h3>
-
-            <div className="flex gap-3">
-              <div className="bg-background border rounded-full w-8 h-8 flex items-center justify-center shrink-0 text-sm font-medium">
-                1
-              </div>
-              <p className="text-sm text-muted-foreground pt-1">
-                We'll review your order and send you a prepaid shipping label
-                within 24 hours.
-              </p>
-            </div>
-
-            <div className="flex gap-3">
-              <div className="bg-background border rounded-full w-8 h-8 flex items-center justify-center shrink-0 text-sm font-medium">
-                2
-              </div>
-              <p className="text-sm text-muted-foreground pt-1">
-                Pack your shoes in a box, attach the label, and drop it off at
-                any post office.
-              </p>
-            </div>
-
-            <div className="flex gap-3">
-              <div className="bg-background border rounded-full w-8 h-8 flex items-center justify-center shrink-0 text-sm font-medium">
-                3
-              </div>
-              <p className="text-sm text-muted-foreground pt-1">
-                We'll get to work! You'll receive updates when we receive your
-                shoes and when they ship back.
-              </p>
-            </div>
-          </div>
-
-          <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <Link href="/home" className="w-full sm:w-auto">
-              <Button variant="outline" className="w-full sm:w-auto h-11">
-                <Home className="w-4 h-4 mr-2" />
-                Return Home
+          <div className="flex flex-col justify-center gap-3 sm:flex-row">
+            <Link href="/" className="w-full sm:w-auto">
+              <Button variant="outline" className="w-full gap-2">
+                <Home className="h-4 w-4" />
+                Back to Home
               </Button>
             </Link>
-            <Link href="/orders" className="w-full sm:w-auto">
-              <Button className="w-full sm:w-auto h-11">
-                View My Orders
-                <ArrowRight className="w-4 h-4 ml-2" />
+            <Link
+              href={lastOrder?.id ? `/orders/${lastOrder.id}` : "/orders"}
+              className="w-full sm:w-auto">
+              <Button className="w-full gap-2">
+                {lastOrder?.id ? "View Order Details" : "View My Orders"}
+                <ArrowRight className="h-4 w-4" />
               </Button>
             </Link>
           </div>
-        </div>
-      </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }

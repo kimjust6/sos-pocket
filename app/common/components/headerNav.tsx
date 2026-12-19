@@ -24,8 +24,7 @@ import {
 import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
 import { useAtom } from "jotai";
-import { Menu } from "lucide-react";
-import Image from "next/image";
+import { Menu, Mountain } from "lucide-react";
 import Link, { LinkProps } from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import * as React from "react";
@@ -80,9 +79,10 @@ const HeaderNav = () => {
       <nav className="items-center space-x-6 text-sm font-medium ml-4 hidden md:flex">
         <Button
           variant="ghost"
-          className="px-0"
+          size="icon"
+          aria-label="Toggle sidebar"
           onClick={() => setSidebar(!sidebar)}>
-          <Menu />
+          <Menu className="h-5 w-5" />
         </Button>
         {topNavItems.map((navItem) => (
           <Link
@@ -114,16 +114,12 @@ const HeaderNav = () => {
           </SheetHeader>
           <MobileLink
             href="/"
-            className="flex items-center"
+            className="flex items-center gap-2.5"
             onOpenChange={setMobileSidebar}>
-            <Image
-              src="https://i.imgur.com/Q31euXN.jpg"
-              className="mr-2 rounded-full border-2"
-              height={36}
-              width={36}
-              alt="Logo"
-            />
-            <span className="font-bold">{siteConfig.name}</span>
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+              <Mountain className="h-4 w-4" />
+            </div>
+            <span className="font-bold tracking-tight">SOS Resoles</span>
           </MobileLink>
           <nav className="flex flex-col space-y-3 ml-1 mt-5">
             {sideNavItems.map((sideNavItem) => (
@@ -165,14 +161,10 @@ function MobileLink({
   children,
   ...props
 }: MobileLinkProps) {
-  const router = useRouter();
   return (
     <Link
       href={href}
-      onClick={() => {
-        router.push(href.toString());
-        onOpenChange?.(false);
-      }}
+      onClick={() => onOpenChange?.(false)}
       className={cn(className)}
       {...props}>
       {children}

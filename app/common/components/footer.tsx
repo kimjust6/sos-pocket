@@ -1,52 +1,56 @@
 import Link from "next/link";
 import { footerItems } from "@/app/common/data/data";
-import { Instagram, Twitter, Mail } from "lucide-react";
+import { Instagram, Mountain } from "lucide-react";
 
 const Footer = () => {
   return (
-    <footer className="bg-background mt-10 pt-10 w-full ">
-      <div className="flex justify-around">
-        {footerItems.map((footer) => {
-          return (
-            <div key={footer.name}>
-              <h2 className="mb-6 text-xs lg:text-sm font-bold uppercase">
-                {footer.name}
+    <footer className="mt-12 border-t bg-background w-full">
+      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-2 gap-8 md:grid-cols-4">
+          <div className="col-span-2 md:col-span-1 space-y-2">
+            <Link
+              href="/"
+              className="flex items-center gap-2 font-bold tracking-tight">
+              <Mountain className="h-5 w-5 text-primary" />
+              <span>SOS Resoles</span>
+            </Link>
+            <p className="text-xs text-muted-foreground max-w-xs">
+              Summit Outdoor Store — Climbing shoe resoling in Ontario, Canada.
+            </p>
+          </div>
+          {footerItems.map((section) => (
+            <div key={section.name}>
+              <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider text-foreground">
+                {section.name}
               </h2>
-              <ul className="text-muted-foreground text-xs lg:text-sm mb-8">
-                {footer.items.map((item) => {
-                  return (
-                    <li className="mb-4" key={item.name}>
-                      <Link href={item.link} className="hover:underline">
-                        {item.name}
-                      </Link>
-                    </li>
-                  );
-                })}
+              <ul className="space-y-2 text-sm text-muted-foreground">
+                {section.items.map((item) => (
+                  <li key={item.name}>
+                    <Link
+                      href={item.link}
+                      className="transition-colors hover:text-foreground">
+                      {item.name}
+                    </Link>
+                  </li>
+                ))}
               </ul>
             </div>
-          );
-        })}
-      </div>
-      <div className="lg:px-24 sm:px-10 py-6 bg-secondary flex flex-col items-center md:justify-between md:flex-row">
-        <span className="text-sm text-muted-secondary text-center">
-          <Link href="https://summitoutdoorstore.ca/">
-            Summit Outdoor Store{" "}
-          </Link>
-          © {new Date().getFullYear()}. All Rights Reserved.
-        </span>
-        <div className="flex mt-4 sm:justify-center md:mt-0 space-x-5 rtl:space-x-reverse">
-          <Link href="#" className="text-muted-foreground">
-            <Mail />
-            <span className="sr-only">Email</span>
-          </Link>
-          <Link href="#" className="text-muted-foreground">
-            <Twitter />
-            <span className="sr-only">Twitter page</span>
-          </Link>
-          <Link href="#" className="text-muted-foreground">
-            <Instagram />
-            <span className="sr-only">Instagram</span>
-          </Link>
+          ))}
+        </div>
+        <div className="mt-8 flex flex-col items-center justify-between gap-4 border-t pt-6 text-xs text-muted-foreground sm:flex-row">
+          <span>
+            © {new Date().getFullYear()} Summit Outdoor Store. All rights
+            reserved.
+          </span>
+          <a
+            href="https://www.instagram.com/resole.ca/"
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1.5 hover:text-foreground"
+            aria-label="SOS Resoles on Instagram">
+            <Instagram className="h-4 w-4" />
+            <span>@resole.ca</span>
+          </a>
         </div>
       </div>
     </footer>

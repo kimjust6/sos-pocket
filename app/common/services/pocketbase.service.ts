@@ -67,7 +67,6 @@ function removeAuthCookie() {
 
 /**
  * Login with email and password
- * If user doesn't exist, creates account automatically then logs in
  */
 export async function loginWithEmail(email: string, password: string) {
   const client = getPocketBase();
@@ -78,37 +77,11 @@ export async function loginWithEmail(email: string, password: string) {
     setAuthCookie(client.authStore.token, client.authStore.model);
     return { success: true, data: authData };
   } catch (error: any) {
-    // If login failed, try to create account and login
-    if (
-      error?.status === 400 ||
-      error?.message?.includes("Failed to authenticate")
-    ) {
-      try {
-        // Create the account
-        await client.collection("users").create({
-          email,
-          password,
-          passwordConfirm: password,
-          emailVisibility: true,
-          role: "user",
-        });
-        // Now login with the new account
-        const authData = await client
-          .collection("users")
-          .authWithPassword(email, password);
-        setAuthCookie(client.authStore.token, client.authStore.model);
-        return { success: true, data: authData, isNewUser: true };
-      } catch (createError: any) {
-        // If creation also fails (e.g., email already exists but wrong password)
-        console.error("Account creation error:", createError);
-        return {
-          success: false,
-          error: createError.message || "Invalid email or password",
-        };
-      }
-    }
     console.error("Login error:", error);
-    return { success: false, error: error.message || "Login failed" };
+    return {
+      success: false,
+      error: "Invalid email or password. Please check your credentials.",
+    };
   }
 }
 

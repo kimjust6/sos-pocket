@@ -1,5 +1,111 @@
-const StorePage = () => {
-  return <div>StorePage</div>;
-};
+"use client";
 
-export default StorePage;
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { ArrowRight, Layers, Recycle, Shield, Sparkles } from "lucide-react";
+import Link from "next/link";
+
+const storeServices = [
+  {
+    icon: Recycle,
+    title: "Full Resole",
+    price: "$45",
+    badge: "Most Popular",
+    description:
+      "Half-sole replacement with Vibram® XS Grip 2, XS Edge, or Unparallel® RS rubber.",
+  },
+  {
+    icon: Sparkles,
+    title: "Rand Repair",
+    price: "$25",
+    badge: "Add-on",
+    description:
+      "Precision toe rand patch to restore tension and prevent upper blowouts.",
+  },
+  {
+    icon: Shield,
+    title: "Heel Patch",
+    price: "$20",
+    badge: "Targeted",
+    description:
+      "Targeted heel rubber reinforcement for aggressive downturned shoes.",
+  },
+];
+
+export default function StorePage() {
+  return (
+    <div className="mx-auto max-w-5xl space-y-10 px-4 py-8 sm:px-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight">
+            SOS Resole Store
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            Select a climbing shoe repair service or start a multi-pair order.
+          </p>
+        </div>
+        <Link href="/resole-form">
+          <Button className="gap-2">
+            Start Resole Order
+            <ArrowRight className="h-4 w-4" />
+          </Button>
+        </Link>
+      </div>
+
+      <div className="grid gap-6 md:grid-cols-3">
+        {storeServices.map((item) => (
+          <Card key={item.title} className="flex flex-col justify-between">
+            <CardHeader>
+              <div className="mb-3 flex items-center justify-between">
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                  <item.icon className="h-5 w-5" />
+                </div>
+                <Badge variant="secondary">{item.badge}</Badge>
+              </div>
+              <CardTitle>{item.title}</CardTitle>
+              <div className="text-2xl font-bold">From {item.price}</div>
+            </CardHeader>
+            <CardContent className="flex-1">
+              <p className="text-sm text-muted-foreground">
+                {item.description}
+              </p>
+            </CardContent>
+            <CardFooter>
+              <Link href="/resole-form" className="w-full">
+                <Button variant="outline" className="w-full gap-2">
+                  Order Now
+                  <ArrowRight className="h-4 w-4" />
+                </Button>
+              </Link>
+            </CardFooter>
+          </Card>
+        ))}
+      </div>
+
+      <Card className="bg-muted/30">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2 text-lg">
+            <Layers className="h-5 w-5 text-primary" />
+            Rubber Compounds in Stock
+          </CardTitle>
+          <CardDescription>
+            Choose your preferred rubber on Step 1 of the resole form.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-wrap gap-2">
+          <Badge variant="outline">Vibram® XS Grip 2 (3.5mm / 4mm)</Badge>
+          <Badge variant="outline">Vibram® XS Edge (4mm)</Badge>
+          <Badge variant="outline">Unparallel® RS (3.5mm)</Badge>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

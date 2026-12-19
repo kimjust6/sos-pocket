@@ -1,9 +1,19 @@
 "use client";
+
 import { shoeDetailsAtom, uploadingImageAtom } from "@/app/common/atoms/atoms";
 import { SingleImageDropzoneUsage } from "@/app/common/components/SingleImageDrop";
+import Spinner from "@/app/common/components/spinner";
 import { resoleServices, shoeManufacturers } from "@/app/common/data/data";
 import { IResoleInfo } from "@/app/common/data/interfaces";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import {
   Form,
   FormControl,
@@ -23,22 +33,21 @@ import {
 } from "@/components/ui/select";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useAtom } from "jotai";
-import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
-import { useFieldArray, useForm } from "react-hook-form";
-import { z } from "zod";
 import {
   ArrowRight,
-  Plus,
-  Trash2,
-  Footprints,
-  Wrench,
-  Tag,
-  Ruler,
   Camera,
+  Check,
+  Footprints,
+  Plus,
+  Ruler,
+  Tag,
+  Trash2,
+  Wrench,
 } from "lucide-react";
-import Spinner from "@/app/common/components/spinner";
-import { cn } from "@/lib/utils";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { useFieldArray, useForm } from "react-hook-form";
+import { z } from "zod";
 
 const emptyShoe: IResoleInfo = {
   size: "",
@@ -49,27 +58,41 @@ const emptyShoe: IResoleInfo = {
   image: "",
 };
 
+const FormSchema = z.object({
+  shoes: z
+    .array(
+      z
+        .object({
+          size: z.string().min(1, "Shoe size is required."),
+          manufacturer: z.string().min(1, "Please select a brand."),
+          otherManufacturer: z.string().optional(),
+          model: z.string().min(2, "Please enter the shoe model."),
+          serviceType: z.string().min(1, "Please select a service."),
+          image: z.string().optional(),
+        })
+        .refine(
+          (val) =>
+            val.manufacturer !== "Other" ||
+            (val.otherManufacturer && val.otherManufacturer.trim().length > 0),
+          {
+            message: "Please specify the brand name.",
+            path: ["otherManufacturer"],
+          }
+        )
+    )
+    .min(1),
+});
+
+function getServicePrice(serviceType: string) {
+  const found = resoleServices.find((s) => s.name === serviceType);
+  return found?.price ?? 0;
+}
+
 export default function SubmitShoeForm() {
-  const [imgArr, setImgArr] = useAtom(uploadingImageAtom);
+  const [imgArr] = useAtom(uploadingImageAtom);
   const [isLoading, setIsLoading] = useState(false);
-  const [isUploading, setIsUploading] = useState(false);
   const router = useRouter();
   const [shoeDetails, setShoeDetails] = useAtom(shoeDetailsAtom);
-
-  const FormSchema = z.object({
-    shoes: z.array(
-      z.object({
-        size: z.string().min(1, { message: "Shoe size is required." }),
-        manufacturer: z
-          .string()
-          .min(1, { message: "Please select a manufacturer." }),
-        otherManufacturer: z.string().optional(),
-        model: z.string().min(2, { message: "Please enter a valid model." }),
-        serviceType: z.string().min(1, { message: "Please select a service." }),
-        image: z.string().optional(),
-      })
-    ),
-  });
 
   const form = useForm<z.infer<typeof FormSchema>>({
     defaultValues: {
@@ -84,248 +107,274 @@ export default function SubmitShoeForm() {
     control: form.control,
   });
 
+  const watchedShoes = form.watch("shoes");
+  const estimatedSubtotal = watchedShoes.reduce(
+    (sum, s) => sum + getServicePrice(s.serviceType || ""),
+    0
+  );
+
   const onSubmit = async (data: z.infer<typeof FormSchema>) => {
     setIsLoading(true);
-    // add the image link to the shoes array
-    const updatedShoes = [...data.shoes];
-    for (let i = 0; i < updatedShoes.length; i++) {
-      // Only update image if new upload present
-      if (imgArr[i]) {
-        updatedShoes[i].image = imgArr[i];
-      }
-    }
-
-    // Save to atom
+    const updatedShoes = data.shoes.map((shoe, idx) => ({
+      ...shoe,
+      image: imgArr[idx] || shoe.image || "",
+    }));
     setShoeDetails({ shoes: updatedShoes as IResoleInfo[] });
-
     setIsLoading(false);
     router.push("/resole-form-2");
   };
 
-  useEffect(() => {
-    // Optional: check upload status
-  }, [JSON.stringify(imgArr)]);
-
   return (
-    <div className="min-h-screen bg-muted/30 py-12 px-4 sm:px-6">
-      <div className="max-w-3xl mx-auto">
-        <div className="mb-10">
-          <h1 className="text-3xl font-bold tracking-tight text-foreground">
-            Start a Resole
-          </h1>
-          <p className="text-muted-foreground mt-2 text-lg">
-            Let's get your shoes back on the wall. Tell us about the shoes
-            you're sending in.
+    <div className="min-h-screen bg-muted/30 py-10 px-4 sm:px-6">
+      <div className="mx-auto max-w-3xl space-y-8">
+        {/* Step Indicator */}
+        <div className="flex items-center justify-between text-sm">
+          <div className="flex items-center gap-2 font-semibold text-foreground">
+            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground">
+              1
+            </span>
+            <span>Shoe Details</span>
+          </div>
+          <div className="h-px flex-1 mx-3 bg-border" />
+          <div className="flex items-center gap-2 text-muted-foreground">
+            <span className="flex h-6 w-6 items-center justify-center rounded-full border text-xs">
+              2
+            </span>
+            <span className="hidden sm:inline">Shipping &amp; Review</span>
+          </div>
+          <div className="h-px flex-1 mx-3 bg-border" />
+          <div className="flex items-center gap-2 text-muted-foreground">
+            <span className="flex h-6 w-6 items-center justify-center rounded-full border text-xs">
+              <Check className="h-3.5 w-3.5" />
+            </span>
+            <span className="hidden sm:inline">Confirmed</span>
+          </div>
+        </div>
+
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight">Start a Resole</h1>
+          <p className="mt-1 text-muted-foreground">
+            Add each pair you&apos;re sending in and select the service needed.
           </p>
         </div>
 
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-            <div className="bg-card border rounded-xl shadow-sm overflow-hidden">
-              {fields.map((field, index) => (
-                <div
-                  key={field.id}
-                  className={cn(index > 0 ? "border-t border-border" : "")}>
-                  <div className="p-6 sm:p-10 space-y-8">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <div className="flex items-center justify-center w-8 h-8 rounded-full bg-primary/10 text-primary font-semibold text-sm">
-                          {index + 1}
-                        </div>
-                        <h3 className="text-xl font-semibold tracking-tight">
-                          Shoe Information
-                        </h3>
-                      </div>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+            {fields.map((field, index) => {
+              const selectedManufacturer = form.watch(
+                `shoes.${index}.manufacturer`
+              );
+              const selectedService = form.watch(`shoes.${index}.serviceType`);
+              const pairPrice = getServicePrice(selectedService || "");
 
-                      {index > 0 && (
+              return (
+                <Card key={field.id}>
+                  <CardHeader className="flex flex-row items-center justify-between border-b pb-4">
+                    <div className="flex items-center gap-2.5">
+                      <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                        <Footprints className="h-5 w-5" />
+                      </div>
+                      <div>
+                        <CardTitle className="text-lg">
+                          Pair #{index + 1}
+                        </CardTitle>
+                        <CardDescription>
+                          Brand, model, size, and repair type
+                        </CardDescription>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      {pairPrice > 0 && (
+                        <Badge variant="secondary">${pairPrice}</Badge>
+                      )}
+                      {fields.length > 1 && (
                         <Button
-                          variant="ghost"
-                          size="sm"
                           type="button"
-                          className="text-destructive hover:text-destructive hover:bg-destructive/10"
-                          onClick={() => {
-                            remove(index);
-                            setImgArr((oldArr: string[]) => {
-                              const newArr = [...oldArr];
-                              newArr.splice(index, 1);
-                              return newArr;
-                            });
-                          }}>
-                          <Trash2 className="w-4 h-4 mr-2" />
-                          Remove
+                          variant="ghost"
+                          size="icon"
+                          aria-label={`Remove pair ${index + 1}`}
+                          onClick={() => remove(index)}
+                          className="text-muted-foreground hover:text-destructive">
+                          <Trash2 className="h-4 w-4" />
                         </Button>
                       )}
                     </div>
+                  </CardHeader>
 
-                    <div className="grid gap-6 sm:grid-cols-2">
-                      <FormField
-                        control={form.control}
-                        name={`shoes.${index}.manufacturer`}
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel className="flex items-center gap-2">
-                              <Tag className="w-4 h-4" />
-                              Manufacturer
-                            </FormLabel>
-                            <Select
-                              disabled={isLoading}
-                              onValueChange={field.onChange}
-                              defaultValue={field.value}>
-                              <FormControl>
-                                <SelectTrigger className="bg-background h-11">
-                                  <SelectValue placeholder="Select manufacturer" />
-                                </SelectTrigger>
-                              </FormControl>
-                              <SelectContent>
-                                <SelectGroup>
-                                  {shoeManufacturers.map((manufacturer) => (
-                                    <SelectItem
-                                      key={manufacturer.name}
-                                      value={manufacturer.name}>
-                                      {manufacturer.name}
-                                    </SelectItem>
-                                  ))}
-                                </SelectGroup>
-                              </SelectContent>
-                            </Select>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-
-                      <FormField
-                        control={form.control}
-                        name={`shoes.${index}.model`}
-                        disabled={isLoading}
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel className="flex items-center gap-2">
-                              <Footprints className="w-4 h-4" />
-                              Model
-                            </FormLabel>
-                            <FormControl>
-                              <Input
-                                {...field}
-                                placeholder="e.g. Solution Comp"
-                                className="bg-background h-11"
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                    </div>
-
-                    <div className="grid gap-6 sm:grid-cols-2">
-                      <FormField
-                        control={form.control}
-                        name={`shoes.${index}.size`}
-                        disabled={isLoading}
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel className="flex items-center gap-2">
-                              <Ruler className="w-4 h-4" />
-                              Size (EU)
-                            </FormLabel>
-                            <FormControl>
-                              <Input
-                                {...field}
-                                type="number"
-                                placeholder="e.g. 42"
-                                className="bg-background h-11"
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-
-                      <FormField
-                        control={form.control}
-                        name={`shoes.${index}.serviceType`}
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel className="flex items-center gap-2">
-                              <Wrench className="w-4 h-4" />
-                              Service
-                            </FormLabel>
-                            <Select
-                              disabled={isLoading}
-                              onValueChange={field.onChange}
-                              defaultValue={field.value}>
-                              <FormControl>
-                                <SelectTrigger className="bg-background h-11">
-                                  <SelectValue placeholder="Select service type" />
-                                </SelectTrigger>
-                              </FormControl>
-                              <SelectContent>
-                                <SelectGroup>
-                                  {resoleServices.map((serviceType) => (
-                                    <SelectItem
-                                      key={serviceType.name}
-                                      value={serviceType.name}>
-                                      {serviceType.name}
-                                    </SelectItem>
-                                  ))}
-                                </SelectGroup>
-                              </SelectContent>
-                            </Select>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                    </div>
-
+                  <CardContent className="grid gap-5 pt-6 sm:grid-cols-2">
                     <FormField
                       control={form.control}
-                      name={`shoes.${index}.image`}
-                      disabled={isLoading}
+                      name={`shoes.${index}.manufacturer`}
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel className="flex items-center gap-2">
-                            <Camera className="w-4 h-4" />
-                            Photo
+                          <FormLabel className="flex items-center gap-1.5">
+                            <Tag className="h-3.5 w-3.5 text-muted-foreground" />
+                            Brand
                           </FormLabel>
-                          <div className="bg-background border rounded-lg p-2">
-                            <SingleImageDropzoneUsage
-                              className="mt-0"
-                              index={index}
-                            />
-                          </div>
+                          <Select
+                            onValueChange={field.onChange}
+                            value={field.value}>
+                            <FormControl>
+                              <SelectTrigger>
+                                <SelectValue placeholder="Select brand" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              <SelectGroup>
+                                {shoeManufacturers.map((m) => (
+                                  <SelectItem key={m.name} value={m.name}>
+                                    {m.name}
+                                  </SelectItem>
+                                ))}
+                              </SelectGroup>
+                            </SelectContent>
+                          </Select>
                           <FormMessage />
                         </FormItem>
                       )}
                     />
-                  </div>
-                </div>
-              ))}
 
-              <div className="bg-muted/30 p-4 border-t flex justify-center">
-                <Button
-                  variant="outline"
-                  type="button"
-                  onClick={() => append(emptyShoe as any)}
-                  className="w-full sm:w-auto border-dashed">
-                  <Plus className="w-4 h-4 mr-2" />
-                  Add Another Pair
+                    {selectedManufacturer === "Other" ? (
+                      <FormField
+                        control={form.control}
+                        name={`shoes.${index}.otherManufacturer`}
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Specify Brand</FormLabel>
+                            <FormControl>
+                              <Input placeholder="e.g. Boreal" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    ) : (
+                      <FormField
+                        control={form.control}
+                        name={`shoes.${index}.model`}
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Shoe Model</FormLabel>
+                            <FormControl>
+                              <Input
+                                placeholder="e.g. Solution Comp, Drago"
+                                {...field}
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    )}
+
+                    {selectedManufacturer === "Other" && (
+                      <FormField
+                        control={form.control}
+                        name={`shoes.${index}.model`}
+                        render={({ field }) => (
+                          <FormItem className="sm:col-span-2">
+                            <FormLabel>Shoe Model</FormLabel>
+                            <FormControl>
+                              <Input placeholder="e.g. Diabolo" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    )}
+
+                    <FormField
+                      control={form.control}
+                      name={`shoes.${index}.size`}
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="flex items-center gap-1.5">
+                            <Ruler className="h-3.5 w-3.5 text-muted-foreground" />
+                            Size (US / EU)
+                          </FormLabel>
+                          <FormControl>
+                            <Input
+                              placeholder="e.g. 41.5 EU or 8.5 US"
+                              {...field}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={form.control}
+                      name={`shoes.${index}.serviceType`}
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="flex items-center gap-1.5">
+                            <Wrench className="h-3.5 w-3.5 text-muted-foreground" />
+                            Service Type
+                          </FormLabel>
+                          <Select
+                            onValueChange={field.onChange}
+                            value={field.value}>
+                            <FormControl>
+                              <SelectTrigger>
+                                <SelectValue placeholder="Choose service" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              <SelectGroup>
+                                {resoleServices.map((s) => (
+                                  <SelectItem key={s.name} value={s.name}>
+                                    {s.name} (From ${s.price})
+                                  </SelectItem>
+                                ))}
+                              </SelectGroup>
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <div className="sm:col-span-2 space-y-2">
+                      <FormLabel className="flex items-center gap-1.5">
+                        <Camera className="h-3.5 w-3.5 text-muted-foreground" />
+                        Photo of Toe / Sole (Optional)
+                      </FormLabel>
+                      <SingleImageDropzoneUsage index={index} />
+                    </div>
+                  </CardContent>
+                </Card>
+              );
+            })}
+
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between rounded-xl border bg-card p-4">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => append(emptyShoe)}
+                className="gap-2">
+                <Plus className="h-4 w-4" />
+                Add Another Pair
+              </Button>
+
+              <div className="flex items-center justify-between gap-4 sm:justify-end">
+                <div className="text-right">
+                  <p className="text-xs text-muted-foreground">
+                    Estimated Subtotal
+                  </p>
+                  <p className="text-xl font-bold">${estimatedSubtotal}</p>
+                </div>
+                <Button type="submit" size="lg" disabled={isLoading}>
+                  {isLoading ? (
+                    <Spinner />
+                  ) : (
+                    <>
+                      Continue
+                      <ArrowRight className="ml-2 h-4 w-4" />
+                    </>
+                  )}
                 </Button>
               </div>
-            </div>
-
-            <div className="flex flex-col-reverse sm:flex-row gap-3">
-              <Button
-                type="submit"
-                className="w-full h-12 text-base ml-auto sm:w-auto px-8"
-                disabled={isLoading || isUploading}>
-                {isLoading ? (
-                  <Spinner className="mr-2 h-4 w-4 animate-spin" />
-                ) : (
-                  <>
-                    Next Step
-                    <ArrowRight className="w-4 h-4 ml-2" />
-                  </>
-                )}
-              </Button>
             </div>
           </form>
         </Form>

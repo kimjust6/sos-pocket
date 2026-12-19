@@ -2,7 +2,6 @@
 
 import Spinner from "@/app/common/components/spinner";
 import {
-  getCurrentUser,
   isAuthenticated,
   loginWithEmail,
   loginWithGoogle,
@@ -19,9 +18,8 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/use-toast";
-import { cn } from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Mail } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff, Mail, Mountain } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -31,74 +29,43 @@ import { FcGoogle } from "react-icons/fc";
 import * as z from "zod";
 
 const LoginFormSchema = z.object({
-  email: z.string().min(8, {
-    message: "Email must be at least 8 characters.",
-  }),
-  password: z.string().min(8, {
-    message: "Password must be at least 8 characters.",
-  }),
+  email: z.string().email("Please enter a valid email address."),
+  password: z.string().min(8, "Password must be at least 8 characters."),
 });
 
-interface LoginFormProps extends React.HTMLAttributes<HTMLDivElement> {}
-
-export function LoginForm({ className, ...props }: LoginFormProps) {
-  const [isLoadingEmail, setIsLoadingEmail] = useState<boolean>(false);
-  const [isLoadingGoogle, setIsLoadingGoogle] = useState<boolean>(false);
+function LoginForm() {
+  const [isLoadingEmail, setIsLoadingEmail] = useState(false);
+  const [isLoadingGoogle, setIsLoadingGoogle] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const router = useRouter();
   const searchParams = useSearchParams();
   const callbackUrl = searchParams.get("callbackUrl") || "/account";
 
   const form = useForm<z.infer<typeof LoginFormSchema>>({
     resolver: zodResolver(LoginFormSchema),
-    defaultValues: {
-      email: "",
-      password: "",
-    },
+    defaultValues: { email: "", password: "" },
   });
 
-  useEffect(() => {
-    if (!isLoadingGoogle) {
-      return;
-    }
-    const timeout = setTimeout(() => {
-      setIsLoadingGoogle(false);
-    }, 10000);
-    return () => clearTimeout(timeout);
-  }, [isLoadingGoogle]);
-
-  useEffect(() => {
-    if (!isLoadingEmail) {
-      return;
-    }
-    const timeout = setTimeout(() => {
-      setIsLoadingEmail(false);
-    }, 10000);
-    return () => clearTimeout(timeout);
-  }, [isLoadingEmail]);
-
-  async function onSubmitGoogle(event: React.SyntheticEvent) {
-    event.preventDefault();
+  async function onSubmitGoogle() {
     setIsLoadingGoogle(true);
-
     try {
       const result = await loginWithGoogle();
-
       if (result.success) {
         toast({
-          title: "Welcome!",
-          description: "You have successfully signed in with Google.",
+          title: "Welcome back!",
+          description: "Signed in with Google.",
         });
         router.push(callbackUrl);
       } else {
         toast({
-          title: "Uh oh! Something went wrong.",
+          title: "Sign in failed",
           variant: "destructive",
           description: result.error || "Google authentication failed.",
         });
       }
     } catch (error: any) {
       toast({
-        title: "Uh oh! Something went wrong.",
+        title: "Sign in failed",
         variant: "destructive",
         description: error?.message || "Google authentication failed.",
       });
@@ -109,28 +76,26 @@ export function LoginForm({ className, ...props }: LoginFormProps) {
 
   async function onSubmitEmail(data: z.infer<typeof LoginFormSchema>) {
     setIsLoadingEmail(true);
-
     try {
       const result = await loginWithEmail(data.email, data.password);
-
       if (result.success) {
         toast({
-          title: "Welcome!",
-          description: "You have successfully signed in.",
+          title: "Welcome back!",
+          description: "Signed in successfully.",
         });
         router.push(callbackUrl);
       } else {
         toast({
-          title: "Uh oh! Something went wrong.",
+          title: "Sign in failed",
           variant: "destructive",
           description: result.error || "Invalid email or password.",
         });
       }
     } catch (error: any) {
       toast({
-        title: "Uh oh! Something went wrong.",
+        title: "Sign in failed",
         variant: "destructive",
-        description: error?.message || "Internal Server Error.",
+        description: error?.message || "Something went wrong.",
       });
     } finally {
       setIsLoadingEmail(false);
@@ -138,197 +103,223 @@ export function LoginForm({ className, ...props }: LoginFormProps) {
   }
 
   return (
-    <div className={cn("grid gap-6", className)} {...props}>
+    <div className="grid gap-6">
       <Form {...form}>
         <form
           onSubmit={form.handleSubmit(onSubmitEmail)}
-          className="grid gap-6">
-          <div className="grid gap-2">
-            <FormField
-              control={form.control}
-              name="email"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Email</FormLabel>
-                  <FormControl>
-                    <Input
-                      id="email"
-                      placeholder="name@example.com"
-                      type="email"
-                      autoCapitalize="none"
-                      autoComplete="email"
-                      autoCorrect="off"
-                      {...field}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="password"
-              render={({ field }) => (
-                <FormItem>
+          className="grid gap-4">
+          <FormField
+            control={form.control}
+            name="email"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Email</FormLabel>
+                <FormControl>
+                  <Input
+                    placeholder="name@example.com"
+                    type="email"
+                    autoCapitalize="none"
+                    autoComplete="email"
+                    autoCorrect="off"
+                    disabled={isLoadingEmail || isLoadingGoogle}
+                    {...field}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="password"
+            render={({ field }) => (
+              <FormItem>
+                <div className="flex items-center justify-between">
                   <FormLabel>Password</FormLabel>
-                  <FormControl>
+                  <Link
+                    href="/auth/recovery"
+                    className="text-xs text-muted-foreground hover:text-foreground underline-offset-4 hover:underline">
+                    Forgot password?
+                  </Link>
+                </div>
+                <FormControl>
+                  <div className="relative">
                     <Input
-                      id="password"
-                      placeholder="password"
-                      type="password"
-                      autoCapitalize="none"
-                      autoCorrect="off"
-                      disabled={isLoadingEmail}
+                      placeholder="••••••••"
+                      type={showPassword ? "text" : "password"}
+                      autoComplete="current-password"
+                      disabled={isLoadingEmail || isLoadingGoogle}
+                      className="pr-10"
                       {...field}
                     />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </div>
-          <Button type="submit" disabled={isLoadingEmail} className="relative">
-            <Mail className="h-4 w-4 mr-2" />
-            <span>Sign In with Email</span>
-            {isLoadingEmail && (
-              <Spinner className="absolute right-4 h-4 w-4 animate-spin" />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      aria-label={
+                        showPassword ? "Hide password" : "Show password"
+                      }
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">
+                      {showPassword ? (
+                        <EyeOff className="h-4 w-4" />
+                      ) : (
+                        <Eye className="h-4 w-4" />
+                      )}
+                    </button>
+                  </div>
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <Button
+            type="submit"
+            className="w-full"
+            disabled={isLoadingEmail || isLoadingGoogle}>
+            {isLoadingEmail ? (
+              <Spinner />
+            ) : (
+              <>
+                <Mail className="mr-2 h-4 w-4" />
+                Sign In with Email
+              </>
             )}
           </Button>
         </form>
       </Form>
-      <div className="relative my-2">
+
+      <div className="relative">
         <div className="absolute inset-0 flex items-center">
           <span className="w-full border-t" />
         </div>
         <div className="relative flex justify-center text-xs uppercase">
-          <span className="bg-background px-2 text-muted-foreground">Or</span>
+          <span className="bg-background px-2 text-muted-foreground">
+            Or continue with
+          </span>
         </div>
       </div>
+
       <Button
         variant="outline"
         type="button"
-        onClick={onSubmitGoogle}
-        disabled={isLoadingGoogle}
-        className="relative">
-        <FcGoogle className="text-lg" />
-        <span className="ml-2">Sign In with Google</span>
-        {isLoadingGoogle && (
-          <Spinner className="absolute right-4 h-4 w-4 animate-spin" />
+        disabled={isLoadingEmail || isLoadingGoogle}
+        onClick={onSubmitGoogle}>
+        {isLoadingGoogle ? (
+          <Spinner />
+        ) : (
+          <>
+            <FcGoogle className="mr-2 h-4 w-4" />
+            Google
+          </>
         )}
       </Button>
     </div>
   );
 }
 
-const Login = () => {
+function LoginPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const callbackUrl = searchParams.get("callbackUrl") || "/account";
-  const [isLoading, setIsLoading] = useState(true);
-  const [isMounted, setIsMounted] = useState(false);
 
   useEffect(() => {
-    setIsMounted(true);
-  }, []);
-
-  useEffect(() => {
-    if (!isMounted) return;
-
-    // Check if already authenticated (only on client-side)
-    try {
-      if (isAuthenticated() && getCurrentUser()) {
-        router.push(callbackUrl);
-        return;
-      }
-    } catch (e) {
-      // Ignore auth check errors on initial load
+    if (isAuthenticated()) {
+      router.push(callbackUrl);
     }
-    setIsLoading(false);
-
-    // Subscribe to auth state changes
     const unsubscribe = onAuthStateChange((token, record) => {
       if (token && record) {
         router.push(callbackUrl);
       }
     });
-
     return () => unsubscribe();
-  }, [router, isMounted, callbackUrl]);
-
-  if (!isMounted || isLoading) {
-    return (
-      <section className="h-full w-full flex items-center justify-center">
-        <Spinner className="h-8 w-8 animate-spin" />
-      </section>
-    );
-  }
+  }, [router, callbackUrl]);
 
   return (
-    <section className="h-full w-full flex">
-      <div className="w-[400px] px-8 py-12 m-auto">
-        <div className="flex mb-8 justify-between">
-          <div className="space-y-2">
-            <p className="text-3xl font-semibold tracking-tight">
-              Login to SOS
-            </p>
-            <p className="text-sm text-muted-foreground">
-              Don&apos;t have an account?{" "}
-              <Link
-                href="/auth/register"
-                className="underline underline-offset-4 hover:text-primary">
-                Register
-              </Link>
-            </p>
-          </div>
-          <Image
-            className="rounded-full"
-            width={66}
-            height={66}
-            src="https://i.imgur.com/Q31euXN.jpg"
-            alt="Logo"
-            priority={true}
-          />
+    <div className="grid min-h-screen w-full lg:grid-cols-2">
+      {/* Visual Side */}
+      <div className="relative hidden flex-col justify-between bg-muted p-10 text-white lg:flex">
+        <Image
+          src="/images/hero-climbing-shoe.webp"
+          alt="Climbing shoe edging on rock"
+          fill
+          priority
+          sizes="50vw"
+          className="object-cover"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-black/30" />
+
+        <Link
+          href="/"
+          className="relative z-10 flex items-center gap-2 text-lg font-bold">
+          <Mountain className="h-6 w-6" />
+          <span>SOS Resoles</span>
+        </Link>
+
+        <blockquote className="relative z-10 space-y-2">
+          <p className="text-lg leading-relaxed">
+            &ldquo;Resoling saves your broken-in fit and keeps worn rubber out
+            of landfills.&rdquo;
+          </p>
+          <footer className="text-sm text-white/75">
+            Summit Outdoor Store · Ontario, Canada
+          </footer>
+        </blockquote>
+      </div>
+
+      {/* Form Side */}
+      <div className="flex flex-col justify-between p-6 sm:p-10">
+        <div className="flex items-center justify-between">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+            <ArrowLeft className="h-4 w-4" />
+            Home
+          </Link>
+          <Link
+            href="/auth/register"
+            className="text-sm font-medium hover:underline">
+            Create account
+          </Link>
         </div>
 
-        <LoginForm />
+        <div className="mx-auto w-full max-w-sm space-y-6">
+          <div className="space-y-1.5 text-center">
+            <h1 className="text-2xl font-bold tracking-tight">Welcome back</h1>
+            <p className="text-sm text-muted-foreground">
+              Sign in to track your resole orders and saved addresses.
+            </p>
+          </div>
 
-        <p className="px-6 mt-4 text-center text-sm text-muted-foreground">
-          By clicking continue, you agree to our{" "}
-          <Link
-            href="/terms"
-            className="underline underline-offset-4 hover:text-primary">
-            Terms of Service
-          </Link>{" "}
-          and{" "}
-          <Link
-            href="/privacy"
-            className="underline underline-offset-4 hover:text-primary">
-            Privacy Policy
-          </Link>
-          .
-        </p>
+          <LoginForm />
+
+          <p className="text-center text-sm text-muted-foreground">
+            Don&apos;t have an account?{" "}
+            <Link
+              href="/auth/register"
+              className="font-medium text-foreground underline underline-offset-4">
+              Sign up
+            </Link>
+          </p>
+        </div>
+
+        <div className="text-center text-xs text-muted-foreground">
+          Summit Outdoor Store
+        </div>
       </div>
-      <Image
-        src="https://i.imgur.com/whZRT0S.jpg"
-        className="lg:w-1/2 object-cover object-right-bottom hidden 
-                lg:flex border-l border-stone-200"
-        alt="Climbing"
-        width={1920}
-        height={1080}
-        priority={true}></Image>
-    </section>
+    </div>
   );
-};
+}
 
 export default function LoginPage() {
   return (
     <Suspense
       fallback={
-        <section className="h-full w-full flex items-center justify-center">
-          <Spinner className="h-8 w-8 animate-spin" />
-        </section>
+        <div className="flex min-h-screen items-center justify-center">
+          <Spinner />
+        </div>
       }>
-      <Login />
+      <LoginPageContent />
     </Suspense>
   );
 }

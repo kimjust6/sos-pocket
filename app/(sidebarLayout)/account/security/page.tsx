@@ -64,11 +64,18 @@ const SecurityPage = () => {
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
       setAvatarFile(file);
       const url = URL.createObjectURL(file);
       setPreviewUrl(url);
     }
   };
+
+  useEffect(() => {
+    return () => {
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+    };
+  }, [previewUrl]);
 
   const getProfileImage = () => {
     if (previewUrl) return previewUrl;
@@ -124,8 +131,20 @@ const SecurityPage = () => {
 
   if (!user) {
     return (
-      <div className="container py-10 text-center">
-        <p>Please log in to view this page.</p>
+      <div className="mx-auto flex min-h-[60vh] max-w-md items-center justify-center px-4">
+        <Card className="w-full text-center">
+          <CardHeader>
+            <CardTitle>Sign in required</CardTitle>
+            <CardDescription>
+              Please sign in to manage your profile and security settings.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Link href="/auth/login?callbackUrl=/account/security">
+              <Button className="w-full">Sign In</Button>
+            </Link>
+          </CardContent>
+        </Card>
       </div>
     );
   }
@@ -133,8 +152,8 @@ const SecurityPage = () => {
   const profileImageSrc = getProfileImage();
 
   return (
-    <div className="min-h-screen bg-muted/5 py-12">
-      <div className="container max-w-2xl">
+    <div className="py-10 px-4 sm:px-6">
+      <div className="mx-auto max-w-2xl">
         <div className="mb-6">
           <Link
             href="/account"

@@ -106,18 +106,32 @@ export async function getMultiShoesByOrder(orders: any[]) {
  */
 export async function postResoleOrder(
   shoeAddress: IAddress,
-  shoes: IResoleInfo[]
-) {
+  shoes: IResoleInfo[],
+  deliveryType: "Pickup" | "Shipping" = "Shipping"
+): Promise<{ status: "success" | "error"; data?: any; message?: string }> {
   const pb = await getServerPocketBase();
   const userId = pb.authStore.record?.id;
   const createdShoeIds: string[] = [];
 
   try {
+    const getServicePrice = (serviceType: string) => {
+      if (serviceType === "Resole + Rand Repair") return 70;
+      if (serviceType === "Heel Patch") return 20;
+      return 45;
+    };
+
+    let subtotal = 0;
+
     // 1. Create ResoleItem records first
     for (const shoe of shoes) {
+      const price = getServicePrice(shoe.serviceType);
+      subtotal += price;
       const shoeData: Record<string, any> = {
         size: Number(shoe.size) || shoe.size,
-        manufacturer: shoe.manufacturer,
+        manufacturer:
+          shoe.manufacturer === "Other" && shoe.otherManufacturer
+            ? shoe.otherManufacturer
+            : shoe.manufacturer,
         model: shoe.model,
         service_type: shoe.serviceType,
         addons: "",
@@ -161,7 +175,8 @@ export async function postResoleOrder(
     const orderData: Record<string, any> = {
       order_status: "Order Received",
       payment_status: "Pending",
-      delivery_type: "Pickup",
+      delivery_type: deliveryType,
+      subtotals: subtotal,
       ...(userId ? { user: userId } : {}),
       ...(shippingAddressId ? { shipping_address: shippingAddressId } : {}),
       shoes: createdShoeIds,
@@ -180,8 +195,8 @@ export async function postResoleOrder(
     };
 
     const order = await pb.collection(Collections.Orders).create(orderData);
-    return order;
-  } catch (error) {
+    return { status: "success", data: order };
+  } catch (error: any) {
     console.error("postResoleOrder error:", error);
     // Roll back created resole items if order creation failed
     for (const shoeId of createdShoeIds) {
@@ -191,7 +206,10 @@ export async function postResoleOrder(
         console.error("Failed to cleanup resole item:", shoeId, cleanupErr);
       }
     }
-    return {};
+    return {
+      status: "error",
+      message: error?.message || "Failed to submit resole order.",
+    };
   }
 }
 

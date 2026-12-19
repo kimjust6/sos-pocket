@@ -16,7 +16,7 @@ import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
 import { TooltipArrow } from "@radix-ui/react-tooltip";
 import { useAtom } from "jotai";
-import Image from "next/image";
+import { Mountain } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -76,17 +76,15 @@ const Sidebar = () => {
         (sidebar ? "w-[250px] pr-2" : "w-[64px]")
       }>
       <nav className="flex flex-col">
-        <Link href="/" className="flex items-center mb-3 mx-1">
-          <Image
-            src="https://i.imgur.com/Q31euXN.jpg"
-            className="h-10 w-10 rounded-full border-2 mr-2"
-            height={35}
-            width={35}
-            alt="Logo"
-          />
-          <span className="hidden font-bold sm:inline-block text-2xl">
-            {sidebar && siteConfig.name}
-          </span>
+        <Link href="/" className="flex items-center gap-2.5 mb-4 mx-1">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+            <Mountain className="h-5 w-5" />
+          </div>
+          {sidebar && (
+            <span className="font-bold tracking-tight text-base truncate">
+              SOS Resoles
+            </span>
+          )}
         </Link>
         {/* if the sidebar is expanded, show text, otherwise show icon and tooltip  */}
         {items.map((navItem) => {

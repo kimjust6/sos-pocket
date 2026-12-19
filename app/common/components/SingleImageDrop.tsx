@@ -16,33 +16,31 @@ export function SingleImageDropzoneUsage(props: InputProps) {
   const [imgArr, setImgArr] = useAtom(uploadingImageAtom);
   const { edgestore } = useEdgeStore();
 
-  const uploadFile = async (file: File) => {
+  const uploadFile = async (file?: File) => {
     if (file) {
       setImgArr((oldArr: string[]) => {
-        oldArr[props.index] = "";
-        return oldArr;
+        const next = [...oldArr];
+        next[props.index] = "";
+        return next;
       });
-      const res = await edgestore.publicFiles.upload({
-        file,
-        onProgressChange: (progress: any) => {
-          // you can use this to show a progress bar
-          // console.log(progress);
-        },
-      });
-      if (res?.url) {
-        setImgArr((oldArr: string[]) => {
-          oldArr[props.index] = res.url;
-          return oldArr;
+      try {
+        const res = await edgestore.publicFiles.upload({
+          file,
         });
+        if (res?.url) {
+          setImgArr((oldArr: string[]) => {
+            const next = [...oldArr];
+            next[props.index] = res.url;
+            return next;
+          });
+        }
+      } catch (err) {
+        console.error("Image upload failed:", err);
       }
-
-      // you can run some server action or api here
-      // to add the necessary data to your database
-    } else if (file === null || file === undefined) {
-      setImgArr((oldArr: string[]) => {
-        oldArr.splice(props.index, 1);
-        return oldArr;
-      });
+    } else {
+      setImgArr((oldArr: string[]) =>
+        oldArr.filter((_, idx) => idx !== props.index)
+      );
     }
   };
 

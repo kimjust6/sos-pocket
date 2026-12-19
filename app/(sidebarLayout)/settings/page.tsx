@@ -1,72 +1,89 @@
-/**
- * v0 by Vercel.
- * @see https://v0.dev/t/aQ04oepEp90
- */
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+"use client";
 
-export default function Component() {
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { ArrowRight, MapPin, Monitor, Moon, Sun, User2 } from "lucide-react";
+import { useTheme } from "next-themes";
+import Link from "next/link";
+
+export default function SettingsPage() {
+  const { theme, setTheme } = useTheme();
+
   return (
-    <section className="">
-      <div className="flex flex-col">
-        <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-6">
-          <div className="flex items-center">
-            <h1 className="font-semibold text-lg md:text-2xl">Settings</h1>
-          </div>
-          <div className="border shadow-sm rounded-lg">
-            <Card>
-              <CardHeader className="pb-4">
-                <CardTitle>Account Information</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <Button className="w-full" size="sm">
-                  Edit
-                </Button>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardHeader className="pb-4">
-                <CardTitle>Payment Options</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <Button className="w-full" size="sm">
-                  Edit
-                </Button>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardHeader className="pb-4">
-                <CardTitle>Address Book</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <Button className="w-full" size="sm">
-                  Edit
-                </Button>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardHeader className="pb-4">
-                <CardTitle>Login & Security</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <Button className="w-full" size="sm">
-                  Edit
-                </Button>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardHeader className="pb-4">
-                <CardTitle>Communication Preferences</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <Button className="w-full" size="sm">
-                  Edit
-                </Button>
-              </CardContent>
-            </Card>
-          </div>
-        </main>
+    <div className="mx-auto max-w-3xl space-y-6 px-4 py-8 sm:px-6">
+      <div>
+        <h1 className="text-3xl font-bold tracking-tight">Settings</h1>
+        <p className="text-sm text-muted-foreground">
+          Manage your appearance and account shortcuts.
+        </p>
       </div>
-    </section>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg">Appearance</CardTitle>
+          <CardDescription>
+            Choose how SOS Resoles looks on your device.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="grid grid-cols-3 gap-3">
+          <Button
+            variant={theme === "light" ? "default" : "outline"}
+            onClick={() => setTheme("light")}
+            className="gap-2">
+            <Sun className="h-4 w-4" />
+            Light
+          </Button>
+          <Button
+            variant={theme === "dark" ? "default" : "outline"}
+            onClick={() => setTheme("dark")}
+            className="gap-2">
+            <Moon className="h-4 w-4" />
+            Dark
+          </Button>
+          <Button
+            variant={theme === "system" ? "default" : "outline"}
+            onClick={() => setTheme("system")}
+            className="gap-2">
+            <Monitor className="h-4 w-4" />
+            System
+          </Button>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg">Account &amp; Addresses</CardTitle>
+          <CardDescription>
+            Update your profile details or saved shipping addresses.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="grid gap-3 sm:grid-cols-2">
+          <Link href="/account/security">
+            <Button variant="outline" className="w-full justify-between">
+              <span className="flex items-center gap-2">
+                <User2 className="h-4 w-4" />
+                Profile &amp; Security
+              </span>
+              <ArrowRight className="h-4 w-4" />
+            </Button>
+          </Link>
+          <Link href="/account/addresses">
+            <Button variant="outline" className="w-full justify-between">
+              <span className="flex items-center gap-2">
+                <MapPin className="h-4 w-4" />
+                Saved Addresses
+              </span>
+              <ArrowRight className="h-4 w-4" />
+            </Button>
+          </Link>
+        </CardContent>
+      </Card>
+    </div>
   );
 }
