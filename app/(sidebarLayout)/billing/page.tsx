@@ -65,9 +65,9 @@ export default function BillingPage() {
               <p className="text-sm text-muted-foreground">
                 No billing records yet.
               </p>
-              <Link href="/resole-form">
-                <Button size="sm">Start a Resole</Button>
-              </Link>
+              <Button asChild size="sm">
+                <Link href="/resole-form">Start a Resole</Link>
+              </Button>
             </div>
           ) : (
             <div className="divide-y">
@@ -90,11 +90,13 @@ export default function BillingPage() {
                     <span className="font-semibold text-sm">
                       ${Number(order.subtotals || 0).toFixed(2)}
                     </span>
-                    <Link href={`/orders/${order.id}`}>
-                      <Button variant="ghost" size="sm">
+                    <Button asChild variant="ghost" size="sm">
+                      <Link
+                        href={`/orders/${order.id}`}
+                        aria-label={`View order ${order.id}`}>
                         <ArrowRight className="h-4 w-4" />
-                      </Button>
-                    </Link>
+                      </Link>
+                    </Button>
                   </div>
                 </div>
               ))}

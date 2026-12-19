@@ -70,7 +70,12 @@ function setAuthCookie(token: string, model: any) {
   // Actually, the easiest way to make the middleware's loadFromCookie work
   // is to save the entire store state.
   const client = getPocketBase();
-  const cookieStr = client.authStore.exportToCookie({ httpOnly: false });
+  const isHttps =
+    typeof window !== "undefined" && window.location.protocol === "https:";
+  const cookieStr = client.authStore.exportToCookie({
+    httpOnly: false,
+    secure: isHttps,
+  });
   document.cookie = cookieStr;
 }
 
@@ -91,7 +96,12 @@ export async function loginWithEmail(email: string, password: string) {
     setAuthCookie(client.authStore.token, client.authStore.model);
     return { success: true, data: authData };
   } catch (error: any) {
-    console.error("Login error:", error);
+    if (error?.status === 0) {
+      return {
+        success: false,
+        error: `Cannot connect to PocketBase at ${POCKETBASE_URL}. Make sure the server is running.`,
+      };
+    }
     return {
       success: false,
       error: "Invalid email or password. Please check your credentials.",

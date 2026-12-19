@@ -171,17 +171,15 @@ export default function OrdersPage() {
             </CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-2">
-            <Link href="/auth/login?callbackUrl=/orders">
-              <Button className="w-full gap-2">
+            <Button asChild className="w-full gap-2">
+              <Link href="/auth/login?callbackUrl=/orders">
                 <LogIn className="h-4 w-4" />
                 Sign In
-              </Button>
-            </Link>
-            <Link href="/resole-form">
-              <Button variant="outline" className="w-full">
-                Start a New Resole
-              </Button>
-            </Link>
+              </Link>
+            </Button>
+            <Button asChild variant="outline" className="w-full">
+              <Link href="/resole-form">Start a New Resole</Link>
+            </Button>
           </CardContent>
         </Card>
       </div>
@@ -197,12 +195,12 @@ export default function OrdersPage() {
             Track and manage your climbing shoe resole orders.
           </p>
         </div>
-        <Link href="/resole-form">
-          <Button className="gap-2">
+        <Button asChild className="gap-2">
+          <Link href="/resole-form">
             <Plus className="h-4 w-4" />
             New Resole
-          </Button>
-        </Link>
+          </Link>
+        </Button>
       </div>
 
       {/* Filters */}
@@ -268,9 +266,9 @@ export default function OrdersPage() {
             </p>
             {orders.length === 0 && (
               <div className="pt-2">
-                <Link href="/resole-form">
-                  <Button>Start a Resole</Button>
-                </Link>
+                <Button asChild>
+                  <Link href="/resole-form">Start a Resole</Link>
+                </Button>
               </div>
             )}
           </CardContent>
@@ -314,12 +312,16 @@ export default function OrdersPage() {
                   <Badge variant={getStatusVariant(order.statusLabel)}>
                     {order.statusLabel}
                   </Badge>
-                  <Link href={`/orders/${order.id}`}>
-                    <Button variant="outline" size="sm" className="gap-1.5">
+                  <Button
+                    asChild
+                    variant="outline"
+                    size="sm"
+                    className="gap-1.5">
+                    <Link href={`/orders/${order.id}`}>
                       Details
                       <ArrowRight className="h-3.5 w-3.5" />
-                    </Button>
-                  </Link>
+                    </Link>
+                  </Button>
                 </div>
               </CardHeader>
 

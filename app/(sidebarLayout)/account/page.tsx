@@ -75,16 +75,12 @@ const ProfilePage = () => {
           </p>
         </div>
         <div className="flex gap-4">
-          <Link href="/auth/login">
-            <Button size="lg" className="px-8">
-              Log In
-            </Button>
-          </Link>
-          <Link href="/auth/register">
-            <Button variant="outline" size="lg" className="px-8">
-              Create Account
-            </Button>
-          </Link>
+          <Button asChild size="lg" className="px-8">
+            <Link href="/auth/login">Log In</Link>
+          </Button>
+          <Button asChild variant="outline" size="lg" className="px-8">
+            <Link href="/auth/register">Create Account</Link>
+          </Button>
         </div>
       </div>
     );
@@ -139,12 +135,12 @@ const ProfilePage = () => {
                   {displayName}
                 </span>
               </div>
-              <Link href="/account/security">
-                <Button variant="ghost">
+              <Button asChild variant="ghost">
+                <Link href="/account/security">
                   <Pencil className="w-4 h-4 mr-2" />
                   Edit Profile
-                </Button>
-              </Link>
+                </Link>
+              </Button>
             </div>
           </div>
 

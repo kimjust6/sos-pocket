@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "dev:local": "node scripts/dev-local.mjs",
-    "pb:serve": "pocketbase serve --dir=./pocketbase/pb_data --migrationsDir=./pocketbase/pb_migrations --http=127.0.0.1:8090",
+    "pb:serve": "pocketbase serve --dir=./pocketbase/pb_data --migrationsDir=./pocketbase/pb_migrations --http=localhost:8090",
     "pb:migrate": "pocketbase migrate up --dir=./pocketbase/pb_data --migrationsDir=./pocketbase/pb_migrations",
     "pb:superuser": "pocketbase superuser upsert admin@sos.local admin123456 --dir=./pocketbase/pb_data",
     "build": "next build",

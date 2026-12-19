@@ -40,12 +40,12 @@ export default function PaymentsPage() {
               is ready.
             </p>
           </div>
-          <Link href="/orders">
-            <Button variant="outline" className="gap-2">
+          <Button asChild variant="outline" className="gap-2">
+            <Link href="/orders">
               View My Orders &amp; Invoices
               <ArrowRight className="h-4 w-4" />
-            </Button>
-          </Link>
+            </Link>
+          </Button>
         </CardContent>
       </Card>
     </div>

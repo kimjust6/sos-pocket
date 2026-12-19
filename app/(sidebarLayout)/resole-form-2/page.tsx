@@ -204,9 +204,9 @@ export default function SubmitAddressForm() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <Link href="/resole-form">
-              <Button className="w-full">Go to Step 1</Button>
-            </Link>
+            <Button asChild className="w-full">
+              <Link href="/resole-form">Go to Step 1</Link>
+            </Button>
           </CardContent>
         </Card>
       </div>
@@ -517,12 +517,12 @@ export default function SubmitAddressForm() {
                       </>
                     )}
                   </Button>
-                  <Link href="/resole-form">
-                    <Button variant="ghost" className="w-full gap-1.5">
+                  <Button asChild variant="ghost" className="w-full gap-1.5">
+                    <Link href="/resole-form">
                       <ArrowLeft className="h-4 w-4" />
                       Edit Shoes
-                    </Button>
-                  </Link>
+                    </Link>
+                  </Button>
                 </div>
               </CardContent>
             </Card>

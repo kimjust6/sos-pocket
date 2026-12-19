@@ -140,9 +140,11 @@ const SecurityPage = () => {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <Link href="/auth/login?callbackUrl=/account/security">
-              <Button className="w-full">Sign In</Button>
-            </Link>
+            <Button asChild className="w-full">
+              <Link href="/auth/login?callbackUrl=/account/security">
+                Sign In
+              </Link>
+            </Button>
           </CardContent>
         </Card>
       </div>
@@ -237,11 +239,9 @@ const SecurityPage = () => {
               </div>
 
               <div className="flex justify-end gap-4">
-                <Link href="/account">
-                  <Button variant="outline" type="button">
-                    Cancel
-                  </Button>
-                </Link>
+                <Button asChild variant="outline">
+                  <Link href="/account">Cancel</Link>
+                </Button>
                 <Button type="submit">Save Changes</Button>
               </div>
             </form>

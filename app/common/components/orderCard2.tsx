@@ -105,11 +105,9 @@ export default function OrderCard2({ resoleOrders }: orderProps) {
         </>
       </CardContent>
       <CardFooter>
-        <Link href={`/orders/${resoleOrders.id}`} className="w-full">
-          <Button type="button" className="w-full">
-            View Details
-          </Button>
-        </Link>
+        <Button asChild className="w-full">
+          <Link href={`/orders/${resoleOrders.id}`}>View Details</Link>
+        </Button>
       </CardFooter>
     </Card>
   );

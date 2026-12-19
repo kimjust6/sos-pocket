@@ -108,12 +108,12 @@ export default function OrderDetailsPage() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <Link href="/orders">
-              <Button className="gap-2">
+            <Button asChild className="gap-2">
+              <Link href="/orders">
                 <ArrowLeft className="h-4 w-4" />
                 Back to Orders
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </CardContent>
         </Card>
       </div>

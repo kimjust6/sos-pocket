@@ -52,12 +52,12 @@ export default function StorePage() {
             Select a climbing shoe repair service or start a multi-pair order.
           </p>
         </div>
-        <Link href="/resole-form">
-          <Button className="gap-2">
+        <Button asChild className="gap-2">
+          <Link href="/resole-form">
             Start Resole Order
             <ArrowRight className="h-4 w-4" />
-          </Button>
-        </Link>
+          </Link>
+        </Button>
       </div>
 
       <div className="grid gap-6 md:grid-cols-3">
@@ -79,12 +79,12 @@ export default function StorePage() {
               </p>
             </CardContent>
             <CardFooter>
-              <Link href="/resole-form" className="w-full">
-                <Button variant="outline" className="w-full gap-2">
+              <Button asChild variant="outline" className="w-full gap-2">
+                <Link href="/resole-form">
                   Order Now
                   <ArrowRight className="h-4 w-4" />
-                </Button>
-              </Link>
+                </Link>
+              </Button>
             </CardFooter>
           </Card>
         ))}

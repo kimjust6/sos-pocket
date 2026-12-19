@@ -23,29 +23,30 @@ export default function NewUserPage() {
           </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-3">
-          <Link href="/resole-form">
-            <Button className="w-full justify-between h-12">
+          <Button asChild className="w-full justify-between h-12">
+            <Link href="/resole-form">
               <span className="flex items-center gap-2">
                 <Package className="h-4 w-4" />
                 Start Your First Resole
               </span>
               <ArrowRight className="h-4 w-4" />
-            </Button>
-          </Link>
-          <Link href="/account/addresses">
-            <Button variant="outline" className="w-full justify-between h-12">
+            </Link>
+          </Button>
+          <Button
+            asChild
+            variant="outline"
+            className="w-full justify-between h-12">
+            <Link href="/account/addresses">
               <span className="flex items-center gap-2">
                 <MapPin className="h-4 w-4" />
                 Save a Shipping Address
               </span>
               <ArrowRight className="h-4 w-4" />
-            </Button>
-          </Link>
-          <Link href="/account">
-            <Button variant="ghost" className="w-full">
-              Go to Account Dashboard
-            </Button>
-          </Link>
+            </Link>
+          </Button>
+          <Button asChild variant="ghost" className="w-full">
+            <Link href="/account">Go to Account Dashboard</Link>
+          </Button>
         </CardContent>
       </Card>
     </div>

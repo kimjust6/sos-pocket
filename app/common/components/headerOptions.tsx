@@ -14,7 +14,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { TooltipProvider } from "@/components/ui/tooltip";
 import {
   ChevronDown,
   CreditCard,
@@ -58,12 +57,12 @@ const HeaderOptions = () => {
 
   const signInButton = () => {
     return (
-      <Link href="/auth/login">
-        <Button variant="outline" onClick={() => {}}>
+      <Button asChild variant="outline">
+        <Link href="/auth/login">
           <LogIn strokeWidth={1.5} className="h-5 w-5 -ml-1" />
           <span className="mx-2">Sign In</span>
-        </Button>
-      </Link>
+        </Link>
+      </Button>
     );
   };
 
@@ -143,9 +142,7 @@ const HeaderOptions = () => {
 
   return (
     <>
-      <TooltipProvider>
-        <ThemeToggle />
-      </TooltipProvider>
+      <ThemeToggle />
       {user ? dropdownMenu() : signInButton()}
     </>
   );

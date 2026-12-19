@@ -71,20 +71,22 @@ export default function ResoleFormSuccess() {
           </div>
 
           <div className="flex flex-col justify-center gap-3 sm:flex-row">
-            <Link href="/" className="w-full sm:w-auto">
-              <Button variant="outline" className="w-full gap-2">
+            <Button
+              asChild
+              variant="outline"
+              className="w-full gap-2 sm:w-auto">
+              <Link href="/">
                 <Home className="h-4 w-4" />
                 Back to Home
-              </Button>
-            </Link>
-            <Link
-              href={lastOrder?.id ? `/orders/${lastOrder.id}` : "/orders"}
-              className="w-full sm:w-auto">
-              <Button className="w-full gap-2">
+              </Link>
+            </Button>
+            <Button asChild className="w-full gap-2 sm:w-auto">
+              <Link
+                href={lastOrder?.id ? `/orders/${lastOrder.id}` : "/orders"}>
                 {lastOrder?.id ? "View Order Details" : "View My Orders"}
                 <ArrowRight className="h-4 w-4" />
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
         </CardContent>
       </Card>

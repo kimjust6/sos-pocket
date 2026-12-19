@@ -6,7 +6,7 @@ const pb = spawn(
     "serve",
     "--dir=./pocketbase/pb_data",
     "--migrationsDir=./pocketbase/pb_migrations",
-    "--http=127.0.0.1:8090",
+    "--http=localhost:8090",
   ],
   { stdio: "inherit" }
 );
@@ -15,8 +15,8 @@ const next = spawn("npx", ["next", "dev"], {
   stdio: "inherit",
   env: {
     ...process.env,
-    NEXT_PUBLIC_POCKETBASE_URL: "http://127.0.0.1:8090",
-    PB_TYPEGEN_URL: "http://127.0.0.1:8090",
+    NEXT_PUBLIC_POCKETBASE_URL: "http://localhost:8090",
+    PB_TYPEGEN_URL: "http://localhost:8090",
   },
 });
 

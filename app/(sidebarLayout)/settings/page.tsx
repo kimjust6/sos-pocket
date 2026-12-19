@@ -64,24 +64,24 @@ export default function SettingsPage() {
           </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-3 sm:grid-cols-2">
-          <Link href="/account/security">
-            <Button variant="outline" className="w-full justify-between">
+          <Button asChild variant="outline" className="w-full justify-between">
+            <Link href="/account/security">
               <span className="flex items-center gap-2">
                 <User2 className="h-4 w-4" />
                 Profile &amp; Security
               </span>
               <ArrowRight className="h-4 w-4" />
-            </Button>
-          </Link>
-          <Link href="/account/addresses">
-            <Button variant="outline" className="w-full justify-between">
+            </Link>
+          </Button>
+          <Button asChild variant="outline" className="w-full justify-between">
+            <Link href="/account/addresses">
               <span className="flex items-center gap-2">
                 <MapPin className="h-4 w-4" />
                 Saved Addresses
               </span>
               <ArrowRight className="h-4 w-4" />
-            </Button>
-          </Link>
+            </Link>
+          </Button>
         </CardContent>
       </Card>
     </div>
