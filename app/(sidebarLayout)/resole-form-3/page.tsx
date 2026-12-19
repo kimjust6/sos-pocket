@@ -1,6 +1,8 @@
 "use client";
 
 import { lastCreatedOrderAtom } from "@/app/common/atoms/atoms";
+import Spinner from "@/app/common/components/spinner";
+import { getUserResoleOrdersByID } from "@/app/common/services/resole-order.service";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -11,11 +13,44 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { useAtom } from "jotai";
-import { ArrowRight, CheckCircle2, Home } from "lucide-react";
+import { ArrowRight, CheckCircle2, Home, MapPin, Truck } from "lucide-react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
 
-export default function ResoleFormSuccess() {
-  const [lastOrder] = useAtom(lastCreatedOrderAtom);
+function ConfirmationContent() {
+  const searchParams = useSearchParams();
+  const orderIdFromUrl = searchParams.get("orderId");
+  const [lastOrder, setLastOrder] = useAtom(lastCreatedOrderAtom);
+  const [isLoadingOrder, setIsLoadingOrder] = useState(false);
+
+  const effectiveOrderId = orderIdFromUrl || lastOrder?.id || "";
+
+  useEffect(() => {
+    if (!orderIdFromUrl) return;
+    if (lastOrder?.id === orderIdFromUrl) return;
+
+    let cancelled = false;
+    setIsLoadingOrder(true);
+    getUserResoleOrdersByID(orderIdFromUrl)
+      .then((res) => {
+        if (!cancelled && res?.status === "success" && res.data) {
+          setLastOrder(res.data);
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoadingOrder(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [orderIdFromUrl, lastOrder?.id, setLastOrder]);
+
+  const deliveryType = lastOrder?.delivery_type;
+  const shoeCount = Array.isArray(lastOrder?.shoes)
+    ? lastOrder.shoes.length
+    : undefined;
 
   return (
     <div className="flex min-h-[85vh] items-center justify-center bg-muted/30 px-4 py-12">
@@ -24,19 +59,50 @@ export default function ResoleFormSuccess() {
           <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
             <CheckCircle2 className="h-8 w-8" />
           </div>
-          {lastOrder?.id && (
-            <div>
-              <Badge variant="secondary">Order #{lastOrder.id}</Badge>
+
+          {effectiveOrderId && (
+            <div className="flex items-center justify-center gap-2 flex-wrap">
+              <Badge variant="secondary">Order #{effectiveOrderId}</Badge>
+              {deliveryType && (
+                <Badge variant="outline" className="gap-1">
+                  {deliveryType === "Pickup" ? (
+                    <>
+                      <MapPin className="h-3 w-3" />
+                      Mississauga Pickup
+                    </>
+                  ) : (
+                    <>
+                      <Truck className="h-3 w-3" />
+                      Shipping
+                    </>
+                  )}
+                </Badge>
+              )}
+              {typeof shoeCount === "number" && shoeCount > 0 && (
+                <Badge variant="outline">
+                  {shoeCount} {shoeCount === 1 ? "pair" : "pairs"}
+                </Badge>
+              )}
             </div>
           )}
+
           <CardTitle className="text-3xl font-bold">Order Received!</CardTitle>
           <CardDescription className="text-base">
-            We&apos;ve received your resole request and will send shipping
-            instructions shortly.
+            We&apos;ve received your resole request and will send{" "}
+            {deliveryType === "Pickup"
+              ? "drop-off instructions"
+              : "shipping instructions"}{" "}
+            shortly.
           </CardDescription>
         </CardHeader>
 
         <CardContent className="space-y-6">
+          {isLoadingOrder && (
+            <div className="flex justify-center py-2">
+              <Spinner />
+            </div>
+          )}
+
           <div className="rounded-lg bg-muted/50 p-5 text-left space-y-3">
             <h2 className="text-sm font-semibold">What happens next?</h2>
             <ol className="space-y-2.5 text-sm text-muted-foreground">
@@ -45,7 +111,10 @@ export default function ResoleFormSuccess() {
                   1
                 </span>
                 <span>
-                  We review your order and email shipping / drop-off details
+                  We review your order and email{" "}
+                  {deliveryType === "Pickup"
+                    ? "workshop drop-off hours"
+                    : "shipping details"}{" "}
                   within 24 hours.
                 </span>
               </li>
@@ -54,8 +123,9 @@ export default function ResoleFormSuccess() {
                   2
                 </span>
                 <span>
-                  Pack your clean, dry shoes and send them to our Mississauga
-                  workshop.
+                  {deliveryType === "Pickup"
+                    ? "Bring your clean, dry shoes to our Mississauga workshop."
+                    : "Pack your clean, dry shoes and send them to our Mississauga workshop."}
                 </span>
               </li>
               <li className="flex gap-3">
@@ -63,8 +133,8 @@ export default function ResoleFormSuccess() {
                   3
                 </span>
                 <span>
-                  Track progress anytime from your Orders page (~2-week
-                  turnaround).
+                  We inspect the soles, confirm the final quote, and complete
+                  your resole (~2-week turnaround).
                 </span>
               </li>
             </ol>
@@ -82,8 +152,10 @@ export default function ResoleFormSuccess() {
             </Button>
             <Button asChild className="w-full gap-2 sm:w-auto">
               <Link
-                href={lastOrder?.id ? `/orders/${lastOrder.id}` : "/orders"}>
-                {lastOrder?.id ? "View Order Details" : "View My Orders"}
+                href={
+                  effectiveOrderId ? `/orders/${effectiveOrderId}` : "/orders"
+                }>
+                {effectiveOrderId ? "View Order Details" : "View My Orders"}
                 <ArrowRight className="h-4 w-4" />
               </Link>
             </Button>
@@ -91,5 +163,18 @@ export default function ResoleFormSuccess() {
         </CardContent>
       </Card>
     </div>
+  );
+}
+
+export default function ResoleFormSuccess() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-[85vh] items-center justify-center">
+          <Spinner />
+        </div>
+      }>
+      <ConfirmationContent />
+    </Suspense>
   );
 }

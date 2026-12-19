@@ -116,7 +116,8 @@ export async function postResoleOrder(
   let shoeAddress: IAddress;
   let shoes: IResoleInfo[];
   let deliveryType: "Pickup" | "Shipping";
-  const imageFiles: (File | null)[] = [];
+  let selectedAddressId: string | undefined;
+  const imageFiles: File[][] = [];
 
   if (input instanceof FormData) {
     shoeAddress = JSON.parse((input.get("address") as string) || "{}");
@@ -124,9 +125,17 @@ export async function postResoleOrder(
     deliveryType =
       (input.get("deliveryType") as string as "Pickup" | "Shipping") ||
       "Shipping";
+    const rawAddrId = input.get("selectedAddressId");
+    selectedAddressId =
+      typeof rawAddrId === "string" && rawAddrId.trim().length > 0
+        ? rawAddrId.trim()
+        : undefined;
     shoes.forEach((_, idx) => {
-      const f = input.get(`shoe_image_${idx}`);
-      imageFiles.push(f instanceof File && f.size > 0 ? f : null);
+      const files = input
+        .getAll(`shoe_image_${idx}`)
+        .filter((f): f is File => f instanceof File && f.size > 0)
+        .slice(0, 10);
+      imageFiles.push(files);
     });
   } else {
     shoeAddress = input;
@@ -163,8 +172,8 @@ export async function postResoleOrder(
       shoeFormData.append("location", "Mississauga");
       shoeFormData.append("status", ResoleItemsStatusOptions["Ordered"]);
       if (userId) shoeFormData.append("user", userId);
-      if (imageFiles[i]) {
-        shoeFormData.append("image", imageFiles[i] as File);
+      for (const file of imageFiles[i] || []) {
+        shoeFormData.append("image", file);
       }
 
       const record = await pb
@@ -173,9 +182,14 @@ export async function postResoleOrder(
       createdShoeIds.push(record.id);
     }
 
-    // 2. Create shipping address record if user is authenticated
-    let shippingAddressId: string | undefined;
-    if (userId) {
+    // 2. Link selected shipping address or create one if authenticated and none selected
+    let shippingAddressId: string | undefined = selectedAddressId;
+    if (
+      !shippingAddressId &&
+      userId &&
+      deliveryType === "Shipping" &&
+      shoeAddress.address
+    ) {
       try {
         const addressRecord = await pb
           .collection(Collections.Addresses)
@@ -189,7 +203,7 @@ export async function postResoleOrder(
             street_line2: shoeAddress.apartment || "",
             city: shoeAddress.city,
             province: shoeAddress.province,
-            postal_code: shoeAddress.postal.replace(/\s/g, ""),
+            postal_code: (shoeAddress.postal || "").replace(/\s/g, ""),
             country: "Canada",
           });
         shippingAddressId = addressRecord.id;
@@ -212,11 +226,11 @@ export async function postResoleOrder(
         last_name: shoeAddress.lName,
         email: shoeAddress.email,
         phone: shoeAddress.phone,
-        street_address: shoeAddress.address,
+        street_address: shoeAddress.address || "",
         apartment: shoeAddress.apartment || "",
-        city: shoeAddress.city,
-        province: shoeAddress.province,
-        postal_code: shoeAddress.postal.replace(/\s/g, ""),
+        city: shoeAddress.city || "",
+        province: shoeAddress.province || "",
+        postal_code: (shoeAddress.postal || "").replace(/\s/g, ""),
         country: "Canada",
       },
     };

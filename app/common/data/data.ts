@@ -134,20 +134,32 @@ export const provinces = [
 ];
 
 export const shoeManufacturers = [
+  // { name: "Acopa" },
   { name: "Black Diamond" },
+  { name: "Boreal" },
+  // { name: "Butora" },
+  // { name: "Cypher" },
+  { name: "EB" },
   { name: "Evolv" },
   { name: "Five Ten" },
   { name: "La Sportiva" },
-  { name: "Madrock" },
+  { name: "Mad Rock" },
+  // { name: "Millet" },
+  { name: "Ocun" },
+  { name: "Red Chili" },
   { name: "Scarpa" },
+  { name: "Simond" },
+  { name: "So iLL" },
   { name: "Tenaya" },
+  // { name: "Tulson Tolf" },
+  { name: "Unparallel" },
+  // { name: "Wild Climb" },
   { name: "Other" },
 ];
 
 export const resoleServices = [
-  { name: "Full Resole", price: 45 },
+  { name: "Half Resole", price: 45 },
   { name: "Resole + Rand Repair", price: 70 },
-  { name: "Heel Patch", price: 20 },
 ];
 
 export const footerItems = [
