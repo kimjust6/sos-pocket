@@ -1,12 +1,9 @@
 "use client";
 
+import { AuthSplitShell } from "@/components/shared/auth-split-shell";
+import { GoogleOAuthButton } from "@/components/shared/google-oauth-button";
 import Spinner from "@/components/shared/spinner";
-import {
-  isAuthenticated,
-  loginWithEmail,
-  loginWithGoogle,
-  onAuthStateChange,
-} from "@/services/pocketbase.service";
+import { loginWithEmail } from "@/services/pocketbase.service";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -19,13 +16,11 @@ import {
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/use-toast";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowLeft, Eye, EyeOff, Mail, Mountain } from "lucide-react";
-import Image from "next/image";
+import { Eye, EyeOff, Mail } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useState } from "react";
 import { useForm } from "react-hook-form";
-import { FcGoogle } from "react-icons/fc";
 import * as z from "zod";
 
 const LoginFormSchema = z.object({
@@ -46,34 +41,6 @@ function LoginForm() {
     defaultValues: { email: "", password: "" },
   });
 
-  async function onSubmitGoogle() {
-    setIsLoadingGoogle(true);
-    try {
-      const result = await loginWithGoogle();
-      if (result.success) {
-        toast({
-          title: "Welcome back!",
-          description: "Signed in with Google.",
-        });
-        router.push(callbackUrl);
-      } else {
-        toast({
-          title: "Sign in failed",
-          variant: "destructive",
-          description: result.error || "Google authentication failed.",
-        });
-      }
-    } catch (error: any) {
-      toast({
-        title: "Sign in failed",
-        variant: "destructive",
-        description: error?.message || "Google authentication failed.",
-      });
-    } finally {
-      setIsLoadingGoogle(false);
-    }
-  }
-
   async function onSubmitEmail(data: z.infer<typeof LoginFormSchema>) {
     setIsLoadingEmail(true);
     try {
@@ -91,11 +58,12 @@ function LoginForm() {
           description: result.error || "Invalid email or password.",
         });
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast({
         title: "Sign in failed",
         variant: "destructive",
-        description: error?.message || "Something went wrong.",
+        description:
+          error instanceof Error ? error.message : "Something went wrong.",
       });
     } finally {
       setIsLoadingEmail(false);
@@ -189,125 +157,33 @@ function LoginForm() {
         </form>
       </Form>
 
-      <div className="relative">
-        <div className="absolute inset-0 flex items-center">
-          <span className="w-full border-t" />
-        </div>
-        <div className="relative flex justify-center text-xs uppercase">
-          <span className="bg-background px-2 text-muted-foreground">
-            Or continue with
-          </span>
-        </div>
-      </div>
-
-      <Button
-        variant="outline"
-        type="button"
-        disabled={isLoadingEmail || isLoadingGoogle}
-        onClick={onSubmitGoogle}>
-        {isLoadingGoogle ? (
-          <Spinner />
-        ) : (
-          <>
-            <FcGoogle className="mr-2 h-4 w-4" />
-            Google
-          </>
-        )}
-      </Button>
+      <GoogleOAuthButton
+        disabled={isLoadingEmail}
+        redirectTo={callbackUrl}
+        successTitle="Welcome back!"
+        onLoadingChange={setIsLoadingGoogle}
+      />
     </div>
   );
 }
 
 function LoginPageContent() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const callbackUrl = searchParams.get("callbackUrl") || "/account";
 
-  useEffect(() => {
-    if (isAuthenticated()) {
-      router.push(callbackUrl);
-    }
-    const unsubscribe = onAuthStateChange((token, record) => {
-      if (token && record) {
-        router.push(callbackUrl);
-      }
-    });
-    return () => unsubscribe();
-  }, [router, callbackUrl]);
-
   return (
-    <div className="grid min-h-screen w-full lg:grid-cols-2">
-      {/* Visual Side */}
-      <div className="relative hidden flex-col justify-between bg-muted p-10 text-white lg:flex">
-        <Image
-          src="/images/hero-climbing-shoe.webp"
-          alt="Climbing shoe edging on rock"
-          fill
-          priority
-          sizes="50vw"
-          className="object-cover"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-black/30" />
-
-        <Link
-          href="/"
-          className="relative z-10 flex items-center gap-2 text-lg font-bold">
-          <Mountain className="h-6 w-6" />
-          <span>SOS Resoles</span>
-        </Link>
-
-        <blockquote className="relative z-10 space-y-2">
-          <p className="text-lg leading-relaxed">
-            &ldquo;Resoling saves your broken-in fit and keeps worn rubber out
-            of landfills.&rdquo;
-          </p>
-          <footer className="text-sm text-white/75">
-            Summit Outdoor Store · Ontario, Canada
-          </footer>
-        </blockquote>
-      </div>
-
-      {/* Form Side */}
-      <div className="flex flex-col justify-between p-6 sm:p-10">
-        <div className="flex items-center justify-between">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
-            <ArrowLeft className="h-4 w-4" />
-            Home
-          </Link>
-          <Link
-            href="/auth/register"
-            className="text-sm font-medium hover:underline">
-            Create account
-          </Link>
-        </div>
-
-        <div className="mx-auto w-full max-w-sm space-y-6">
-          <div className="space-y-1.5 text-center">
-            <h1 className="text-2xl font-bold tracking-tight">Welcome back</h1>
-            <p className="text-sm text-muted-foreground">
-              Sign in to track your resole orders and saved addresses.
-            </p>
-          </div>
-
-          <LoginForm />
-
-          <p className="text-center text-sm text-muted-foreground">
-            Don&apos;t have an account?{" "}
-            <Link
-              href="/auth/register"
-              className="font-medium text-foreground underline underline-offset-4">
-              Sign up
-            </Link>
-          </p>
-        </div>
-
-        <div className="text-center text-xs text-muted-foreground">
-          Summit Outdoor Store
-        </div>
-      </div>
-    </div>
+    <AuthSplitShell
+      quote="Resoling saves your broken-in fit and keeps worn rubber out of landfills."
+      topActionHref="/auth/register"
+      topActionLabel="Create account"
+      title="Welcome back"
+      subtitle="Sign in to track your resole orders and saved addresses."
+      footerPrompt="Don't have an account?"
+      footerLinkHref="/auth/register"
+      footerLinkLabel="Sign up"
+      redirectIfAuthenticated={callbackUrl}>
+      <LoginForm />
+    </AuthSplitShell>
   );
 }
 

@@ -1,77 +1,38 @@
 "use client";
 
-import {
-  adminSidebarItems,
-  guestSidebarItems,
-  navbarItemsGuest,
-  navbarItemsUser,
-  userSidebarItems,
-} from "@/lib/constants";
-import {
-  getCurrentUser,
-  onAuthStateChange,
-} from "@/services/pocketbase.service";
 import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
 import {
   Sheet,
   SheetContent,
-  SheetTrigger,
+  SheetDescription,
   SheetHeader,
   SheetTitle,
-  SheetDescription,
+  SheetTrigger,
 } from "@/components/ui/sheet";
-import { siteConfig } from "@/config/site";
+import { useAuth } from "@/hooks/use-auth";
+import {
+  adminSidebarItems,
+  guestSidebarItems,
+  userSidebarItems,
+} from "@/lib/constants";
 import { cn } from "@/lib/utils";
+import { sidebarAtom } from "@/stores/atoms";
 import { useAtom } from "jotai";
 import { Menu, Mountain } from "lucide-react";
 import Link, { LinkProps } from "next/link";
-import { usePathname, useRouter } from "next/navigation";
 import * as React from "react";
-import { useEffect, useState } from "react";
-import { sidebarAtom } from "@/stores/atoms";
+import { useState } from "react";
 
 const HeaderNav = () => {
-  const [topNavItems, setTopNavItems] = useState<any[]>([]);
-  const [sideNavItems, setSideNavItems] = useState<any[]>([]);
-  const [user, setUser] = useState<any>(null);
-
-  const pathname = usePathname();
+  const { user, isStaff } = useAuth();
   const [sidebar, setSidebar] = useAtom(sidebarAtom);
   const [mobileSidebar, setMobileSidebar] = useState(false);
 
-  useEffect(() => {
-    // Initial check
-    const currentUser = getCurrentUser();
-    setUser(currentUser);
-    updateNav(currentUser);
-
-    // Subscribe to changes
-    const unsubscribe = onAuthStateChange((token, record) => {
-      setUser(record);
-      updateNav(record);
-    });
-
-    return () => {
-      unsubscribe();
-    };
-  }, []);
-
-  const updateNav = (currentUser: any) => {
-    if (currentUser?.role) {
-      setTopNavItems(navbarItemsUser);
-    } else {
-      setTopNavItems(navbarItemsGuest);
-    }
-
-    if (currentUser?.role === "admin" || currentUser?.role === "employee") {
-      setSideNavItems(adminSidebarItems);
-    } else if (currentUser?.role === "user") {
-      setSideNavItems(userSidebarItems);
-    } else {
-      setSideNavItems(guestSidebarItems);
-    }
-  };
+  const sideNavItems = isStaff
+    ? adminSidebarItems
+    : user
+      ? userSidebarItems
+      : guestSidebarItems;
 
   return (
     <>
@@ -84,19 +45,6 @@ const HeaderNav = () => {
           onClick={() => setSidebar(!sidebar)}>
           <Menu className="h-5 w-5" />
         </Button>
-        {topNavItems.map((navItem) => (
-          <Link
-            key={navItem.link}
-            href={navItem.link}
-            className={cn(
-              "transition-colors hover:text-foreground/80",
-              pathname?.includes(navItem.link)
-                ? "text-foreground"
-                : "text-foreground/60"
-            )}>
-            {navItem.name}
-          </Link>
-        ))}
       </nav>
       {/* Mobile nav */}
       <Sheet open={mobileSidebar} onOpenChange={setMobileSidebar}>
@@ -128,15 +76,6 @@ const HeaderNav = () => {
                 href={sideNavItem.link}
                 onOpenChange={setMobileSidebar}>
                 {sideNavItem.name}
-              </MobileLink>
-            ))}
-            <Separator />
-            {topNavItems.map((topNavItem) => (
-              <MobileLink
-                key={topNavItem.link}
-                href={topNavItem.link}
-                onOpenChange={setMobileSidebar}>
-                {topNavItem.name}
               </MobileLink>
             ))}
           </nav>

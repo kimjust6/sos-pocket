@@ -1,13 +1,10 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import { AuthPromptCard } from "@/components/shared/auth-guards";
 import { ProfileAvatar } from "@/components/shared/profile-avatar";
+import React from "react";
 import Link from "next/link";
-import {
-  getCurrentUser,
-  onAuthStateChange,
-  getPocketBase,
-} from "@/services/pocketbase.service";
-import { UsersResponse } from "@/pocketbase-types";
+import { useAuth } from "@/hooks/use-auth";
+import { getPocketBaseFileUrl, logout } from "@/services/pocketbase.service";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -22,40 +19,14 @@ import {
 } from "lucide-react";
 
 const ProfilePage = () => {
-  const [user, setUser] = useState<UsersResponse | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    // Initial check
-    const currentUser = getCurrentUser();
-    // @ts-ignore
-    setUser(currentUser);
-    setIsLoading(false);
-
-    // Subscribe to auth changes
-    const unsubscribe = onAuthStateChange((token, record) => {
-      // @ts-ignore
-      setUser(record);
-    });
-
-    return () => {
-      unsubscribe();
-    };
-  }, []);
-
-  const getProfileImage = (user: UsersResponse) => {
-    if (!user?.avatar) return null;
-    const pbUrl =
-      process.env.NEXT_PUBLIC_POCKETBASE_URL || "https://sos-be.jkim.win";
-    return `${pbUrl}/api/files/${user.collectionId}/${user.id}/${user.avatar}`;
-  };
+  const { user, isLoading } = useAuth();
 
   const handleSignOut = () => {
-    const pb = getPocketBase();
-    pb.authStore.clear();
-    setUser(null);
+    logout();
     window.location.href = "/";
   };
+
+  const profileImage = user ? getPocketBaseFileUrl(user, user.avatar) : null;
 
   if (isLoading) {
     return (
@@ -67,29 +38,28 @@ const ProfilePage = () => {
 
   if (!user) {
     return (
-      <div className="flex h-[70vh] w-full flex-col items-center justify-center gap-6 px-4">
-        <div className="text-center">
-          <h1 className="text-3xl font-bold tracking-tight">Not Signed In</h1>
-          <p className="mt-2 text-muted-foreground">
-            Please log in to view your account details and order history.
-          </p>
-        </div>
-        <div className="flex gap-4">
-          <Button asChild size="lg" className="px-8">
-            <Link href="/auth/login">Log In</Link>
-          </Button>
-          <Button asChild variant="outline" size="lg" className="px-8">
-            <Link href="/auth/register">Create Account</Link>
-          </Button>
-        </div>
-      </div>
+      <AuthPromptCard
+        icon={<User2 className="h-6 w-6" />}
+        title="Not Signed In"
+        description="Please log in to view your account details and order history."
+        callbackUrl="/account"
+      />
     );
   }
 
-  const profileImage = getProfileImage(user);
   const displayName = user.name || user.email;
 
-  const ActionCard = ({ title, description, icon: Icon, href }: any) => {
+  const ActionCard = ({
+    title,
+    description,
+    icon: Icon,
+    href,
+  }: {
+    title: string;
+    description: string;
+    icon: React.ComponentType<{ className?: string }>;
+    href: string;
+  }) => {
     return (
       <Link href={href} className="flex-1">
         <Card className="h-full hover:shadow-md transition-all cursor-pointer border-muted bg-card hover:border-primary/50 group">

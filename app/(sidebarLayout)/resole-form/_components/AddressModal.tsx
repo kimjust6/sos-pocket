@@ -23,7 +23,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useToast } from "@/components/ui/use-toast";
-import { AddressesTypeOptions } from "@/pocketbase-types";
+import { AddressesResponse, AddressesTypeOptions } from "@/pocketbase-types";
 import { useEffect, useState } from "react";
 
 const CANADIAN_POSTAL_REGEX =
@@ -32,13 +32,13 @@ const CANADIAN_POSTAL_REGEX =
 interface AddressModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  editingAddress?: any | null;
+  editingAddress?: AddressesResponse | null;
   defaultContact?: {
     fName?: string;
     lName?: string;
     phone?: string;
   };
-  onSaved: (savedRecord: any) => void;
+  onSaved: (savedRecord: AddressesResponse) => void;
 }
 
 export function AddressModal({

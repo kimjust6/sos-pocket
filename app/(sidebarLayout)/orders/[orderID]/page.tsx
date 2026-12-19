@@ -1,6 +1,11 @@
 "use client";
 
 import Spinner from "@/components/shared/spinner";
+import {
+  ExpandedOrderRecord,
+  NormalizedOrder,
+  normalizeOrder,
+} from "@/lib/orders";
 import { getPocketBaseFileUrl } from "@/services/pocketbase.service";
 import { getUserResoleOrdersByID } from "@/services/resole-order.service";
 import { Badge } from "@/components/ui/badge";
@@ -21,8 +26,7 @@ import { useEffect, useState } from "react";
 
 export default function OrderDetailsPage() {
   const params = useParams<{ orderID: string }>();
-  const [order, setOrder] = useState<any>(null);
-  const [shoes, setShoes] = useState<any[]>([]);
+  const [order, setOrder] = useState<NormalizedOrder | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
@@ -30,54 +34,7 @@ export default function OrderDetailsPage() {
       setIsLoading(true);
       const res = await getUserResoleOrdersByID(params.orderID);
       if (res?.status === "success" && res?.data) {
-        const record = res.data;
-        const expandedAddress = record.expand?.shipping_address;
-        const notes = record.order_notes || {};
-
-        setOrder({
-          ...record,
-          statusLabel: record.order_status || record.status || "Order Received",
-          first_name:
-            record.first_name ||
-            expandedAddress?.first_name ||
-            notes.first_name ||
-            "",
-          last_name:
-            record.last_name ||
-            expandedAddress?.last_name ||
-            notes.last_name ||
-            "",
-          street_address:
-            record.street_address ||
-            expandedAddress?.street_line1 ||
-            notes.street_address ||
-            "",
-          city: record.city || expandedAddress?.city || notes.city || "",
-          province:
-            record.province ||
-            expandedAddress?.province ||
-            notes.province ||
-            "",
-          postal_code:
-            record.postal_code ||
-            expandedAddress?.postal_code ||
-            notes.postal_code ||
-            "",
-          country:
-            record.country ||
-            expandedAddress?.country ||
-            notes.country ||
-            "Canada",
-        });
-
-        const expandedShoes = record.expand?.shoes;
-        setShoes(
-          expandedShoes
-            ? Array.isArray(expandedShoes)
-              ? expandedShoes
-              : [expandedShoes]
-            : []
-        );
+        setOrder(normalizeOrder(res.data as ExpandedOrderRecord));
       } else {
         setOrder(null);
       }
@@ -88,6 +45,8 @@ export default function OrderDetailsPage() {
       loadOrder();
     }
   }, [params.orderID]);
+
+  const shoes = order?.shoesList ?? [];
 
   if (isLoading) {
     return (
@@ -249,8 +208,7 @@ export default function OrderDetailsPage() {
                         {shoe.manufacturer} {shoe.model}
                       </p>
                       <p className="text-sm text-muted-foreground">
-                        Size {shoe.size} ·{" "}
-                        {shoe.service_type || shoe.serviceType || "Full Resole"}
+                        Size {shoe.size} · {shoe.service_type || "Full Resole"}
                       </p>
                     </div>
                   </div>

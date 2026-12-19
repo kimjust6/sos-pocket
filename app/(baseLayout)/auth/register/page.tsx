@@ -1,12 +1,9 @@
 "use client";
 
+import { AuthSplitShell } from "@/components/shared/auth-split-shell";
+import { GoogleOAuthButton } from "@/components/shared/google-oauth-button";
 import Spinner from "@/components/shared/spinner";
-import {
-  isAuthenticated,
-  loginWithGoogle,
-  onAuthStateChange,
-  registerWithEmail,
-} from "@/services/pocketbase.service";
+import { registerWithEmail } from "@/services/pocketbase.service";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -28,13 +25,10 @@ import {
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/use-toast";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowLeft, Mail, Mountain } from "lucide-react";
-import Image from "next/image";
-import Link from "next/link";
+import { Mail } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { FcGoogle } from "react-icons/fc";
 import * as z from "zod";
 
 const RegisterFormSchema = z
@@ -70,31 +64,6 @@ export function RegisterForm() {
     },
   });
 
-  async function onSubmitGoogle() {
-    setIsLoadingGoogle(true);
-    try {
-      const result = await loginWithGoogle();
-      if (result.success) {
-        toast({ title: "Welcome!", description: "Signed in with Google." });
-        router.push("/account");
-      } else {
-        toast({
-          title: "Sign up failed",
-          variant: "destructive",
-          description: result.error || "Google authentication failed.",
-        });
-      }
-    } catch (error: any) {
-      toast({
-        title: "Sign up failed",
-        variant: "destructive",
-        description: error?.message || "Google authentication failed.",
-      });
-    } finally {
-      setIsLoadingGoogle(false);
-    }
-  }
-
   async function onSubmitEmail(data: z.infer<typeof RegisterFormSchema>) {
     setIsLoadingEmail(true);
     try {
@@ -121,11 +90,12 @@ export function RegisterForm() {
           description: result.error || "Could not create account.",
         });
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast({
         title: "Registration failed",
         variant: "destructive",
-        description: error?.message || "Internal Server Error.",
+        description:
+          error instanceof Error ? error.message : "Internal Server Error.",
       });
     } finally {
       setIsLoadingEmail(false);
@@ -308,122 +278,28 @@ export function RegisterForm() {
         </form>
       </Form>
 
-      <div className="relative">
-        <div className="absolute inset-0 flex items-center">
-          <span className="w-full border-t" />
-        </div>
-        <div className="relative flex justify-center text-xs uppercase">
-          <span className="bg-background px-2 text-muted-foreground">
-            Or continue with
-          </span>
-        </div>
-      </div>
-
-      <Button
-        variant="outline"
-        type="button"
-        disabled={isLoadingEmail || isLoadingGoogle}
-        onClick={onSubmitGoogle}>
-        {isLoadingGoogle ? (
-          <Spinner />
-        ) : (
-          <>
-            <FcGoogle className="mr-2 h-4 w-4" />
-            Google
-          </>
-        )}
-      </Button>
+      <GoogleOAuthButton
+        disabled={isLoadingEmail}
+        redirectTo="/account"
+        successTitle="Welcome!"
+        onLoadingChange={setIsLoadingGoogle}
+      />
     </div>
   );
 }
 
 export default function Register() {
-  const router = useRouter();
-
-  useEffect(() => {
-    if (isAuthenticated()) {
-      router.push("/account");
-    }
-    const unsubscribe = onAuthStateChange((token, record) => {
-      if (token && record) {
-        router.push("/account");
-      }
-    });
-    return () => unsubscribe();
-  }, [router]);
-
   return (
-    <div className="grid min-h-screen w-full lg:grid-cols-2">
-      <div className="relative hidden flex-col justify-between bg-muted p-10 text-white lg:flex">
-        <Image
-          src="/images/hero-climbing-shoe.webp"
-          alt="Climbing shoe edging on rock"
-          fill
-          priority
-          sizes="50vw"
-          className="object-cover"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-black/30" />
-
-        <Link
-          href="/"
-          className="relative z-10 flex items-center gap-2 text-lg font-bold">
-          <Mountain className="h-6 w-6" />
-          <span>SOS Resoles</span>
-        </Link>
-
-        <blockquote className="relative z-10 space-y-2">
-          <p className="text-lg leading-relaxed">
-            &ldquo;Track your resoles, save your shipping addresses, and reorder
-            in seconds.&rdquo;
-          </p>
-          <footer className="text-sm text-white/75">
-            Summit Outdoor Store · Ontario, Canada
-          </footer>
-        </blockquote>
-      </div>
-
-      <div className="flex flex-col justify-between p-6 sm:p-10">
-        <div className="flex items-center justify-between">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
-            <ArrowLeft className="h-4 w-4" />
-            Home
-          </Link>
-          <Link
-            href="/auth/login"
-            className="text-sm font-medium hover:underline">
-            Sign in
-          </Link>
-        </div>
-
-        <div className="mx-auto w-full max-w-sm space-y-6">
-          <div className="space-y-1.5 text-center">
-            <h1 className="text-2xl font-bold tracking-tight">
-              Create an account
-            </h1>
-            <p className="text-sm text-muted-foreground">
-              Get started with SOS Resoles in less than a minute.
-            </p>
-          </div>
-
-          <RegisterForm />
-
-          <p className="text-center text-sm text-muted-foreground">
-            Already have an account?{" "}
-            <Link
-              href="/auth/login"
-              className="font-medium text-foreground underline underline-offset-4">
-              Sign in
-            </Link>
-          </p>
-        </div>
-
-        <div className="text-center text-xs text-muted-foreground">
-          Summit Outdoor Store
-        </div>
-      </div>
-    </div>
+    <AuthSplitShell
+      quote="Track your resoles, save your shipping addresses, and reorder in seconds."
+      topActionHref="/auth/login"
+      topActionLabel="Sign in"
+      title="Create an account"
+      subtitle="Get started with SOS Resoles in less than a minute."
+      footerPrompt="Already have an account?"
+      footerLinkHref="/auth/login"
+      footerLinkLabel="Sign in">
+      <RegisterForm />
+    </AuthSplitShell>
   );
 }

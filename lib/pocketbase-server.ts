@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import PocketBase from "pocketbase";
-import { TypedPocketBase } from "@/pocketbase-types";
+import { TypedPocketBase, UsersResponse } from "@/pocketbase-types";
 import { POCKETBASE_URL } from "./pocketbase-config";
 
 /**
@@ -17,4 +17,36 @@ export async function getServerPocketBase(): Promise<TypedPocketBase> {
   }
 
   return pb;
+}
+
+export function isStaffRole(role?: string | null): boolean {
+  return role === "admin" || role === "employee";
+}
+
+/**
+ * Return the authenticated server user if the `pb_auth` cookie is valid.
+ */
+export async function getServerAuthContext(): Promise<{
+  pb: TypedPocketBase;
+  user: UsersResponse | null;
+}> {
+  const pb = await getServerPocketBase();
+  const user = pb.authStore.isValid
+    ? (pb.authStore.record as UsersResponse | null)
+    : null;
+  return { pb, user };
+}
+
+/**
+ * Require an authenticated admin or employee for privileged Server Actions.
+ */
+export async function requireServerAdmin(): Promise<{
+  pb: TypedPocketBase;
+  user: UsersResponse;
+} | null> {
+  const { pb, user } = await getServerAuthContext();
+  if (!user || !isStaffRole(user.role)) {
+    return null;
+  }
+  return { pb, user };
 }

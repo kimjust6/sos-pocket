@@ -22,6 +22,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { AddressesResponse } from "@/pocketbase-types";
 import { cn } from "@/lib/utils";
 import { Check, Clock, LogIn, MapPin, Pencil, Plus, Truck } from "lucide-react";
 import Link from "next/link";
@@ -33,10 +34,10 @@ import { ResoleWizardFormValues } from "./resole-types";
 interface DeliveryStepProps {
   form: UseFormReturn<ResoleWizardFormValues>;
   isAuthenticated: boolean;
-  savedAddresses: any[];
+  savedAddresses: AddressesResponse[];
   selectedSavedAddressId: string | null;
-  onSelectAddress: (saved: any) => void;
-  onAddressSaved: (saved: any, isEdit: boolean) => void;
+  onSelectAddress: (saved: AddressesResponse) => void;
+  onAddressSaved: (saved: AddressesResponse, isEdit: boolean) => void;
 }
 
 export function DeliveryStep({
@@ -49,14 +50,15 @@ export function DeliveryStep({
 }: DeliveryStepProps) {
   const deliveryType = form.watch("deliveryType");
   const [modalOpen, setModalOpen] = useState(false);
-  const [editingAddress, setEditingAddress] = useState<any | null>(null);
+  const [editingAddress, setEditingAddress] =
+    useState<AddressesResponse | null>(null);
 
   const openAddModal = () => {
     setEditingAddress(null);
     setModalOpen(true);
   };
 
-  const openEditModal = (addr: any, e: React.MouseEvent) => {
+  const openEditModal = (addr: AddressesResponse, e: React.MouseEvent) => {
     e.stopPropagation();
     setEditingAddress(addr);
     setModalOpen(true);

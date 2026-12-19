@@ -1,26 +1,23 @@
 "use server";
 
-import { getServerPocketBase } from "@/lib/pocketbase-server";
+import { getServerAuthContext } from "@/lib/pocketbase-server";
 import {
   AddressesRecord,
   AddressesResponse,
   Collections,
 } from "@/pocketbase-types";
 
-export async function getUserAddresses() {
-  const pb = await getServerPocketBase();
-  const user = pb.authStore.record;
-
+export async function getUserAddresses(): Promise<AddressesResponse[]> {
+  const { pb, user } = await getServerAuthContext();
   if (!user) return [];
 
   try {
-    const result = await pb
+    return await pb
       .collection(Collections.Addresses)
       .getFullList<AddressesResponse>({
-        filter: `user = "${user.id}"`,
+        filter: pb.filter("user = {:userId}", { userId: user.id }),
         sort: "-created",
       });
-    return result;
   } catch (error) {
     console.error("getUserAddresses error:", error);
     return [];
@@ -28,11 +25,9 @@ export async function getUserAddresses() {
 }
 
 export async function createAddress(data: Partial<AddressesRecord>) {
-  const pb = await getServerPocketBase();
-  const user = pb.authStore.record;
-
+  const { pb, user } = await getServerAuthContext();
   if (!user) {
-    return { success: false, error: "Not authenticated" };
+    return { success: false, error: "Not authenticated" } as const;
   }
 
   try {
@@ -40,28 +35,33 @@ export async function createAddress(data: Partial<AddressesRecord>) {
       ...data,
       user: user.id,
     });
-    return { success: true, data: record };
-  } catch (error: any) {
+    return { success: true, data: record } as const;
+  } catch (error: unknown) {
     console.error("createAddress error:", error);
     return {
       success: false,
-      error: error.message || "Failed to create address",
-    };
+      error:
+        error instanceof Error ? error.message : "Failed to create address",
+    } as const;
   }
 }
 
 export async function deleteAddress(id: string) {
-  const pb = await getServerPocketBase();
+  const { pb, user } = await getServerAuthContext();
+  if (!user) {
+    return { success: false, error: "Not authenticated" } as const;
+  }
 
   try {
     await pb.collection(Collections.Addresses).delete(id);
-    return { success: true };
-  } catch (error: any) {
+    return { success: true } as const;
+  } catch (error: unknown) {
     console.error("deleteAddress error:", error);
     return {
       success: false,
-      error: error.message || "Failed to delete address",
-    };
+      error:
+        error instanceof Error ? error.message : "Failed to delete address",
+    } as const;
   }
 }
 
@@ -69,16 +69,20 @@ export async function updateAddress(
   id: string,
   data: Partial<AddressesRecord>
 ) {
-  const pb = await getServerPocketBase();
+  const { pb, user } = await getServerAuthContext();
+  if (!user) {
+    return { success: false, error: "Not authenticated" } as const;
+  }
 
   try {
     const record = await pb.collection(Collections.Addresses).update(id, data);
-    return { success: true, data: record };
-  } catch (error: any) {
+    return { success: true, data: record } as const;
+  } catch (error: unknown) {
     console.error("updateAddress error:", error);
     return {
       success: false,
-      error: error.message || "Failed to update address",
-    };
+      error:
+        error instanceof Error ? error.message : "Failed to update address",
+    } as const;
   }
 }

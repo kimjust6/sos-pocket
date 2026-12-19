@@ -1,10 +1,14 @@
 "use client";
 
+import { AuthPromptCard } from "@/components/shared/auth-guards";
 import Spinner from "@/components/shared/spinner";
+import { useAuth } from "@/hooks/use-auth";
 import {
-  getCurrentUser,
-  onAuthStateChange,
-} from "@/services/pocketbase.service";
+  ExpandedOrderRecord,
+  getOrderStatusVariant as getStatusVariant,
+  NormalizedOrder,
+  normalizeOrder,
+} from "@/lib/orders";
 import { getUserOrders } from "@/services/resole-order.service";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -35,20 +39,9 @@ import {
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
-function getStatusVariant(
-  status?: string
-): "default" | "secondary" | "destructive" | "outline" {
-  const s = (status || "").toLowerCase();
-  if (s.includes("cancel")) return "destructive";
-  if (s.includes("complete") || s.includes("shipped") || s.includes("ready")) {
-    return "default";
-  }
-  return "secondary";
-}
-
 export default function OrdersPage() {
-  const [orders, setOrders] = useState<any[]>([]);
-  const [user, setUser] = useState<any>(null);
+  const { user, isLoading: authLoading } = useAuth();
+  const [orders, setOrders] = useState<NormalizedOrder[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const [timeFilter, setTimeFilter] = useState("all");
@@ -56,8 +49,8 @@ export default function OrdersPage() {
     "all"
   );
 
-  const fetchOrders = useCallback(async (u: any) => {
-    if (!u?.id) {
+  const fetchOrders = useCallback(async (userId?: string) => {
+    if (!userId) {
       setOrders([]);
       setLoading(false);
       return;
@@ -65,35 +58,9 @@ export default function OrdersPage() {
 
     setLoading(true);
     try {
-      const response = await getUserOrders(u.id as string);
-      const ordersData = response?.items || [];
-
-      const processed = ordersData.map((order: any) => {
-        const expandedShoes = order.expand?.shoes;
-        const shoes = expandedShoes
-          ? Array.isArray(expandedShoes)
-            ? expandedShoes
-            : [expandedShoes]
-          : [];
-
-        const shipping = order.expand?.shipping_address;
-        const notes = order.order_notes || {};
-
-        return {
-          ...order,
-          statusLabel: order.order_status || order.status || "Order Received",
-          first_name:
-            order.first_name || shipping?.first_name || notes.first_name || "",
-          last_name:
-            order.last_name || shipping?.last_name || notes.last_name || "",
-          city: order.city || shipping?.city || notes.city || "",
-          province:
-            order.province || shipping?.province || notes.province || "",
-          shoes,
-        };
-      });
-
-      setOrders(processed);
+      const response = await getUserOrders(userId);
+      const ordersData = (response?.items || []) as ExpandedOrderRecord[];
+      setOrders(ordersData.map(normalizeOrder));
     } catch (error) {
       console.error("Error fetching orders:", error);
       setOrders([]);
@@ -103,16 +70,10 @@ export default function OrdersPage() {
   }, []);
 
   useEffect(() => {
-    const currentUser = getCurrentUser();
-    setUser(currentUser);
-    fetchOrders(currentUser);
-
-    const unsubscribe = onAuthStateChange((_token, record) => {
-      setUser(record);
-      fetchOrders(record);
-    });
-    return () => unsubscribe();
-  }, [fetchOrders]);
+    if (!authLoading) {
+      fetchOrders(user?.id);
+    }
+  }, [authLoading, user?.id, fetchOrders]);
 
   const filteredOrders = useMemo(() => {
     const now = Date.now();
@@ -135,11 +96,11 @@ export default function OrdersPage() {
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase();
         const matchesId = order.id?.toLowerCase().includes(q);
-        const matchesShoes = order.shoes?.some(
-          (s: any) =>
+        const matchesShoes = order.shoesList.some(
+          (s) =>
             s.manufacturer?.toLowerCase().includes(q) ||
             s.model?.toLowerCase().includes(q) ||
-            (s.service_type || s.serviceType || "").toLowerCase().includes(q)
+            (s.service_type || "").toLowerCase().includes(q)
         );
         if (!matchesId && !matchesShoes) return false;
       }
@@ -158,31 +119,12 @@ export default function OrdersPage() {
 
   if (!user) {
     return (
-      <div className="mx-auto flex min-h-[65vh] max-w-md items-center justify-center px-4">
-        <Card className="w-full text-center">
-          <CardHeader className="space-y-2">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
-              <Package className="h-6 w-6" />
-            </div>
-            <CardTitle>Sign in to view your orders</CardTitle>
-            <CardDescription>
-              Track your climbing shoe resoles, view status updates, and access
-              order history.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-2">
-            <Button asChild className="w-full gap-2">
-              <Link href="/auth/login?callbackUrl=/orders">
-                <LogIn className="h-4 w-4" />
-                Sign In
-              </Link>
-            </Button>
-            <Button asChild variant="outline" className="w-full">
-              <Link href="/resole-form">Start a New Resole</Link>
-            </Button>
-          </CardContent>
-        </Card>
-      </div>
+      <AuthPromptCard
+        icon={<Package className="h-6 w-6" />}
+        title="Sign in to view your orders"
+        description="Track your climbing shoe resoles, view status updates, and access order history."
+        callbackUrl="/orders"
+      />
     );
   }
 
@@ -206,15 +148,17 @@ export default function OrdersPage() {
       {/* Filters */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex gap-1 rounded-lg border bg-muted/40 p-1">
-          {[
-            { id: "all", label: "All Orders" },
-            { id: "active", label: "Active" },
-            { id: "cancelled", label: "Cancelled" },
-          ].map((tab) => (
+          {(
+            [
+              { id: "all", label: "All Orders" },
+              { id: "active", label: "Active" },
+              { id: "cancelled", label: "Cancelled" },
+            ] as const
+          ).map((tab) => (
             <button
               key={tab.id}
               type="button"
-              onClick={() => setActiveTab(tab.id as any)}
+              onClick={() => setActiveTab(tab.id)}
               className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
                 activeTab === tab.id
                   ? "bg-background text-foreground shadow-sm"
@@ -326,8 +270,8 @@ export default function OrdersPage() {
               </CardHeader>
 
               <CardContent className="divide-y py-2">
-                {order.shoes?.length > 0 ? (
-                  order.shoes.map((shoe: any, idx: number) => (
+                {order.shoesList.length > 0 ? (
+                  order.shoesList.map((shoe, idx) => (
                     <div
                       key={shoe.id || idx}
                       className="flex items-center justify-between gap-4 py-3">
@@ -340,8 +284,7 @@ export default function OrdersPage() {
                             {shoe.manufacturer} {shoe.model}
                           </p>
                           <p className="text-xs text-muted-foreground">
-                            Size {shoe.size} ·{" "}
-                            {shoe.service_type || shoe.serviceType || "Resole"}
+                            Size {shoe.size} · {shoe.service_type || "Resole"}
                           </p>
                         </div>
                       </div>

@@ -1,5 +1,7 @@
-import { resoleServices } from "@/lib/constants";
+import { getServicePrice, resoleServices } from "@/lib/constants";
 import { z } from "zod";
+
+export { getServicePrice };
 
 export type ResoleStep = 1 | 2 | 3;
 
@@ -34,10 +36,6 @@ export const SERVICE_OPTIONS: ServiceOptionMeta[] = resoleServices.map((s) => ({
     SERVICE_DESCRIPTIONS[s.name]?.description ??
     "Professional climbing shoe repair.",
 }));
-
-export function getServicePrice(serviceType: string): number {
-  return resoleServices.find((s) => s.name === serviceType)?.price ?? 0;
-}
 
 export const shoeItemSchema = z
   .object({

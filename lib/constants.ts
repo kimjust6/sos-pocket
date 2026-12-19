@@ -1,5 +1,5 @@
 import React from "react";
-import { AiFillHome, AiOutlineShoppingCart } from "react-icons/ai";
+import { AiFillHome } from "react-icons/ai";
 import { BsFillBagFill } from "react-icons/bs";
 import { FaUser } from "react-icons/fa";
 import { GiConverseShoe } from "react-icons/gi";
@@ -8,30 +8,13 @@ import { ImProfile } from "react-icons/im";
 import { MdSpaceDashboard } from "react-icons/md";
 import { TbSquareRoundedPlusFilled } from "react-icons/tb";
 
-// top navigation bar
-export const navbarItemsGuest = [
-  // {
-  //   name: "Login",
-  //   link: "/account",
-  //   key: "0619108817",
-  // },
-  // {
-  //   name: "New Resole",
-  //   link: "/resole-form",
-  //   key: "7240448762",
-  // },
-];
+export interface SidebarNavItem {
+  name: string;
+  link: string;
+  icon: React.ReactNode;
+}
 
-export const navbarItemsUser = [
-  // {
-  //   name: "New Resole",
-  //   link: "/resole-form",
-  //   key: "7240448762",
-  // },
-];
-
-// left side bar (admin)
-export const adminSidebarItems = [
+export const adminSidebarItems: SidebarNavItem[] = [
   { name: "Store", link: "/store", icon: React.createElement(AiFillHome) },
   {
     name: "Dashboard",
@@ -50,8 +33,7 @@ export const adminSidebarItems = [
   },
 ];
 
-// left side bar (user)
-export const userSidebarItems = [
+export const userSidebarItems: SidebarNavItem[] = [
   { name: "Store", link: "/store", icon: React.createElement(AiFillHome) },
   { name: "Account", link: "/account", icon: React.createElement(FaUser) },
   {
@@ -65,8 +47,8 @@ export const userSidebarItems = [
     icon: React.createElement(TbSquareRoundedPlusFilled),
   },
 ];
-// left side bar (user)
-export const guestSidebarItems = [
+
+export const guestSidebarItems: SidebarNavItem[] = [
   { name: "Store", link: "/store", icon: React.createElement(AiFillHome) },
   {
     name: "Login",
@@ -85,37 +67,14 @@ export const guestSidebarItems = [
   },
 ];
 
-// Columns for the initial admin dashboard desktop view
-export const desktopAdminDashboardOrderTable = [
-  { name: "Order No." },
-  { name: "Name" },
-  { name: "Status" },
-  { name: "Email" },
-  { name: "Phone" },
-  { name: "Shoes" },
-  { name: "Order Date" },
-];
-
-export const mobileAdminDashboardOrder = [
-  { name: "Order No." },
-  { name: "Shoes" },
-  { name: "Status" },
-  { name: "Order Date" },
-];
-
-export const adminDashboardOrderColsDetails = [
-  { name: "Order No." },
-  { name: "Status" },
-  { name: "Email" },
-  { name: "Phone" },
-  { name: "Shoes" },
-  { name: "Order Date" },
-];
-
-export const adminDashboardTabs = [
-  { name: "View Orders" },
-  { name: "Dashboard" },
-];
+export const ORDER_STATUSES = [
+  "Order Received",
+  "In Progress",
+  "Ready for Pickup",
+  "Shipped",
+  "Completed",
+  "Cancelled",
+] as const;
 
 export const provinces = [
   { name: "Alberta", code: "AB" },
@@ -134,33 +93,34 @@ export const provinces = [
 ];
 
 export const shoeManufacturers = [
-  // { name: "Acopa" },
   { name: "Black Diamond" },
   { name: "Boreal" },
-  // { name: "Butora" },
-  // { name: "Cypher" },
   { name: "EB" },
   { name: "Evolv" },
   { name: "Five Ten" },
   { name: "La Sportiva" },
   { name: "Mad Rock" },
-  // { name: "Millet" },
   { name: "Ocun" },
   { name: "Red Chili" },
   { name: "Scarpa" },
   { name: "Simond" },
   { name: "So iLL" },
   { name: "Tenaya" },
-  // { name: "Tulson Tolf" },
   { name: "Unparallel" },
-  // { name: "Wild Climb" },
   { name: "Other" },
 ];
 
 export const resoleServices = [
   { name: "Half Resole", price: 45 },
   { name: "Resole + Rand Repair", price: 70 },
-];
+] as const;
+
+export function getServicePrice(serviceType: string): number {
+  const match = resoleServices.find((s) => s.name === serviceType);
+  if (match) return match.price;
+  if (serviceType === "Heel Patch") return 20;
+  return 45;
+}
 
 export const footerItems = [
   {

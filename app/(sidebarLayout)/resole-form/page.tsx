@@ -6,11 +6,9 @@ import {
   shoeDetailsAtom,
 } from "@/stores/atoms";
 import { IResoleInfo } from "@/types";
+import { useAuth } from "@/hooks/use-auth";
+import { AddressesResponse } from "@/pocketbase-types";
 import { getUserAddresses } from "@/services/address.service";
-import {
-  getCurrentUser,
-  onAuthStateChange,
-} from "@/services/pocketbase.service";
 import { postResoleOrder } from "@/services/resole-order.service";
 import { Button } from "@/components/ui/button";
 import { Form } from "@/components/ui/form";
@@ -43,11 +41,11 @@ export default function ResoleWizardPage() {
   const [storedAddress, setStoredAddress] = useAtom(addressAtom);
   const [, setLastCreatedOrder] = useAtom(lastCreatedOrderAtom);
 
+  const { user, isAuthenticated } = useAuth();
   const [currentStep, setCurrentStep] = useState<ResoleStep>(1);
   const [maxCompletedStep, setMaxCompletedStep] = useState<number>(0);
   const [expandedIndex, setExpandedIndex] = useState<number>(0);
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [savedAddresses, setSavedAddresses] = useState<any[]>([]);
+  const [savedAddresses, setSavedAddresses] = useState<AddressesResponse[]>([]);
   const [selectedSavedAddressId, setSelectedSavedAddressId] = useState<
     string | null
   >(null);
@@ -92,15 +90,18 @@ export default function ResoleWizardPage() {
     control: form.control,
   });
 
-  const applyAddressRecord = (saved: any) => {
+  const applyAddressRecord = (
+    saved: AddressesResponse,
+    onlyEmptyContact = false
+  ) => {
     setSelectedSavedAddressId(saved.id);
-    if (!form.getValues("fName")) {
+    if (!onlyEmptyContact || !form.getValues("fName")) {
       form.setValue("fName", saved.first_name || "", { shouldValidate: true });
     }
-    if (!form.getValues("lName")) {
+    if (!onlyEmptyContact || !form.getValues("lName")) {
       form.setValue("lName", saved.last_name || "", { shouldValidate: true });
     }
-    if (!form.getValues("phone")) {
+    if (!onlyEmptyContact || !form.getValues("phone")) {
       form.setValue("phone", saved.phone || "", { shouldValidate: true });
     }
     form.setValue("address", saved.street_line1 || "", {
@@ -117,32 +118,27 @@ export default function ResoleWizardPage() {
   };
 
   useEffect(() => {
-    const loadUserAndAddresses = async (u: any) => {
-      setIsAuthenticated(Boolean(u?.id));
-      if (u?.email && !form.getValues("email")) {
-        form.setValue("email", u.email, { shouldDirty: true });
-      }
-      if (u?.id) {
-        const res = await getUserAddresses();
-        if (Array.isArray(res)) {
-          setSavedAddresses(res);
-          if (res.length > 0) {
-            applyAddressRecord(res[0]);
-          }
+    let cancelled = false;
+    if (user?.email && !form.getValues("email")) {
+      form.setValue("email", user.email, { shouldDirty: true });
+    }
+    if (user?.id) {
+      getUserAddresses().then((res) => {
+        if (cancelled) return;
+        setSavedAddresses(res);
+        if (res.length > 0) {
+          applyAddressRecord(res[0], true);
         }
-      } else {
-        setSavedAddresses([]);
-        setSelectedSavedAddressId(null);
-      }
+      });
+    } else {
+      setSavedAddresses([]);
+      setSelectedSavedAddressId(null);
+    }
+    return () => {
+      cancelled = true;
     };
-
-    loadUserAndAddresses(getCurrentUser());
-    const unsubscribe = onAuthStateChange((_token, record) => {
-      loadUserAndAddresses(record);
-    });
-    return () => unsubscribe();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [form]);
+  }, [user?.id, user?.email, form]);
 
   const watchedShoes = form.watch("shoes");
   const watchedDeliveryType = form.watch("deliveryType");
@@ -174,31 +170,17 @@ export default function ResoleWizardPage() {
     });
   };
 
-  const handleApplySavedAddress = (saved: any) => {
-    setSelectedSavedAddressId(saved.id);
-    form.setValue("fName", saved.first_name || "", { shouldValidate: true });
-    form.setValue("lName", saved.last_name || "", { shouldValidate: true });
-    form.setValue("phone", saved.phone || "", { shouldValidate: true });
-    form.setValue("address", saved.street_line1 || "", {
-      shouldValidate: true,
-    });
-    form.setValue("apartment", saved.street_line2 || "", {
-      shouldValidate: true,
-    });
-    form.setValue("city", saved.city || "", { shouldValidate: true });
-    form.setValue("province", saved.province || "", { shouldValidate: true });
-    form.setValue("postal", (saved.postal_code || "").toUpperCase(), {
-      shouldValidate: true,
-    });
+  const handleApplySavedAddress = (saved: AddressesResponse) => {
+    applyAddressRecord(saved, false);
   };
 
-  const handleAddressSaved = (saved: any, isEdit: boolean) => {
+  const handleAddressSaved = (saved: AddressesResponse, isEdit: boolean) => {
     setSavedAddresses((prev) =>
       isEdit
         ? prev.map((a) => (a.id === saved.id ? saved : a))
         : [saved, ...prev]
     );
-    handleApplySavedAddress(saved);
+    applyAddressRecord(saved, false);
   };
 
   const handleAddPair = () => {

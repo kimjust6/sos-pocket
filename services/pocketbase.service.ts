@@ -1,12 +1,15 @@
 import PocketBase from "pocketbase";
 import { POCKETBASE_URL } from "@/lib/pocketbase-config";
-import { TypedPocketBase } from "@/pocketbase-types";
+import {
+  Collections,
+  TypedPocketBase,
+  UsersResponse,
+} from "@/pocketbase-types";
 
-// Create a singleton PocketBase instance
 let pb: TypedPocketBase | null = null;
 
 /**
- * Get the PocketBase client instance (singleton pattern)
+ * Get the PocketBase client instance (browser singleton).
  */
 export function getPocketBase(): TypedPocketBase {
   if (!pb) {
@@ -16,7 +19,7 @@ export function getPocketBase(): TypedPocketBase {
 }
 
 /**
- * Build a public PocketBase file URL from a record and filename (or array of filenames)
+ * Build a public PocketBase file URL from a record and filename (or array of filenames).
  */
 export function getPocketBaseFileUrl(
   record: { id: string; collectionId?: string; collectionName?: string },
@@ -29,103 +32,61 @@ export function getPocketBaseFileUrl(
   return `${POCKETBASE_URL}/api/files/${col}/${record.id}/${file}`;
 }
 
-/**
- * Check if user is currently authenticated
- */
 export function isAuthenticated(): boolean {
-  const client = getPocketBase();
-  return client.authStore.isValid;
+  return getPocketBase().authStore.isValid;
 }
 
-/**
- * Get the current authenticated user
- */
-export function getCurrentUser() {
-  const client = getPocketBase();
-  return client.authStore.record;
+export function getCurrentUser(): UsersResponse | null {
+  return (getPocketBase().authStore.record as UsersResponse | null) ?? null;
 }
 
-/**
- * Get the current auth token
- */
+export function isStaffUser(user?: UsersResponse | null): boolean {
+  return user?.role === "admin" || user?.role === "employee";
+}
+
 export function getAuthToken(): string | null {
-  const client = getPocketBase();
-  return client.authStore.token || null;
+  return getPocketBase().authStore.token || null;
 }
 
-// Helper to set the auth cookie
-function setAuthCookie(token: string, model: any) {
-  // Create a valid cookie string
-  // Note: model needs to be stringified for valid export to cookie if needed,
-  // but typically we just need the token or the export of the store.
-  // PocketBase's exportToCookie() is the easiest way if we had the store instance and wanted to use it directly,
-  // but here we are on the client side.
-  // We'll mimic what PocketBase expects or just save the token/model structure middleware expects.
-
-  // Actually, the easiest way to make the middleware's loadFromCookie work
-  // is to save the entire store state.
+function syncAuthCookie() {
+  if (typeof document === "undefined") return;
   const client = getPocketBase();
   const isHttps =
     typeof window !== "undefined" && window.location.protocol === "https:";
-  const cookieStr = client.authStore.exportToCookie({
+  document.cookie = client.authStore.exportToCookie({
     httpOnly: false,
     secure: isHttps,
   });
-  document.cookie = cookieStr;
 }
 
-// Helper to remove the auth cookie
-function removeAuthCookie() {
+function clearAuthCookie() {
+  if (typeof document === "undefined") return;
   document.cookie = "pb_auth=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
 }
 
-/**
- * Login with email and password
- */
 export async function loginWithEmail(email: string, password: string) {
   const client = getPocketBase();
   try {
     const authData = await client
-      .collection("users")
+      .collection(Collections.Users)
       .authWithPassword(email, password);
-    setAuthCookie(client.authStore.token, client.authStore.model);
-    return { success: true, data: authData };
-  } catch (error: any) {
-    if (error?.status === 0) {
+    syncAuthCookie();
+    return { success: true as const, data: authData };
+  } catch (error: unknown) {
+    const status = (error as { status?: number })?.status;
+    if (status === 0) {
       return {
-        success: false,
+        success: false as const,
         error: `Cannot connect to PocketBase at ${POCKETBASE_URL}. Make sure the server is running.`,
       };
     }
     return {
-      success: false,
+      success: false as const,
       error: "Invalid email or password. Please check your credentials.",
     };
   }
 }
 
-/**
- * Start Google OAuth flow
- * This returns the auth URL and a code verifier for the PKCE flow
- */
-export async function getGoogleAuthMethods() {
-  const client = getPocketBase();
-  try {
-    const authMethods = await client.collection("users").listAuthMethods();
-    const googleProvider = authMethods.oauth2?.providers?.find(
-      (provider) => provider.name === "google"
-    );
-    return googleProvider || null;
-  } catch (error: any) {
-    console.error("Error fetching auth methods:", error);
-    return null;
-  }
-}
-
-/**
- * Complete Google OAuth authentication
- * Call this after the user is redirected back from Google
- */
 export async function authenticateWithGoogle(
   provider: string,
   code: string,
@@ -135,65 +96,56 @@ export async function authenticateWithGoogle(
   const client = getPocketBase();
   try {
     const authData = await client
-      .collection("users")
+      .collection(Collections.Users)
       .authWithOAuth2Code(provider, code, codeVerifier, redirectUrl);
-    setAuthCookie(client.authStore.token, client.authStore.model);
-    return { success: true, data: authData };
-  } catch (error: any) {
+    syncAuthCookie();
+    return { success: true as const, data: authData };
+  } catch (error: unknown) {
     console.error("OAuth authentication error:", error);
     return {
-      success: false,
-      error: error.message || "OAuth authentication failed",
+      success: false as const,
+      error:
+        error instanceof Error ? error.message : "OAuth authentication failed",
     };
   }
 }
 
-/**
- * Login with OAuth2 - opens popup for provider authentication
- * This is the simpler method using PocketBase's built-in popup flow
- */
 export async function loginWithGoogle() {
   const client = getPocketBase();
   try {
-    const authData = await client.collection("users").authWithOAuth2({
+    const authData = await client.collection(Collections.Users).authWithOAuth2({
       provider: "google",
       createData: {
         emailVisibility: true,
         role: "user",
       },
     });
-    setAuthCookie(client.authStore.token, client.authStore.model);
-    return { success: true, data: authData };
-  } catch (error: any) {
+    syncAuthCookie();
+    return { success: true as const, data: authData };
+  } catch (error: unknown) {
     console.error("Google OAuth error:", error);
     return {
-      success: false,
-      error: error.message || "Google authentication failed",
+      success: false as const,
+      error:
+        error instanceof Error ? error.message : "Google authentication failed",
     };
   }
 }
 
-/**
- * Logout the current user
- */
 export function logout() {
-  const client = getPocketBase();
-  client.authStore.clear();
-  removeAuthCookie();
+  getPocketBase().authStore.clear();
+  clearAuthCookie();
 }
 
-/**
- * Register a new user with email and password
- */
 export async function registerWithEmail(
   email: string,
   password: string,
   passwordConfirm: string,
-  additionalData?: Record<string, any>
+  additionalData?: Record<string, unknown>
 ) {
   const client = getPocketBase();
   try {
-    const record = await client.collection("users").create({
+    const record = await client.collection(Collections.Users).create({
       email,
       password,
       passwordConfirm,
@@ -202,37 +154,38 @@ export async function registerWithEmail(
       ...additionalData,
     });
 
-    // Auto-login after registration
-    await client.collection("users").authWithPassword(email, password);
-    setAuthCookie(client.authStore.token, client.authStore.model);
+    await client
+      .collection(Collections.Users)
+      .authWithPassword(email, password);
+    syncAuthCookie();
 
-    return { success: true, data: record };
-  } catch (error: any) {
+    return { success: true as const, data: record };
+  } catch (error: unknown) {
     console.error("Registration error:", error);
-    return { success: false, error: error.message || "Registration failed" };
-  }
-}
-
-/**
- * Request password reset email
- */
-export async function requestPasswordReset(email: string) {
-  const client = getPocketBase();
-  try {
-    await client.collection("users").requestPasswordReset(email);
-    return { success: true };
-  } catch (error: any) {
-    console.error("Password reset request error:", error);
     return {
-      success: false,
-      error: error.message || "Password reset request failed",
+      success: false as const,
+      error: error instanceof Error ? error.message : "Registration failed",
     };
   }
 }
 
-/**
- * Confirm password reset with token
- */
+export async function requestPasswordReset(email: string) {
+  const client = getPocketBase();
+  try {
+    await client.collection(Collections.Users).requestPasswordReset(email);
+    return { success: true as const };
+  } catch (error: unknown) {
+    console.error("Password reset request error:", error);
+    return {
+      success: false as const,
+      error:
+        error instanceof Error
+          ? error.message
+          : "Password reset request failed",
+    };
+  }
+}
+
 export async function confirmPasswordReset(
   token: string,
   password: string,
@@ -241,39 +194,40 @@ export async function confirmPasswordReset(
   const client = getPocketBase();
   try {
     await client
-      .collection("users")
+      .collection(Collections.Users)
       .confirmPasswordReset(token, password, passwordConfirm);
-    return { success: true };
-  } catch (error: any) {
+    return { success: true as const };
+  } catch (error: unknown) {
     console.error("Password reset confirmation error:", error);
     return {
-      success: false,
-      error: error.message || "Password reset confirmation failed",
+      success: false as const,
+      error:
+        error instanceof Error
+          ? error.message
+          : "Password reset confirmation failed",
     };
   }
 }
 
-/**
- * Subscribe to auth state changes
- */
 export function onAuthStateChange(
-  callback: (token: string, record: any) => void
+  callback: (token: string, record: UsersResponse | null) => void
 ) {
-  const client = getPocketBase();
-  return client.authStore.onChange(callback);
+  return getPocketBase().authStore.onChange((token, record) => {
+    callback(token, (record as UsersResponse | null) ?? null);
+  });
 }
 
-/**
- * Refresh the current auth token
- */
 export async function refreshAuth() {
   const client = getPocketBase();
   try {
-    const authData = await client.collection("users").authRefresh();
-    setAuthCookie(client.authStore.token, client.authStore.model);
-    return { success: true, data: authData };
-  } catch (error: any) {
+    const authData = await client.collection(Collections.Users).authRefresh();
+    syncAuthCookie();
+    return { success: true as const, data: authData };
+  } catch (error: unknown) {
     console.error("Auth refresh error:", error);
-    return { success: false, error: error.message || "Auth refresh failed" };
+    return {
+      success: false as const,
+      error: error instanceof Error ? error.message : "Auth refresh failed",
+    };
   }
 }

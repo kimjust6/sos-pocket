@@ -1,44 +1,65 @@
 "use server";
 
-import { IAddress, IResoleInfo } from "@/types";
-import { getServerPocketBase } from "@/lib/pocketbase-server";
+import { getServicePrice } from "@/lib/constants";
+import { ExpandedOrderRecord } from "@/lib/orders";
+import {
+  getServerAuthContext,
+  getServerPocketBase,
+  isStaffRole,
+  requireServerAdmin,
+} from "@/lib/pocketbase-server";
 import {
   AddressesTypeOptions,
   Collections,
+  OrdersResponse,
+  ResoleItemsResponse,
   ResoleItemsStatusOptions,
 } from "@/pocketbase-types";
+import { IAddress, IResoleInfo } from "@/types";
+
+function getErrorMessage(error: unknown, fallback: string): string {
+  return error instanceof Error ? error.message : fallback;
+}
 
 /**
- * @name getAllResoleOrders
- * @description gets all resole orders from PocketBase
- * @returns paginated resole order list
+ * Fetch paginated resole orders (admin/employee only).
  */
 export async function getAllResoleOrders(page: number, limit: number) {
-  const pb = await getServerPocketBase();
+  const auth = await requireServerAdmin();
+  if (!auth) {
+    return { items: [], totalItems: 0 };
+  }
+
   try {
-    const result = await pb
+    return await auth.pb
       .collection(Collections.Orders)
-      .getList(page, limit, {
+      .getList<OrdersResponse>(page, limit, {
         sort: "-created",
         expand: "shoes,shipping_address",
       });
-    return result;
   } catch (error) {
     console.error("getAllResoleOrders error:", error);
     return { items: [], totalItems: 0 };
   }
 }
 
-export async function getUserOrders(userId: string, _provider?: string) {
-  const pb = await getServerPocketBase();
+/**
+ * Fetch orders belonging to the specified user (or any user if called by staff).
+ */
+export async function getUserOrders(userId: string) {
+  const { pb, user } = await getServerAuthContext();
+  if (!user || (user.id !== userId && !isStaffRole(user.role))) {
+    return { items: [], totalItems: 0 };
+  }
 
   try {
-    const result = await pb.collection(Collections.Orders).getList(1, 50, {
-      filter: `user = "${userId}"`,
-      sort: "-created",
-      expand: "shoes,shipping_address",
-    });
-    return result;
+    return await pb
+      .collection(Collections.Orders)
+      .getList<OrdersResponse>(1, 50, {
+        filter: pb.filter("user = {:userId}", { userId }),
+        sort: "-created",
+        expand: "shoes,shipping_address",
+      });
   } catch (error) {
     console.error("getUserOrders error:", error);
     return { items: [], totalItems: 0 };
@@ -46,155 +67,196 @@ export async function getUserOrders(userId: string, _provider?: string) {
 }
 
 /**
- * @description this method gets a single resole order by id
- * @param orderID the id of the order being requested
+ * Fetch a single resole order by ID.
  */
-export async function getUserResoleOrdersByID(orderID: string): Promise<any> {
+export async function getUserResoleOrdersByID(orderID: string) {
   const pb = await getServerPocketBase();
 
   try {
-    const record = await pb.collection(Collections.Orders).getOne(orderID, {
-      expand: "shoes,shipping_address,order_items(order)",
-    });
-    return { status: "success", data: record };
+    const record = await pb
+      .collection(Collections.Orders)
+      .getOne<ExpandedOrderRecord>(orderID, {
+        expand: "shoes,shipping_address,order_items(order)",
+      });
+    return { status: "success" as const, data: record };
   } catch (error) {
     console.error("getUserResoleOrdersByID error:", error);
     return null;
   }
 }
 
-/**
- * @name getMultiShoesByOrder
- * @description Extract expanded shoe details from orders, or fetch from resole_items if needed.
- */
-export async function getMultiShoesByOrder(orders: any[]) {
-  const shoes: any[] = [];
-  for (const order of orders) {
-    if (order.expand?.shoes) {
-      shoes.push(
-        ...(Array.isArray(order.expand.shoes)
-          ? order.expand.shoes
-          : [order.expand.shoes])
-      );
+interface ParsedOrderSubmission {
+  address: IAddress;
+  shoes: IResoleInfo[];
+  deliveryType: "Pickup" | "Shipping";
+  selectedAddressId?: string;
+  imageFiles: File[][];
+}
+
+function parseOrderSubmission(
+  input: FormData | IAddress,
+  legacyShoes?: IResoleInfo[],
+  legacyDeliveryType: "Pickup" | "Shipping" = "Shipping"
+): ParsedOrderSubmission {
+  if (!(input instanceof FormData)) {
+    return {
+      address: input,
+      shoes: legacyShoes || [],
+      deliveryType: legacyDeliveryType,
+      imageFiles: [],
+    };
+  }
+
+  const address: IAddress = JSON.parse(
+    (input.get("address") as string) || "{}"
+  );
+  const shoes: IResoleInfo[] = JSON.parse(
+    (input.get("shoes") as string) || "[]"
+  );
+  const deliveryType =
+    (input.get("deliveryType") as "Pickup" | "Shipping") || "Shipping";
+  const rawAddrId = input.get("selectedAddressId");
+  const selectedAddressId =
+    typeof rawAddrId === "string" && rawAddrId.trim().length > 0
+      ? rawAddrId.trim()
+      : undefined;
+
+  const imageFiles = shoes.map((_, idx) =>
+    input
+      .getAll(`shoe_image_${idx}`)
+      .filter((f): f is File => f instanceof File && f.size > 0)
+      .slice(0, 10)
+  );
+
+  return { address, shoes, deliveryType, selectedAddressId, imageFiles };
+}
+
+async function createResoleItems(
+  pb: Awaited<ReturnType<typeof getServerPocketBase>>,
+  shoes: IResoleInfo[],
+  imageFiles: File[][],
+  userId?: string
+): Promise<{ createdIds: string[]; subtotal: number }> {
+  const createdIds: string[] = [];
+  let subtotal = 0;
+
+  for (let i = 0; i < shoes.length; i++) {
+    const shoe = shoes[i];
+    subtotal += getServicePrice(shoe.serviceType);
+
+    const shoeFormData = new FormData();
+    shoeFormData.append("size", String(Number(shoe.size) || shoe.size));
+    shoeFormData.append(
+      "manufacturer",
+      shoe.manufacturer === "Other" && shoe.otherManufacturer
+        ? shoe.otherManufacturer
+        : shoe.manufacturer
+    );
+    shoeFormData.append("model", shoe.model);
+    shoeFormData.append("service_type", shoe.serviceType);
+    shoeFormData.append("addons", "");
+    shoeFormData.append("location", "Mississauga");
+    shoeFormData.append("status", ResoleItemsStatusOptions["Ordered"]);
+    if (userId) shoeFormData.append("user", userId);
+    for (const file of imageFiles[i] || []) {
+      shoeFormData.append("image", file);
+    }
+
+    const record = await pb
+      .collection(Collections.ResoleItems)
+      .create(shoeFormData);
+    createdIds.push(record.id);
+  }
+
+  return { createdIds, subtotal };
+}
+
+async function resolveShippingAddress(
+  pb: Awaited<ReturnType<typeof getServerPocketBase>>,
+  submission: ParsedOrderSubmission,
+  userId?: string
+): Promise<string | undefined> {
+  if (
+    submission.selectedAddressId ||
+    !userId ||
+    submission.deliveryType !== "Shipping" ||
+    !submission.address.address
+  ) {
+    return submission.selectedAddressId;
+  }
+
+  try {
+    const record = await pb.collection(Collections.Addresses).create({
+      user: userId,
+      type: AddressesTypeOptions.shipping,
+      first_name: submission.address.fName,
+      last_name: submission.address.lName,
+      phone: submission.address.phone,
+      street_line1: submission.address.address,
+      street_line2: submission.address.apartment || "",
+      city: submission.address.city,
+      province: submission.address.province,
+      postal_code: (submission.address.postal || "").replace(/\s/g, ""),
+      country: "Canada",
+    });
+    return record.id;
+  } catch (addrErr) {
+    console.warn("Could not create shipping address record:", addrErr);
+    return undefined;
+  }
+}
+
+async function rollbackResoleItems(
+  pb: Awaited<ReturnType<typeof getServerPocketBase>>,
+  shoeIds: string[]
+) {
+  for (const shoeId of shoeIds) {
+    try {
+      await pb.collection(Collections.ResoleItems).delete(shoeId);
+    } catch (cleanupErr) {
+      console.error("Failed to cleanup resole item:", shoeId, cleanupErr);
     }
   }
-  return shoes;
 }
 
 /**
- * @name postResoleOrder
- * @description create a resole order in PocketBase (supports FormData with PocketBase file uploads)
+ * Create a resole order in PocketBase (supports FormData with file uploads).
  */
 export async function postResoleOrder(
   input: FormData | IAddress,
   legacyShoes?: IResoleInfo[],
   legacyDeliveryType: "Pickup" | "Shipping" = "Shipping"
-): Promise<{ status: "success" | "error"; data?: any; message?: string }> {
-  const pb = await getServerPocketBase();
-  const userId = pb.authStore.record?.id;
-  const createdShoeIds: string[] = [];
-
-  let shoeAddress: IAddress;
-  let shoes: IResoleInfo[];
-  let deliveryType: "Pickup" | "Shipping";
-  let selectedAddressId: string | undefined;
-  const imageFiles: File[][] = [];
-
-  if (input instanceof FormData) {
-    shoeAddress = JSON.parse((input.get("address") as string) || "{}");
-    shoes = JSON.parse((input.get("shoes") as string) || "[]");
-    deliveryType =
-      (input.get("deliveryType") as string as "Pickup" | "Shipping") ||
-      "Shipping";
-    const rawAddrId = input.get("selectedAddressId");
-    selectedAddressId =
-      typeof rawAddrId === "string" && rawAddrId.trim().length > 0
-        ? rawAddrId.trim()
-        : undefined;
-    shoes.forEach((_, idx) => {
-      const files = input
-        .getAll(`shoe_image_${idx}`)
-        .filter((f): f is File => f instanceof File && f.size > 0)
-        .slice(0, 10);
-      imageFiles.push(files);
-    });
-  } else {
-    shoeAddress = input;
-    shoes = legacyShoes || [];
-    deliveryType = legacyDeliveryType;
-  }
+): Promise<{
+  status: "success" | "error";
+  data?: ExpandedOrderRecord;
+  message?: string;
+}> {
+  const { pb, user } = await getServerAuthContext();
+  const userId = user?.id;
+  const submission = parseOrderSubmission(
+    input,
+    legacyShoes,
+    legacyDeliveryType
+  );
+  let createdShoeIds: string[] = [];
 
   try {
-    const getServicePrice = (serviceType: string) => {
-      if (serviceType === "Resole + Rand Repair") return 70;
-      if (serviceType === "Heel Patch") return 20;
-      return 45;
-    };
+    const { createdIds, subtotal } = await createResoleItems(
+      pb,
+      submission.shoes,
+      submission.imageFiles,
+      userId
+    );
+    createdShoeIds = createdIds;
 
-    let subtotal = 0;
+    const shippingAddressId = await resolveShippingAddress(
+      pb,
+      submission,
+      userId
+    );
 
-    // 1. Create ResoleItem records first (uploading any attached File directly to PocketBase)
-    for (let i = 0; i < shoes.length; i++) {
-      const shoe = shoes[i];
-      const price = getServicePrice(shoe.serviceType);
-      subtotal += price;
-
-      const shoeFormData = new FormData();
-      shoeFormData.append("size", String(Number(shoe.size) || shoe.size));
-      shoeFormData.append(
-        "manufacturer",
-        shoe.manufacturer === "Other" && shoe.otherManufacturer
-          ? shoe.otherManufacturer
-          : shoe.manufacturer
-      );
-      shoeFormData.append("model", shoe.model);
-      shoeFormData.append("service_type", shoe.serviceType);
-      shoeFormData.append("addons", "");
-      shoeFormData.append("location", "Mississauga");
-      shoeFormData.append("status", ResoleItemsStatusOptions["Ordered"]);
-      if (userId) shoeFormData.append("user", userId);
-      for (const file of imageFiles[i] || []) {
-        shoeFormData.append("image", file);
-      }
-
-      const record = await pb
-        .collection(Collections.ResoleItems)
-        .create(shoeFormData);
-      createdShoeIds.push(record.id);
-    }
-
-    // 2. Link selected shipping address or create one if authenticated and none selected
-    let shippingAddressId: string | undefined = selectedAddressId;
-    if (
-      !shippingAddressId &&
-      userId &&
-      deliveryType === "Shipping" &&
-      shoeAddress.address
-    ) {
-      try {
-        const addressRecord = await pb
-          .collection(Collections.Addresses)
-          .create({
-            user: userId,
-            type: AddressesTypeOptions.shipping,
-            first_name: shoeAddress.fName,
-            last_name: shoeAddress.lName,
-            phone: shoeAddress.phone,
-            street_line1: shoeAddress.address,
-            street_line2: shoeAddress.apartment || "",
-            city: shoeAddress.city,
-            province: shoeAddress.province,
-            postal_code: (shoeAddress.postal || "").replace(/\s/g, ""),
-            country: "Canada",
-          });
-        shippingAddressId = addressRecord.id;
-      } catch (addrErr) {
-        console.warn("Could not create shipping address record:", addrErr);
-      }
-    }
-
-    // 3. Create Order record
-    const orderData: Record<string, any> = {
+    const { address, deliveryType } = submission;
+    const orderData: Record<string, unknown> = {
       order_status: "Order Received",
       payment_status: "Pending",
       delivery_type: deliveryType,
@@ -203,140 +265,134 @@ export async function postResoleOrder(
       ...(shippingAddressId ? { shipping_address: shippingAddressId } : {}),
       shoes: createdShoeIds,
       order_notes: {
-        first_name: shoeAddress.fName,
-        last_name: shoeAddress.lName,
-        email: shoeAddress.email,
-        phone: shoeAddress.phone,
-        street_address: shoeAddress.address || "",
-        apartment: shoeAddress.apartment || "",
-        city: shoeAddress.city || "",
-        province: shoeAddress.province || "",
-        postal_code: (shoeAddress.postal || "").replace(/\s/g, ""),
+        first_name: address.fName,
+        last_name: address.lName,
+        email: address.email,
+        phone: address.phone,
+        street_address: address.address || "",
+        apartment: address.apartment || "",
+        city: address.city || "",
+        province: address.province || "",
+        postal_code: (address.postal || "").replace(/\s/g, ""),
         country: "Canada",
       },
     };
 
-    const order = await pb.collection(Collections.Orders).create(orderData);
+    const order = await pb
+      .collection(Collections.Orders)
+      .create<ExpandedOrderRecord>(orderData);
     return { status: "success", data: order };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("postResoleOrder error:", error);
-    // Roll back created resole items if order creation failed
-    for (const shoeId of createdShoeIds) {
-      try {
-        await pb.collection(Collections.ResoleItems).delete(shoeId);
-      } catch (cleanupErr) {
-        console.error("Failed to cleanup resole item:", shoeId, cleanupErr);
-      }
-    }
+    await rollbackResoleItems(pb, createdShoeIds);
     return {
       status: "error",
-      message: error?.message || "Failed to submit resole order.",
+      message: getErrorMessage(error, "Failed to submit resole order."),
     };
   }
 }
 
 /**
- * @name updateResoleOrderById
- * @description update an order in PocketBase by ID
+ * Update an order in PocketBase by ID (admin/employee only).
  */
 export async function updateResoleOrderById(
   orderID: string,
-  data: Record<string, any>
+  data: Record<string, unknown>
 ) {
-  const pb = await getServerPocketBase();
+  const auth = await requireServerAdmin();
+  if (!auth) {
+    return { status: "error" as const, message: "Unauthorized" };
+  }
+
   try {
-    const record = await pb
+    const record = await auth.pb
       .collection(Collections.Orders)
-      .update(orderID, data);
-    return { status: "success", data: record };
-  } catch (error: any) {
+      .update<OrdersResponse>(orderID, data);
+    return { status: "success" as const, data: record };
+  } catch (error: unknown) {
     console.error("updateResoleOrderById error:", error);
-    return { status: "error", message: error?.message || "Update failed" };
+    return {
+      status: "error" as const,
+      message: getErrorMessage(error, "Update failed"),
+    };
   }
 }
 
 /**
- * @name deleteResoleOrderById
- * @description delete an order and its associated resole items in PocketBase
+ * Delete an order in PocketBase by ID (admin/employee only).
  */
 export async function deleteResoleOrderById(orderID: string) {
-  const pb = await getServerPocketBase();
+  const auth = await requireServerAdmin();
+  if (!auth) {
+    return { status: "error" as const, message: "Unauthorized" };
+  }
+
   try {
-    await pb.collection(Collections.Orders).delete(orderID);
-    return { status: "success" };
-  } catch (error: any) {
+    await auth.pb.collection(Collections.Orders).delete(orderID);
+    return { status: "success" as const };
+  } catch (error: unknown) {
     console.error("deleteResoleOrderById error:", error);
-    return { status: "error", message: error?.message || "Delete failed" };
+    return {
+      status: "error" as const,
+      message: getErrorMessage(error, "Delete failed"),
+    };
   }
 }
 
 /**
- * @name getAllResoleShoes
- * @description gets all resole items from PocketBase
+ * Fetch all resole items from PocketBase (admin/employee only).
  */
 export async function getAllResoleShoes(page = 1, limit = 50) {
-  const pb = await getServerPocketBase();
-  try {
-    const result = await pb
-      .collection(Collections.ResoleItems)
-      .getList(page, limit, { sort: "-created" });
+  const auth = await requireServerAdmin();
+  if (!auth) {
     return {
-      status: "success",
+      status: "error" as const,
+      data: [] as ResoleItemsResponse[],
+      message: "Unauthorized",
+    };
+  }
+
+  try {
+    const result = await auth.pb
+      .collection(Collections.ResoleItems)
+      .getList<ResoleItemsResponse>(page, limit, { sort: "-created" });
+    return {
+      status: "success" as const,
       data: result.items,
       totalItems: result.totalItems,
     };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("getAllResoleShoes error:", error);
-    return { status: "error", data: [], message: error?.message };
+    return {
+      status: "error" as const,
+      data: [] as ResoleItemsResponse[],
+      message: getErrorMessage(error, "Failed to fetch shoes"),
+    };
   }
 }
 
 /**
- * @name getResoleShoeById
- * @description gets a single resole item by ID from PocketBase
- */
-export async function getResoleShoeById(shoeID: string) {
-  const pb = await getServerPocketBase();
-  try {
-    const record = await pb.collection(Collections.ResoleItems).getOne(shoeID);
-    return { status: "success", data: record };
-  } catch (error: any) {
-    console.error("getResoleShoeById error:", error);
-    return { status: "error", message: error?.message || "Not found" };
-  }
-}
-
-/**
- * @name updateResoleShoeById
- * @description updates a single resole item by ID in PocketBase
+ * Update a single resole item by ID in PocketBase (admin/employee only).
  */
 export async function updateResoleShoeById(
   shoeID: string,
-  data: Record<string, any>
+  data: Record<string, unknown>
 ) {
-  const pb = await getServerPocketBase();
-  try {
-    const record = await pb
-      .collection(Collections.ResoleItems)
-      .update(shoeID, data);
-    return { status: "success", data: record };
-  } catch (error: any) {
-    console.error("updateResoleShoeById error:", error);
-    return { status: "error", message: error?.message || "Update failed" };
+  const auth = await requireServerAdmin();
+  if (!auth) {
+    return { status: "error" as const, message: "Unauthorized" };
   }
-}
 
-/**
- * @name deleteResoleShoeById
- * @description deletes a single resole item by ID in PocketBase
- */
-export async function deleteResoleShoeById(shoeID: string) {
-  const pb = await getServerPocketBase();
   try {
-    await pb.collection(Collections.ResoleItems).delete(shoeID);
-    return { status: "success" };
-  } catch (error: any) {
-    console.error("deleteResoleShoeById error:", error);
-    return { status: "error", message: error?.message || "Delete failed" };
+    const record = await auth.pb
+      .collection(Collections.ResoleItems)
+      .update<ResoleItemsResponse>(shoeID, data);
+    return { status: "success" as const, data: record };
+  } catch (error: unknown) {
+    console.error("updateResoleShoeById error:", error);
+    return {
+      status: "error" as const,
+      message: getErrorMessage(error, "Update failed"),
+    };
   }
 }

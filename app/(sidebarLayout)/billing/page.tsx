@@ -1,7 +1,8 @@
 "use client";
 
 import Spinner from "@/components/shared/spinner";
-import { getCurrentUser } from "@/services/pocketbase.service";
+import { useAuth } from "@/hooks/use-auth";
+import { OrdersResponse } from "@/pocketbase-types";
 import { getUserOrders } from "@/services/resole-order.service";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -17,12 +18,13 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 export default function BillingPage() {
-  const [orders, setOrders] = useState<any[]>([]);
+  const { user, isLoading: authLoading } = useAuth();
+  const [orders, setOrders] = useState<OrdersResponse[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    if (authLoading) return;
     const load = async () => {
-      const user = getCurrentUser();
       if (user?.id) {
         const res = await getUserOrders(user.id);
         setOrders(res?.items || []);
@@ -30,7 +32,7 @@ export default function BillingPage() {
       setLoading(false);
     };
     load();
-  }, []);
+  }, [authLoading, user?.id]);
 
   if (loading) {
     return (

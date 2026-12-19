@@ -1,12 +1,12 @@
 "use client";
 import { ProfileAvatar } from "@/components/shared/profile-avatar";
 import React, { useEffect, useState, useRef } from "react";
+import { useAuth } from "@/hooks/use-auth";
 import {
-  getCurrentUser,
-  onAuthStateChange,
   getPocketBase,
+  getPocketBaseFileUrl,
 } from "@/services/pocketbase.service";
-import { UsersResponse } from "@/pocketbase-types";
+import { Collections } from "@/pocketbase-types";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -23,8 +23,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 const SecurityPage = () => {
-  const [user, setUser] = useState<UsersResponse | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const { user, isLoading } = useAuth();
   const [editForm, setEditForm] = useState({ name: "", phone: "" });
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -34,32 +33,13 @@ const SecurityPage = () => {
   const router = useRouter();
 
   useEffect(() => {
-    const currentUser = getCurrentUser();
-    // @ts-ignore
-    setUser(currentUser);
-    if (currentUser) {
+    if (user) {
       setEditForm({
-        name: currentUser.name || "",
-        phone: currentUser.phone || "",
+        name: user.name || "",
+        phone: user.phone || "",
       });
     }
-    setIsLoading(false);
-
-    const unsubscribe = onAuthStateChange((token, record) => {
-      // @ts-ignore
-      setUser(record);
-      if (record) {
-        setEditForm({
-          name: record.name || "",
-          phone: record.phone || "",
-        });
-      }
-    });
-
-    return () => {
-      unsubscribe();
-    };
-  }, []);
+  }, [user]);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -79,12 +59,7 @@ const SecurityPage = () => {
 
   const getProfileImage = () => {
     if (previewUrl) return previewUrl;
-    if (user?.avatar) {
-      const pbUrl =
-        process.env.NEXT_PUBLIC_POCKETBASE_URL || "https://sos-be.jkim.win";
-      return `${pbUrl}/api/files/${user.collectionId}/${user.id}/${user.avatar}`;
-    }
-    return null;
+    return user ? getPocketBaseFileUrl(user, user.avatar) : null;
   };
 
   const handleUpdateProfile = async (e: React.FormEvent) => {
@@ -100,11 +75,7 @@ const SecurityPage = () => {
         formData.append("avatar", avatarFile);
       }
 
-      const updatedUser = await pb
-        .collection("users")
-        .update(user.id, formData);
-      // @ts-ignore
-      setUser(updatedUser);
+      await pb.collection(Collections.Users).update(user.id, formData);
       toast({
         title: "Profile Updated",
         description: "Your account details have been successfully saved.",

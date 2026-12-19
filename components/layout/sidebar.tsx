@@ -1,10 +1,5 @@
 "use client";
 
-import {
-  adminSidebarItems,
-  guestSidebarItems,
-  userSidebarItems,
-} from "@/lib/constants";
 import { buttonVariants } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import {
@@ -12,56 +7,33 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { siteConfig } from "@/config/site";
+import { useAuth } from "@/hooks/use-auth";
+import {
+  adminSidebarItems,
+  guestSidebarItems,
+  userSidebarItems,
+} from "@/lib/constants";
 import { cn } from "@/lib/utils";
+import { logout } from "@/services/pocketbase.service";
+import { sidebarAtom } from "@/stores/atoms";
 import { TooltipArrow } from "@radix-ui/react-tooltip";
-import { useAtom } from "jotai";
+import { useAtomValue } from "jotai";
 import { Mountain } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
 import { IoLogOutOutline } from "react-icons/io5";
-import { sidebarAtom } from "@/stores/atoms";
-import {
-  getCurrentUser,
-  logout,
-  onAuthStateChange,
-} from "@/services/pocketbase.service";
 
 const Sidebar = () => {
-  const [sidebar, setSidebar] = useAtom(sidebarAtom);
+  const sidebar = useAtomValue(sidebarAtom);
   const router = useRouter();
-
   const pathname = usePathname();
-  const [items, setItems] = useState<any[]>([]);
-  const [user, setUser] = useState<any>(null);
+  const { user, isStaff } = useAuth();
 
-  useEffect(() => {
-    // Initial load
-    const currentUser = getCurrentUser();
-    setUser(currentUser);
-    updateItems(currentUser);
-
-    // Subscribe to auth changes
-    const unsubscribe = onAuthStateChange((token, record) => {
-      setUser(record);
-      updateItems(record);
-    });
-
-    return () => {
-      unsubscribe();
-    };
-  }, []);
-
-  const updateItems = (u: any) => {
-    if (u?.role === "admin" || u?.role === "employee") {
-      setItems(adminSidebarItems);
-    } else if (u?.role === "user") {
-      setItems(userSidebarItems);
-    } else {
-      setItems(guestSidebarItems);
-    }
-  };
+  const items = isStaff
+    ? adminSidebarItems
+    : user
+      ? userSidebarItems
+      : guestSidebarItems;
 
   const handleLogout = () => {
     logout();
@@ -71,10 +43,10 @@ const Sidebar = () => {
 
   return (
     <aside
-      className={
-        "sticky top-0 z-50 h-[100dvh] border-r py-6 pl-2 hidden md:block " +
-        (sidebar ? "w-[250px] pr-2" : "w-[64px]")
-      }>
+      className={cn(
+        "sticky top-0 z-50 h-[100dvh] border-r py-6 pl-2 hidden md:block",
+        sidebar ? "w-[250px] pr-2" : "w-[64px]"
+      )}>
       <nav className="flex flex-col">
         <Link href="/" className="flex items-center gap-2.5 mb-4 mx-1">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-summit text-white shadow-sm">
@@ -86,38 +58,29 @@ const Sidebar = () => {
             </span>
           )}
         </Link>
-        {/* if the sidebar is expanded, show text, otherwise show icon and tooltip  */}
         {items.map((navItem) => {
+          const isActive =
+            pathname === navItem.link || pathname.includes(navItem.link);
+          const linkClass = cn(
+            buttonVariants({ variant: "ghost" }),
+            isActive
+              ? "bg-gradient-summit-subtle text-primary font-semibold" +
+                  (sidebar ? " border-l-2 border-primary" : "")
+              : "hover:bg-accent/70 hover:text-foreground",
+            !sidebar && "w-fit",
+            "justify-start mt-1"
+          );
+
           return sidebar ? (
-            <Link
-              key={navItem.link}
-              href={navItem.link}
-              className={cn(
-                buttonVariants({ variant: "ghost" }),
-                pathname === navItem.link || pathname.includes(navItem.link)
-                  ? "bg-gradient-summit-subtle text-primary font-semibold border-l-2 border-primary"
-                  : "hover:bg-accent/70 hover:text-foreground",
-                !sidebar && "w-fit",
-                "justify-start mt-1"
-              )}>
+            <Link key={navItem.link} href={navItem.link} className={linkClass}>
               <div>{navItem.icon}</div>
-              {sidebar && <span className="ml-3">{navItem.name}</span>}
+              <span className="ml-3">{navItem.name}</span>
             </Link>
           ) : (
             <Tooltip delayDuration={0} key={"tooltip" + navItem.link}>
               <TooltipTrigger asChild>
-                <Link
-                  href={navItem.link}
-                  className={cn(
-                    buttonVariants({ variant: "ghost" }),
-                    pathname === navItem.link || pathname.includes(navItem.link)
-                      ? "bg-gradient-summit-subtle text-primary font-semibold"
-                      : "hover:bg-accent/70 hover:text-foreground",
-                    !sidebar && "w-fit",
-                    "justify-start mt-1"
-                  )}>
+                <Link href={navItem.link} className={linkClass}>
                   <div>{navItem.icon}</div>
-                  {sidebar && <span className="ml-3">{navItem.name}</span>}
                 </Link>
               </TooltipTrigger>
               <TooltipContent side="right">
@@ -130,17 +93,15 @@ const Sidebar = () => {
         {user && (
           <>
             <Separator className="my-4" />
-            {/* if the sidebar is expanded, show text, otherwise show icon and tooltip  */}
             {sidebar ? (
               <button
                 className={cn(
                   buttonVariants({ variant: "ghost" }),
-                  "hover:bg-transparent hover:underline",
-                  "justify-start"
+                  "hover:bg-transparent hover:underline justify-start"
                 )}
                 onClick={handleLogout}>
                 <IoLogOutOutline />
-                {sidebar && <span className="ml-3">Sign Out</span>}
+                <span className="ml-3">Sign Out</span>
               </button>
             ) : (
               <Tooltip delayDuration={0}>
@@ -148,8 +109,7 @@ const Sidebar = () => {
                   <button
                     className={cn(
                       buttonVariants({ variant: "ghost" }),
-                      "hover:bg-transparent hover:underline",
-                      "justify-start"
+                      "hover:bg-transparent hover:underline justify-start"
                     )}
                     onClick={handleLogout}>
                     <IoLogOutOutline />
