@@ -1,8 +1,14 @@
+import type { Metadata } from "next";
 import React from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { getUserAddresses } from "@/services/address.service";
 import { AddressesView } from "./addresses-view";
+
+export const metadata: Metadata = {
+  title: "Saved Addresses",
+  robots: { index: false, follow: false },
+};
 
 const AddressesPage = async () => {
   const res = await getUserAddresses();

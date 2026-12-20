@@ -3,10 +3,9 @@ export const resoleServices = [
   { name: "Resole + Rand Repair", price: 70 },
 ] as const;
 
-const SERVICE_PRICE_MAP: Record<string, number> = {
-  ...Object.fromEntries(resoleServices.map((s) => [s.name, s.price])),
-  "Heel Patch": 20,
-};
+const SERVICE_PRICE_MAP: Record<string, number> = Object.fromEntries(
+  resoleServices.map((s) => [s.name, s.price])
+);
 
 const DEFAULT_SERVICE_PRICE = 45;
 

@@ -1,5 +1,4 @@
-"use client";
-
+import type { Metadata } from "next";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -8,13 +7,16 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { ArrowRight, MapPin, Monitor, Moon, Sun, User2 } from "lucide-react";
-import { useTheme } from "next-themes";
+import { ArrowRight, MapPin, User2 } from "lucide-react";
 import Link from "next/link";
+import { ThemeSelector } from "./theme-selector";
+
+export const metadata: Metadata = {
+  title: "Settings",
+  robots: { index: false, follow: false },
+};
 
 export default function SettingsPage() {
-  const { theme, setTheme } = useTheme();
-
   return (
     <div className="mx-auto max-w-5xl 3xl:max-w-[1400px] space-y-6 px-4 py-8 sm:px-6 lg:px-8">
       <div>
@@ -31,28 +33,8 @@ export default function SettingsPage() {
             Choose how SOS Resoles looks on your device.
           </CardDescription>
         </CardHeader>
-        <CardContent className="grid grid-cols-3 gap-3">
-          <Button
-            variant={theme === "light" ? "default" : "outline"}
-            onClick={() => setTheme("light")}
-            className="gap-2">
-            <Sun className="h-4 w-4" />
-            Light
-          </Button>
-          <Button
-            variant={theme === "dark" ? "default" : "outline"}
-            onClick={() => setTheme("dark")}
-            className="gap-2">
-            <Moon className="h-4 w-4" />
-            Dark
-          </Button>
-          <Button
-            variant={theme === "system" ? "default" : "outline"}
-            onClick={() => setTheme("system")}
-            className="gap-2">
-            <Monitor className="h-4 w-4" />
-            System
-          </Button>
+        <CardContent>
+          <ThemeSelector />
         </CardContent>
       </Card>
 

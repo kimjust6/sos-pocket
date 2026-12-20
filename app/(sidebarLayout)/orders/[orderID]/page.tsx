@@ -1,9 +1,11 @@
-"use client";
-
-import Spinner from "@/components/shared/spinner";
-import { useOrderDetails } from "@/hooks/use-order-details";
-import { getOrderTotals } from "@/lib/orders";
-import { getPocketBaseFileUrl } from "@/services/pocketbase.service";
+import type { Metadata } from "next";
+import {
+  ExpandedOrderRecord,
+  getOrderTotals,
+  normalizeOrder,
+} from "@/lib/orders";
+import { getPocketBaseFileUrl } from "@/services/pocketbase-client";
+import { getUserResoleOrdersByID } from "@/services/resole-order.service";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -17,21 +19,29 @@ import { Separator } from "@/components/ui/separator";
 import { ArrowLeft, Footprints, MapPin, Package } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useParams } from "next/navigation";
 
-export default function OrderDetailsPage() {
-  const params = useParams<{ orderID: string }>();
-  const { order, isLoading } = useOrderDetails(params.orderID);
+interface OrderDetailsPageProps {
+  params: Promise<{ orderID: string }>;
+}
 
-  const shoes = order?.shoesList ?? [];
+export async function generateMetadata({
+  params,
+}: OrderDetailsPageProps): Promise<Metadata> {
+  const { orderID } = await params;
+  return {
+    title: `Order #${orderID}`,
+    robots: { index: false, follow: false },
+  };
+}
 
-  if (isLoading) {
-    return (
-      <div className="flex min-h-[60vh] items-center justify-center">
-        <Spinner />
-      </div>
-    );
-  }
+export default async function OrderDetailsPage({
+  params,
+}: OrderDetailsPageProps) {
+  const { orderID } = await params;
+  const res = await getUserResoleOrdersByID(orderID);
+  const order = res.success
+    ? normalizeOrder(res.data as ExpandedOrderRecord)
+    : null;
 
   if (!order) {
     return (
@@ -40,7 +50,7 @@ export default function OrderDetailsPage() {
           <CardHeader>
             <CardTitle>Order Not Found</CardTitle>
             <CardDescription>
-              We couldn&apos;t find an order with ID {params.orderID}.
+              We couldn&apos;t find an order with ID {orderID}.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -56,6 +66,7 @@ export default function OrderDetailsPage() {
     );
   }
 
+  const shoes = order.shoesList ?? [];
   const { subtotal, shipping, tax, total } = getOrderTotals(order);
 
   return (

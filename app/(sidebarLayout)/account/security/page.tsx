@@ -1,103 +1,17 @@
-"use client";
+import type { Metadata } from "next";
 import { AuthPromptCard } from "@/components/shared/auth-guards";
-import { ProfileAvatar } from "@/components/shared/profile-avatar";
-import React, { useEffect, useState, useRef } from "react";
-import { useAuth } from "@/hooks/use-auth";
-import {
-  getPocketBaseFileUrl,
-  updateUserProfile,
-} from "@/services/pocketbase.service";
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-} from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Loader2, ArrowLeft, Camera, Shield } from "lucide-react";
-import { useToast } from "@/components/ui/use-toast";
+import { getServerAuthContext } from "@/lib/pocketbase-server";
+import { ArrowLeft, Shield } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { SecurityForm } from "./security-form";
 
-const SecurityPage = () => {
-  const { user, isLoading } = useAuth();
-  const [editForm, setEditForm] = useState({ name: "", phone: "" });
-  const [avatarFile, setAvatarFile] = useState<File | null>(null);
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
+export const metadata: Metadata = {
+  title: "Login & Security",
+  robots: { index: false, follow: false },
+};
 
-  const { toast } = useToast();
-  const router = useRouter();
-
-  useEffect(() => {
-    if (user) {
-      setEditForm({
-        name: user.name || "",
-        phone: user.phone || "",
-      });
-    }
-  }, [user]);
-
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      if (previewUrl) URL.revokeObjectURL(previewUrl);
-      setAvatarFile(file);
-      const url = URL.createObjectURL(file);
-      setPreviewUrl(url);
-    }
-  };
-
-  useEffect(() => {
-    return () => {
-      if (previewUrl) URL.revokeObjectURL(previewUrl);
-    };
-  }, [previewUrl]);
-
-  const getProfileImage = () => {
-    if (previewUrl) return previewUrl;
-    return user ? getPocketBaseFileUrl(user, user.avatar) : null;
-  };
-
-  const handleUpdateProfile = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!user) return;
-
-    const formData = new FormData();
-    formData.append("name", editForm.name);
-    formData.append("phone", editForm.phone);
-    if (avatarFile) {
-      formData.append("avatar", avatarFile);
-    }
-
-    const result = await updateUserProfile(user.id, formData);
-    if (result.success) {
-      toast({
-        title: "Profile Updated",
-        description: "Your account details have been successfully saved.",
-      });
-      router.push("/account");
-    } else {
-      toast({
-        title: "Update Failed",
-        description:
-          result.error ||
-          "There was an error updating your profile. Please try again.",
-        variant: "destructive",
-      });
-    }
-  };
-
-  if (isLoading) {
-    return (
-      <div className="flex h-[50vh] w-full items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-      </div>
-    );
-  }
+export default async function SecurityPage() {
+  const { user } = await getServerAuthContext();
 
   if (!user) {
     return (
@@ -110,8 +24,6 @@ const SecurityPage = () => {
     );
   }
 
-  const profileImageSrc = getProfileImage();
-
   return (
     <div className="py-10 px-4 sm:px-6">
       <div className="mx-auto max-w-4xl 3xl:max-w-5xl">
@@ -123,92 +35,8 @@ const SecurityPage = () => {
           </Link>
         </div>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Login & Security</CardTitle>
-            <CardDescription>Update your personal information.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handleUpdateProfile} className="space-y-6">
-              {/* Avatar Upload Section */}
-              <div className="flex flex-col items-center justify-center gap-4">
-                <div
-                  className="relative group cursor-pointer"
-                  onClick={() => fileInputRef.current?.click()}>
-                  <div className="h-24 w-24 rounded-full overflow-hidden ring-4 ring-background shadow-lg relative bg-muted flex items-center justify-center">
-                    <ProfileAvatar
-                      src={profileImageSrc}
-                      alt="Profile"
-                      size={96}
-                      className="h-24 w-24"
-                    />
-                  </div>
-                  <div className="absolute inset-0 bg-black/40 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                    <Camera className="h-8 w-8 text-white" />
-                  </div>
-                </div>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => fileInputRef.current?.click()}>
-                  Change Photo
-                </Button>
-                <input
-                  type="file"
-                  ref={fileInputRef}
-                  className="hidden"
-                  accept="image/*"
-                  onChange={handleFileChange}
-                />
-              </div>
-
-              <div className="grid gap-2">
-                <Label htmlFor="name">Name</Label>
-                <Input
-                  id="name"
-                  value={editForm.name}
-                  onChange={(e) =>
-                    setEditForm({ ...editForm, name: e.target.value })
-                  }
-                />
-              </div>
-              <div className="grid gap-2">
-                <Label htmlFor="phone">Phone</Label>
-                <Input
-                  id="phone"
-                  value={editForm.phone}
-                  onChange={(e) =>
-                    setEditForm({ ...editForm, phone: e.target.value })
-                  }
-                  placeholder="Enter your phone number"
-                />
-              </div>
-              <div className="grid gap-2">
-                <Label htmlFor="email">Email</Label>
-                <Input
-                  id="email"
-                  value={user.email}
-                  disabled
-                  className="bg-muted"
-                />
-                <p className="text-xs text-muted-foreground">
-                  Email cannot be changed here.
-                </p>
-              </div>
-
-              <div className="flex justify-end gap-4">
-                <Button asChild variant="outline">
-                  <Link href="/account">Cancel</Link>
-                </Button>
-                <Button type="submit">Save Changes</Button>
-              </div>
-            </form>
-          </CardContent>
-        </Card>
+        <SecurityForm user={user} />
       </div>
     </div>
   );
-};
-
-export default SecurityPage;
+}

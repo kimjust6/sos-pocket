@@ -1,10 +1,7 @@
-"use client";
-
+import type { Metadata } from "next";
 import { AuthPromptCard } from "@/components/shared/auth-guards";
-import Spinner from "@/components/shared/spinner";
-import { useAuth } from "@/hooks/use-auth";
 import { getOrderTotals } from "@/lib/orders";
-import { OrdersResponse } from "@/pocketbase-types";
+import { getServerAuthContext } from "@/lib/pocketbase-server";
 import { getUserOrders } from "@/services/resole-order.service";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -17,32 +14,14 @@ import {
 } from "@/components/ui/card";
 import { ArrowRight, Receipt } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
 
-export default function BillingPage() {
-  const { user, isLoading: authLoading } = useAuth();
-  const [orders, setOrders] = useState<OrdersResponse[]>([]);
-  const [loading, setLoading] = useState(true);
+export const metadata: Metadata = {
+  title: "Billing",
+  robots: { index: false, follow: false },
+};
 
-  useEffect(() => {
-    if (authLoading) return;
-    const load = async () => {
-      if (user?.id) {
-        const res = await getUserOrders(user.id);
-        setOrders(res.success ? res.data.items : []);
-      }
-      setLoading(false);
-    };
-    load();
-  }, [authLoading, user?.id]);
-
-  if (loading) {
-    return (
-      <div className="flex min-h-[60vh] items-center justify-center">
-        <Spinner />
-      </div>
-    );
-  }
+export default async function BillingPage() {
+  const { user } = await getServerAuthContext();
 
   if (!user) {
     return (
@@ -54,6 +33,9 @@ export default function BillingPage() {
       />
     );
   }
+
+  const res = await getUserOrders(user.id);
+  const orders = res.success ? res.data.items : [];
 
   return (
     <div className="mx-auto max-w-7xl 3xl:max-w-[1800px] space-y-6 px-4 py-8 sm:px-6 lg:px-8">

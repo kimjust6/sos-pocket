@@ -1,5 +1,4 @@
-"use client";
-
+import type { Metadata } from "next";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -10,6 +9,11 @@ import {
 } from "@/components/ui/card";
 import { ArrowRight, CreditCard, Info } from "lucide-react";
 import Link from "next/link";
+
+export const metadata: Metadata = {
+  title: "Payment Methods",
+  robots: { index: false, follow: false },
+};
 
 export default function PaymentsPage() {
   return (

@@ -1,5 +1,4 @@
-"use client";
-
+import type { Metadata } from "next";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -10,8 +9,17 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { ArrowRight, Layers, Recycle, Shield, Sparkles } from "lucide-react";
+import { ArrowRight, Layers, Recycle, Sparkles } from "lucide-react";
 import Link from "next/link";
+
+export const metadata: Metadata = {
+  title: "Resole Services & Rubber Compounds",
+  description:
+    "Browse climbing shoe resole services, toe rand repair, and Vibram XS Grip 2, XS Edge, and Unparallel RS rubber options.",
+  alternates: {
+    canonical: "/store",
+  },
+};
 
 const storeServices = [
   {
@@ -29,14 +37,6 @@ const storeServices = [
     badge: "Add-on",
     description:
       "Precision toe rand patch to restore tension and prevent upper blowouts.",
-  },
-  {
-    icon: Shield,
-    title: "Heel Patch",
-    price: "$20",
-    badge: "Targeted",
-    description:
-      "Targeted heel rubber reinforcement for aggressive downturned shoes.",
   },
 ];
 
@@ -60,7 +60,7 @@ export default function StorePage() {
         </Button>
       </div>
 
-      <div className="grid gap-6 md:grid-cols-3">
+      <div className="grid gap-6 md:grid-cols-2">
         {storeServices.map((item, idx) => (
           <Card
             key={item.title}

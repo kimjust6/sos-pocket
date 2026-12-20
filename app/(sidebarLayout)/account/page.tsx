@@ -1,21 +1,25 @@
-"use client";
+import type { Metadata } from "next";
 import { AuthPromptCard } from "@/components/shared/auth-guards";
 import { ProfileAvatar } from "@/components/shared/profile-avatar";
 import React from "react";
 import Link from "next/link";
-import { useAuth } from "@/hooks/use-auth";
-import { getPocketBaseFileUrl } from "@/services/pocketbase.service";
+import { getServerAuthContext } from "@/lib/pocketbase-server";
+import { getPocketBaseFileUrl } from "@/services/pocketbase-client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
   User2,
   Package,
-  Loader2,
   Shield,
   MapPin,
   CreditCard,
   Pencil,
 } from "lucide-react";
+
+export const metadata: Metadata = {
+  title: "Your Account",
+  robots: { index: false, follow: false },
+};
 
 interface ActionCardProps {
   title: string;
@@ -69,18 +73,8 @@ const ACCOUNT_SECTIONS = [
   },
 ] as const;
 
-const ProfilePage = () => {
-  const { user, isLoading } = useAuth();
-
-  const profileImage = user ? getPocketBaseFileUrl(user, user.avatar) : null;
-
-  if (isLoading) {
-    return (
-      <div className="flex h-[50vh] w-full items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-      </div>
-    );
-  }
+export default async function ProfilePage() {
+  const { user } = await getServerAuthContext();
 
   if (!user) {
     return (
@@ -93,6 +87,7 @@ const ProfilePage = () => {
     );
   }
 
+  const profileImage = getPocketBaseFileUrl(user, user.avatar);
   const displayName = user.name || user.email;
 
   return (
@@ -141,5 +136,4 @@ const ProfilePage = () => {
       </section>
     </div>
   );
-};
-export default ProfilePage;
+}

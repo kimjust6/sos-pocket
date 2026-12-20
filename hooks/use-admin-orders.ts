@@ -8,11 +8,17 @@ import {
   updateResoleOrderById,
 } from "@/services/resole-order.service";
 
-export function useAdminOrders(isAdmin: boolean, authLoading: boolean) {
-  const [orders, setOrders] = useState<AdminOrderRow[]>([]);
-  const [totalItems, setTotalItems] = useState(0);
+export function useAdminOrders(
+  isAdmin: boolean,
+  authLoading: boolean,
+  initialData?: { orders: AdminOrderRow[]; totalItems: number }
+) {
+  const [orders, setOrders] = useState<AdminOrderRow[]>(
+    initialData?.orders ?? []
+  );
+  const [totalItems, setTotalItems] = useState(initialData?.totalItems ?? 0);
   const [page, setPage] = useState(1);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!initialData);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [updatingId, setUpdatingId] = useState<string | null>(null);
@@ -50,12 +56,13 @@ export function useAdminOrders(isAdmin: boolean, authLoading: boolean) {
   }, []);
 
   useEffect(() => {
+    if (initialData && page === 1) return;
     if (!authLoading && isAdmin) {
       fetchOrders(page);
     } else if (!authLoading) {
       setLoading(false);
     }
-  }, [authLoading, isAdmin, page, fetchOrders]);
+  }, [authLoading, isAdmin, page, fetchOrders, initialData]);
 
   const updateOrderStatus = useCallback(
     async (orderId: string, newStatus: string) => {

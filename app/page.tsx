@@ -20,12 +20,21 @@ import {
   Clock,
   Mountain,
   Recycle,
-  Shield,
   Sparkles,
   Star,
 } from "lucide-react";
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site-config";
+
+export const metadata: Metadata = {
+  title: "Climbing Shoe Resole Service in Ontario",
+  description: SITE_DESCRIPTION,
+  alternates: {
+    canonical: "/",
+  },
+};
 
 const supportedBrands = [
   "La Sportiva",
@@ -53,14 +62,6 @@ const services = [
     featured: false,
     price: "From $25",
     summary: "Toe rand patch to restore tension before upper damage.",
-  },
-  {
-    icon: Shield,
-    title: "Heel Patch",
-    badge: "Targeted",
-    featured: false,
-    price: "From $20",
-    summary: "Heel rubber reinforcement for aggressive downturned shoes.",
   },
 ];
 
@@ -132,8 +133,43 @@ const faqs = [
 ];
 
 const Home = () => {
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "LocalBusiness",
+        name: SITE_NAME,
+        description: SITE_DESCRIPTION,
+        url: SITE_URL,
+        image: `${SITE_URL}/images/hero-climbing-shoe.webp`,
+        address: {
+          "@type": "PostalAddress",
+          addressLocality: "Mississauga",
+          addressRegion: "ON",
+          addressCountry: "CA",
+        },
+        priceRange: "$$",
+      },
+      {
+        "@type": "FAQPage",
+        mainEntity: faqs.map((faq) => ({
+          "@type": "Question",
+          name: faq.question,
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: faq.answer,
+          },
+        })),
+      },
+    ],
+  };
+
   return (
     <div className="flex min-h-screen w-full flex-col bg-background text-foreground scroll-smooth">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <LandingHeader />
 
       <main className="flex-1 bg-gradient-to-b from-primary/[0.03] via-muted/20 to-muted/30">
@@ -248,7 +284,7 @@ const Home = () => {
               Services &amp; Pricing
             </h2>
 
-            <div className="grid gap-6 md:grid-cols-3">
+            <div className="mx-auto grid max-w-4xl gap-6 md:grid-cols-2">
               {services.map((service) => (
                 <Card
                   key={service.title}
@@ -345,7 +381,7 @@ const Home = () => {
               Climber Reviews
             </h2>
 
-            <div className="grid gap-6 md:grid-cols-3">
+            <div className="mx-auto grid max-w-4xl gap-6 md:grid-cols-2">
               {testimonials.map((t) => (
                 <Card key={t.name}>
                   <CardContent className="flex h-full flex-col justify-between pt-6">
