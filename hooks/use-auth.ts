@@ -23,7 +23,7 @@ function getClientSnapshot(): UsersResponse | null {
   return cachedUser;
 }
 
-function getServerSnapshot(): UsersResponse | null {
+function getDefaultServerSnapshot(): UsersResponse | null {
   return null;
 }
 
@@ -37,16 +37,17 @@ const emptySubscribe = () => () => {};
 const getClientLoading = () => false;
 const getServerLoading = () => true;
 
-export function useAuth() {
+export function useAuth(initialUser?: UsersResponse | null) {
+  const hasInitialUser = initialUser !== undefined;
   const user = useSyncExternalStore(
     subscribeAuth,
     getClientSnapshot,
-    getServerSnapshot
+    hasInitialUser ? () => initialUser : getDefaultServerSnapshot
   );
   const isLoading = useSyncExternalStore(
     emptySubscribe,
     getClientLoading,
-    getServerLoading
+    hasInitialUser ? getClientLoading : getServerLoading
   );
 
   return {

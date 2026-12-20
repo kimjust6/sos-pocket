@@ -4,6 +4,16 @@ import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { MoreVertical, MapPin, Pencil, Plus, Trash2 } from "lucide-react";
 import { AddressModal } from "@/components/shared/address-modal";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -25,6 +35,9 @@ export function AddressesView({ addresses }: AddressesViewProps) {
   const [editingAddress, setEditingAddress] = useState<
     AddressesRecord | undefined
   >(undefined);
+  const [deletingAddress, setDeletingAddress] =
+    useState<AddressesRecord | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
   const router = useRouter();
   const { toast } = useToast();
 
@@ -38,13 +51,15 @@ export function AddressesView({ addresses }: AddressesViewProps) {
     setOpen(true);
   };
 
-  const handleDelete = async (id: string, e: React.MouseEvent) => {
-    e.preventDefault();
-    if (!confirm("Are you sure you want to delete this address?")) return;
+  const handleConfirmDelete = async () => {
+    if (!deletingAddress) return;
+    setIsDeleting(true);
+    const result = await deleteAddress(deletingAddress.id);
+    setIsDeleting(false);
 
-    const result = await deleteAddress(id);
     if (result.success) {
       toast({ title: "Address deleted" });
+      setDeletingAddress(null);
       router.refresh();
     } else {
       toast({
@@ -74,6 +89,33 @@ export function AddressesView({ addresses }: AddressesViewProps) {
         editingAddress={editingAddress}
         onSaved={() => router.refresh()}
       />
+
+      <AlertDialog
+        open={Boolean(deletingAddress)}
+        onOpenChange={(val) => !val && setDeletingAddress(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete address?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will permanently remove{" "}
+              {deletingAddress?.street_line1 || "this address"} from your saved
+              addresses.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={isDeleting}
+              onClick={(e) => {
+                e.preventDefault();
+                void handleConfirmDelete();
+              }}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+              {isDeleting ? "Deleting..." : "Delete"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {addresses.length === 0 ? (
@@ -111,7 +153,7 @@ export function AddressesView({ addresses }: AddressesViewProps) {
                       </DropdownMenuItem>
                       <DropdownMenuItem
                         className="text-destructive focus:text-destructive"
-                        onClick={(e) => handleDelete(address.id, e)}>
+                        onClick={() => setDeletingAddress(address)}>
                         <Trash2 className="mr-2 h-4 w-4" /> Delete
                       </DropdownMenuItem>
                     </DropdownMenuContent>

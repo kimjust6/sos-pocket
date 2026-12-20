@@ -91,8 +91,10 @@ export function SecurityForm({ user }: SecurityFormProps) {
       <CardContent>
         <form onSubmit={handleUpdateProfile} className="space-y-6">
           <div className="flex flex-col items-center justify-center gap-4">
-            <div
-              className="relative group cursor-pointer"
+            <button
+              type="button"
+              aria-label="Change profile photo"
+              className="relative group cursor-pointer rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               onClick={() => fileInputRef.current?.click()}>
               <div className="h-24 w-24 rounded-full overflow-hidden ring-4 ring-background shadow-lg relative bg-muted flex items-center justify-center">
                 <ProfileAvatar
@@ -105,7 +107,7 @@ export function SecurityForm({ user }: SecurityFormProps) {
               <div className="absolute inset-0 bg-black/40 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                 <Camera className="h-8 w-8 text-white" />
               </div>
-            </div>
+            </button>
             <Button
               type="button"
               variant="outline"

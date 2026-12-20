@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { UseFormReturn } from "react-hook-form";
 import { AddressesResponse } from "@/pocketbase-types";
 import { getUserAddresses } from "@/services/address.service";
@@ -9,13 +9,20 @@ import { ResoleWizardFormValues } from "./resole-types";
 export function useResoleAddresses(
   form: UseFormReturn<ResoleWizardFormValues>,
   userId?: string,
-  userEmail?: string
+  userEmail?: string,
+  initialAddresses?: AddressesResponse[]
 ) {
-  const [savedAddresses, setSavedAddresses] = useState<AddressesResponse[]>([]);
+  const hasInitialAddresses = initialAddresses !== undefined;
+  const [savedAddresses, setSavedAddresses] = useState<AddressesResponse[]>(
+    initialAddresses ?? []
+  );
   const [selectedSavedAddressId, setSelectedSavedAddressId] = useState<
     string | null
-  >(null);
-  const [loadedUserId, setLoadedUserId] = useState<string | null>(null);
+  >(initialAddresses?.[0]?.id ?? null);
+  const [loadedUserId, setLoadedUserId] = useState<string | null>(
+    hasInitialAddresses && userId ? userId : null
+  );
+  const didApplyInitialRef = useRef(false);
 
   const applyAddressRecord = useCallback(
     (saved: AddressesResponse, onlyEmptyContact = false) => {
@@ -53,7 +60,15 @@ export function useResoleAddresses(
     if (userEmail && !form.getValues("email")) {
       form.setValue("email", userEmail, { shouldDirty: true });
     }
-    if (userId) {
+    if (
+      !didApplyInitialRef.current &&
+      initialAddresses &&
+      initialAddresses.length > 0
+    ) {
+      didApplyInitialRef.current = true;
+      applyAddressRecord(initialAddresses[0], true);
+    }
+    if (userId && loadedUserId !== userId) {
       getUserAddresses()
         .then((res) => {
           if (cancelled || !res.success) return;
@@ -69,7 +84,14 @@ export function useResoleAddresses(
     return () => {
       cancelled = true;
     };
-  }, [userId, userEmail, form, applyAddressRecord]);
+  }, [
+    userId,
+    userEmail,
+    loadedUserId,
+    initialAddresses,
+    form,
+    applyAddressRecord,
+  ]);
 
   const handleApplySavedAddress = useCallback(
     (saved: AddressesResponse) => {

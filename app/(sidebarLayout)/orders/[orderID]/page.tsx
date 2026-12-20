@@ -8,6 +8,8 @@ import { BackLink } from "@/components/shared/back-link";
 import { formatShortDate } from "@/lib/utils";
 import { getRecordFileUrl } from "@/lib/media";
 import { getUserResoleOrdersByID } from "@/services/resole-order.service";
+import { OrderShoeItemRow } from "@/components/shared/order-shoe-item-row";
+import { PageContainer } from "@/components/shared/page-container";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -18,8 +20,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { ArrowLeft, Footprints, MapPin, Package } from "lucide-react";
-import Image from "next/image";
+import { ArrowLeft, MapPin, Package } from "lucide-react";
 import Link from "next/link";
 
 interface OrderDetailsPageProps {
@@ -72,7 +73,7 @@ export default async function OrderDetailsPage({
   const { subtotal, shipping, tax, total } = getOrderTotals(order);
 
   return (
-    <div className="mx-auto max-w-7xl 3xl:max-w-[1800px] space-y-6 px-4 py-8 sm:px-6 lg:px-8">
+    <PageContainer>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <BackLink
@@ -168,42 +169,17 @@ export default async function OrderDetailsPage({
               No shoe items attached to this order.
             </p>
           ) : (
-            shoes.map((shoe, idx) => {
-              const imageUrl = getRecordFileUrl(shoe, shoe.image);
-              return (
-                <div
-                  key={shoe.id || idx}
-                  className="flex flex-col gap-4 py-4 sm:flex-row sm:items-center sm:justify-between">
-                  <div className="flex items-center gap-4">
-                    {imageUrl ? (
-                      <Image
-                        src={imageUrl}
-                        alt={`${shoe.manufacturer} ${shoe.model}`}
-                        width={64}
-                        height={64}
-                        className="h-16 w-16 rounded-lg border object-cover"
-                      />
-                    ) : (
-                      <div className="flex h-16 w-16 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                        <Footprints className="h-7 w-7" />
-                      </div>
-                    )}
-                    <div>
-                      <p className="font-semibold">
-                        {shoe.manufacturer} {shoe.model}
-                      </p>
-                      <p className="text-sm text-muted-foreground">
-                        Size {shoe.size} · {shoe.service_type || "Full Resole"}
-                      </p>
-                    </div>
-                  </div>
-                  <Badge variant="secondary">{shoe.status || "Ordered"}</Badge>
-                </div>
-              );
-            })
+            shoes.map((shoe, idx) => (
+              <OrderShoeItemRow
+                key={shoe.id || idx}
+                shoe={shoe}
+                imageUrl={getRecordFileUrl(shoe, shoe.image)}
+                badgeVariant="secondary"
+              />
+            ))
           )}
         </CardContent>
       </Card>
-    </div>
+    </PageContainer>
   );
 }

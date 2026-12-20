@@ -1,3 +1,4 @@
+import { PageContainer } from "@/components/shared/page-container";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -39,7 +40,7 @@ export function TablePageSkeleton({
   columns?: number;
 }) {
   return (
-    <div className="mx-auto max-w-7xl 3xl:max-w-[1800px] space-y-6 px-4 py-8 sm:px-6 lg:px-8">
+    <PageContainer>
       <div className="space-y-2">
         <Skeleton className="h-9 w-52" />
         <Skeleton className="h-4 w-80 max-w-full" />
@@ -59,13 +60,13 @@ export function TablePageSkeleton({
       )}
 
       <TableRowsSkeleton columns={columns} />
-    </div>
+    </PageContainer>
   );
 }
 
 export function OrdersListSkeleton() {
   return (
-    <div className="mx-auto max-w-7xl 3xl:max-w-[1800px] space-y-6 px-4 py-8 sm:px-6 lg:px-8">
+    <PageContainer>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="space-y-2">
           <Skeleton className="h-9 w-40" />
@@ -110,13 +111,13 @@ export function OrdersListSkeleton() {
           </Card>
         ))}
       </div>
-    </div>
+    </PageContainer>
   );
 }
 
 export function OrderDetailSkeleton() {
   return (
-    <div className="mx-auto max-w-7xl 3xl:max-w-[1800px] space-y-6 px-4 py-8 sm:px-6 lg:px-8">
+    <PageContainer>
       <div className="space-y-2">
         <Skeleton className="h-4 w-32" />
         <Skeleton className="h-9 w-56" />
@@ -154,7 +155,7 @@ export function OrderDetailSkeleton() {
           ))}
         </CardContent>
       </Card>
-    </div>
+    </PageContainer>
   );
 }
 

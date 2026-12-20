@@ -60,6 +60,10 @@ describe("lib/order-submission", () => {
         );
       }
       fd.append("shoe_image_0", new File([], "empty.jpg"));
+      fd.append(
+        "shoe_image_0",
+        new File(["not-an-image"], "notes.txt", { type: "text/plain" })
+      );
 
       const parsed = parseOrderSubmission(fd);
       expect(parsed.deliveryType).toBe("Shipping");

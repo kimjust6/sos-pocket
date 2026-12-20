@@ -1,6 +1,7 @@
 "use client";
 
 import { Plus } from "lucide-react";
+import { AddressesResponse, UsersResponse } from "@/pocketbase-types";
 import { Button } from "@/components/ui/button";
 import { Form } from "@/components/ui/form";
 import { DeliveryStep } from "./DeliveryStep";
@@ -26,7 +27,15 @@ const STEP_HEADINGS: Record<ResoleStep, { title: string; subtitle: string }> = {
   },
 };
 
-export function ResoleWizard() {
+interface ResoleWizardProps {
+  initialUser?: UsersResponse | null;
+  initialAddresses?: AddressesResponse[];
+}
+
+export function ResoleWizard({
+  initialUser,
+  initialAddresses,
+}: ResoleWizardProps) {
   const {
     form,
     fields,
@@ -50,7 +59,7 @@ export function ResoleWizard() {
     handleRemovePair,
     handleApplySavedAddress,
     handleAddressSaved,
-  } = useResoleWizard();
+  } = useResoleWizard({ initialUser, initialAddresses });
 
   const stepHeading = STEP_HEADINGS[currentStep];
 

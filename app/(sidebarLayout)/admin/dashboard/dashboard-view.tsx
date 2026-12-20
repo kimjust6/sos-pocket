@@ -1,6 +1,7 @@
 "use client";
 
 import { EmptyStateCard } from "@/components/shared/empty-state-card";
+import { PageContainer } from "@/components/shared/page-container";
 import { TableRowsSkeleton } from "@/components/shared/page-skeletons";
 import Spinner from "@/components/shared/spinner";
 import { useAdminOrders } from "@/hooks/use-admin-orders";
@@ -95,7 +96,7 @@ export default function AdminDashboard({
   };
 
   return (
-    <div className="mx-auto max-w-7xl 3xl:max-w-[1800px] space-y-6 px-4 py-8 sm:px-6">
+    <PageContainer className="px-4 sm:px-6">
       <div>
         <h1 className="text-3xl font-bold tracking-tight">Admin Dashboard</h1>
         <p className="text-sm text-muted-foreground">
@@ -261,6 +262,6 @@ export default function AdminDashboard({
         onClose={() => setSelectedOrder(null)}
         onStatusChange={handleStatusChange}
       />
-    </div>
+    </PageContainer>
   );
 }

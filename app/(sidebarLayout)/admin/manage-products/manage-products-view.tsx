@@ -1,6 +1,7 @@
 "use client";
 
 import { EmptyStateCard } from "@/components/shared/empty-state-card";
+import { PageContainer } from "@/components/shared/page-container";
 import {
   Select,
   SelectContent,
@@ -57,7 +58,7 @@ export default function ManageProductsView({
   };
 
   return (
-    <div className="mx-auto max-w-7xl 3xl:max-w-[1800px] space-y-6 px-4 py-8 sm:px-6 lg:px-8">
+    <PageContainer>
       <div>
         <h1 className="text-3xl font-bold tracking-tight">Resole Queue</h1>
         <p className="text-sm text-muted-foreground">
@@ -115,6 +116,6 @@ export default function ManageProductsView({
           </Table>
         </div>
       )}
-    </div>
+    </PageContainer>
   );
 }

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageContainer } from "@/components/shared/page-container";
 import { ServiceHighlightCards } from "@/components/shared/service-highlight-cards";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -9,21 +10,20 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { createPageMetadata } from "@/lib/site-config";
 import { ArrowRight, Layers } from "lucide-react";
 import Link from "next/link";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: "Resole Services & Rubber Compounds",
   description:
     "Browse climbing shoe resole services, toe rand repair, and Vibram XS Grip 2, XS Edge, and Unparallel RS rubber options.",
-  alternates: {
-    canonical: "/store",
-  },
-};
+  path: "/store",
+});
 
 export default function StorePage() {
   return (
-    <div className="mx-auto max-w-7xl 3xl:max-w-[1800px] space-y-10 px-4 py-8 sm:px-6 lg:px-8">
+    <PageContainer className="space-y-10">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">
@@ -59,6 +59,6 @@ export default function StorePage() {
           <Badge variant="outline">Unparallel® RS (3.5mm)</Badge>
         </CardContent>
       </Card>
-    </div>
+    </PageContainer>
   );
 }

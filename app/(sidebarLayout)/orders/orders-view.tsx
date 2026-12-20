@@ -10,6 +10,8 @@ import {
   OrderTimeFilter,
 } from "@/lib/orders";
 import { EmptyStateCard } from "@/components/shared/empty-state-card";
+import { OrderShoeItemRow } from "@/components/shared/order-shoe-item-row";
+import { PageContainer } from "@/components/shared/page-container";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -58,7 +60,7 @@ export function OrdersView({ initialOrders }: OrdersViewProps) {
   );
 
   return (
-    <div className="mx-auto max-w-7xl 3xl:max-w-[1800px] space-y-6 px-4 py-8 sm:px-6 lg:px-8">
+    <PageContainer>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">My Orders</h1>
@@ -280,26 +282,11 @@ export function OrdersView({ initialOrders }: OrdersViewProps) {
                 <CardContent className="divide-y py-2">
                   {order.shoesList.length > 0 ? (
                     order.shoesList.map((shoe, idx) => (
-                      <div
+                      <OrderShoeItemRow
                         key={shoe.id || idx}
-                        className="flex items-center justify-between gap-4 py-3">
-                        <div className="flex items-center gap-3">
-                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                            <Footprints className="h-5 w-5" />
-                          </div>
-                          <div>
-                            <p className="font-medium">
-                              {shoe.manufacturer} {shoe.model}
-                            </p>
-                            <p className="text-xs text-muted-foreground">
-                              Size {shoe.size} · {shoe.service_type || "Resole"}
-                            </p>
-                          </div>
-                        </div>
-                        <Badge variant="outline" className="text-xs">
-                          {shoe.status || "Ordered"}
-                        </Badge>
-                      </div>
+                        shoe={shoe}
+                        compact
+                      />
                     ))
                   ) : (
                     <p className="py-3 text-sm text-muted-foreground">
@@ -312,6 +299,6 @@ export function OrdersView({ initialOrders }: OrdersViewProps) {
           })}
         </div>
       )}
-    </div>
+    </PageContainer>
   );
 }

@@ -10,6 +10,7 @@ import {
 import { useAuth, useSignOut } from "@/hooks/use-auth";
 import { getSidebarItemsForRole } from "@/components/layout/sidebar-config";
 import { cn } from "@/lib/utils";
+import { UsersResponse } from "@/pocketbase-types";
 import { sidebarAtom } from "@/stores/atoms";
 import { TooltipArrow } from "@radix-ui/react-tooltip";
 import { useAtomValue } from "jotai";
@@ -18,10 +19,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { IoLogOutOutline } from "react-icons/io5";
 
-const Sidebar = () => {
+const Sidebar = ({ initialUser }: { initialUser?: UsersResponse | null }) => {
   const sidebar = useAtomValue(sidebarAtom);
   const pathname = usePathname();
-  const { user, isStaff } = useAuth();
+  const { user, isStaff } = useAuth(initialUser);
   const handleLogout = useSignOut();
 
   const items = getSidebarItemsForRole(isStaff, Boolean(user));

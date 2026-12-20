@@ -22,6 +22,7 @@ export interface ParsedOrderSubmission {
 }
 
 const MAX_SHOE_IMAGES = 5;
+const MAX_SHOE_IMAGE_BYTES = 10 * 1024 * 1024; // 10 MB per photo
 
 const orderAddressSchema = z.object({
   fName: z.string().trim().min(1),
@@ -72,7 +73,13 @@ export function parseOrderSubmission(input: FormData): ParsedOrderSubmission {
   const imageFiles = shoes.map((_, idx) =>
     input
       .getAll(`shoe_image_${idx}`)
-      .filter((f): f is File => f instanceof File && f.size > 0)
+      .filter(
+        (f): f is File =>
+          f instanceof File &&
+          f.size > 0 &&
+          f.size <= MAX_SHOE_IMAGE_BYTES &&
+          (!f.type || f.type.startsWith("image/"))
+      )
       .slice(0, MAX_SHOE_IMAGES)
   );
 

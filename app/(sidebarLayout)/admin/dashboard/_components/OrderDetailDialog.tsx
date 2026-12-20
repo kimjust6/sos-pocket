@@ -1,6 +1,6 @@
 "use client";
 
-import { Badge } from "@/components/ui/badge";
+import { OrderShoeItemRow } from "@/components/shared/order-shoe-item-row";
 import {
   Dialog,
   DialogContent,
@@ -9,7 +9,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { AdminOrderRow } from "@/lib/orders";
-import { Footprints } from "lucide-react";
 import { OrderStatusSelect } from "./OrderStatusSelect";
 
 interface OrderDetailDialogProps {
@@ -39,24 +38,9 @@ export function OrderDetailDialog({
               <p className="text-xs font-semibold uppercase text-muted-foreground">
                 Shoes ({order.shoesList.length})
               </p>
-              <div className="divide-y rounded-lg border">
+              <div className="divide-y rounded-lg border px-3">
                 {order.shoesList.map((shoe, i) => (
-                  <div
-                    key={shoe.id || i}
-                    className="flex items-center justify-between p-3 text-sm">
-                    <div className="flex items-center gap-2.5">
-                      <Footprints className="h-4 w-4 text-primary" />
-                      <div>
-                        <p className="font-medium">
-                          {shoe.manufacturer} {shoe.model}
-                        </p>
-                        <p className="text-xs text-muted-foreground">
-                          Size {shoe.size} · {shoe.service_type}
-                        </p>
-                      </div>
-                    </div>
-                    <Badge variant="outline">{shoe.status || "Ordered"}</Badge>
-                  </div>
+                  <OrderShoeItemRow key={shoe.id || i} shoe={shoe} compact />
                 ))}
               </div>
             </div>

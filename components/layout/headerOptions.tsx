@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useAuth, useSignOut } from "@/hooks/use-auth";
 import { getRecordFileUrl } from "@/lib/media";
+import { UsersResponse } from "@/pocketbase-types";
 import {
   ChevronDown,
   CreditCard,
@@ -26,9 +27,13 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
-const HeaderOptions = () => {
+const HeaderOptions = ({
+  initialUser,
+}: {
+  initialUser?: UsersResponse | null;
+}) => {
   const router = useRouter();
-  const { user, isLoading } = useAuth();
+  const { user, isLoading } = useAuth(initialUser);
   const handleLogout = useSignOut();
 
   if (isLoading) {

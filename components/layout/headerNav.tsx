@@ -12,6 +12,7 @@ import {
 import { useAuth, useSignOut } from "@/hooks/use-auth";
 import { getSidebarItemsForRole } from "@/components/layout/sidebar-config";
 import { cn } from "@/lib/utils";
+import { UsersResponse } from "@/pocketbase-types";
 import { sidebarAtom } from "@/stores/atoms";
 import { useAtom } from "jotai";
 import { Menu, Mountain } from "lucide-react";
@@ -19,8 +20,8 @@ import Link, { LinkProps } from "next/link";
 import * as React from "react";
 import { useState } from "react";
 
-const HeaderNav = () => {
-  const { user, isStaff } = useAuth();
+const HeaderNav = ({ initialUser }: { initialUser?: UsersResponse | null }) => {
+  const { user, isStaff } = useAuth(initialUser);
   const handleLogout = useSignOut();
   const [sidebar, setSidebar] = useAtom(sidebarAtom);
   const [mobileSidebar, setMobileSidebar] = useState(false);

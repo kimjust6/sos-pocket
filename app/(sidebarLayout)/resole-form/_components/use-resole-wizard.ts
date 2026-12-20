@@ -6,6 +6,7 @@ import { useAtom } from "jotai";
 import { useFieldArray, useForm } from "react-hook-form";
 import { useToast } from "@/components/ui/use-toast";
 import { useAuth } from "@/hooks/use-auth";
+import { AddressesResponse, UsersResponse } from "@/pocketbase-types";
 import { addressAtom, shoeDetailsAtom } from "@/stores/atoms";
 import { IResoleInfo } from "@/types";
 import {
@@ -37,13 +38,21 @@ const DELIVERY_STEP_FIELDS: Record<
   Pickup: ["deliveryType", "fName", "lName", "email", "phone"],
 };
 
-export function useResoleWizard() {
+interface UseResoleWizardOptions {
+  initialUser?: UsersResponse | null;
+  initialAddresses?: AddressesResponse[];
+}
+
+export function useResoleWizard({
+  initialUser,
+  initialAddresses,
+}: UseResoleWizardOptions = {}) {
   const { toast } = useToast();
 
   const [shoeDetails, setShoeDetails] = useAtom(shoeDetailsAtom);
   const [storedAddress, setStoredAddress] = useAtom(addressAtom);
 
-  const { user, isAuthenticated } = useAuth();
+  const { user, isAuthenticated } = useAuth(initialUser);
   const [currentStep, setCurrentStep] = useState<ResoleStep>(1);
   const [maxCompletedStep, setMaxCompletedStep] = useState<number>(0);
   const [expandedIndex, setExpandedIndex] = useState<number>(0);
@@ -93,7 +102,7 @@ export function useResoleWizard() {
     isLoadingAddresses,
     handleApplySavedAddress,
     handleAddressSaved,
-  } = useResoleAddresses(form, user?.id, user?.email);
+  } = useResoleAddresses(form, user?.id, user?.email, initialAddresses);
 
   const { isSubmitting, submitOrder } = useResoleSubmission();
 

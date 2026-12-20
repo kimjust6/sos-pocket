@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { AdminAccessDenied } from "@/components/shared/admin-access-denied";
 import { formatShortDate } from "@/lib/utils";
 import { EmptyStateCard } from "@/components/shared/empty-state-card";
+import { PageContainer } from "@/components/shared/page-container";
 import { requireServerAdmin } from "@/lib/pocketbase-server";
 import { getAllUsers } from "@/services/admin-users.service";
 import { Badge } from "@/components/ui/badge";
@@ -32,7 +33,7 @@ export default async function ManageUsersPage() {
   const users = res.success ? res.data.items : [];
 
   return (
-    <div className="mx-auto max-w-7xl 3xl:max-w-[1800px] space-y-6 px-4 py-8 sm:px-6 lg:px-8">
+    <PageContainer>
       <div>
         <h1 className="text-3xl font-bold tracking-tight">Users</h1>
         <p className="text-sm text-muted-foreground">
@@ -73,6 +74,6 @@ export default async function ManageUsersPage() {
           </Table>
         </div>
       )}
-    </div>
+    </PageContainer>
   );
 }
