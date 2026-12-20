@@ -1,5 +1,6 @@
 "use server";
 
+import { z } from "zod";
 import { getServicePrice } from "@/lib/constants";
 import { ExpandedOrderRecord } from "@/lib/orders";
 import {
@@ -94,6 +95,29 @@ interface ParsedOrderSubmission {
   imageFiles: File[][];
 }
 
+const MAX_SHOE_IMAGES = 5;
+
+const orderAddressSchema = z.object({
+  fName: z.string().trim().min(1),
+  lName: z.string().trim().min(1),
+  email: z.string().trim().email(),
+  phone: z.string().trim().min(7),
+  address: z.string().optional().default(""),
+  apartment: z.string().optional().default(""),
+  city: z.string().optional().default(""),
+  province: z.string().optional().default(""),
+  postal: z.string().optional().default(""),
+});
+
+const orderShoeSchema = z.object({
+  size: z.union([z.string(), z.number()]).transform((v) => String(v)),
+  manufacturer: z.string().trim().min(1),
+  otherManufacturer: z.string().optional().default(""),
+  model: z.string().trim().min(1),
+  serviceType: z.string().trim().min(1),
+  image: z.string().optional().default(""),
+});
+
 function parseOrderSubmission(
   input: FormData | IAddress,
   legacyShoes?: IResoleInfo[],
@@ -101,21 +125,30 @@ function parseOrderSubmission(
 ): ParsedOrderSubmission {
   if (!(input instanceof FormData)) {
     return {
-      address: input,
-      shoes: legacyShoes || [],
-      deliveryType: legacyDeliveryType,
+      address: orderAddressSchema.parse(input),
+      shoes: z
+        .array(orderShoeSchema)
+        .min(1)
+        .parse(legacyShoes || []),
+      deliveryType: legacyDeliveryType === "Pickup" ? "Pickup" : "Shipping",
       imageFiles: [],
     };
   }
 
-  const address: IAddress = JSON.parse(
-    (input.get("address") as string) || "{}"
-  );
-  const shoes: IResoleInfo[] = JSON.parse(
-    (input.get("shoes") as string) || "[]"
-  );
-  const deliveryType =
-    (input.get("deliveryType") as "Pickup" | "Shipping") || "Shipping";
+  let rawAddress: unknown;
+  let rawShoes: unknown;
+  try {
+    rawAddress = JSON.parse((input.get("address") as string) || "{}");
+    rawShoes = JSON.parse((input.get("shoes") as string) || "[]");
+  } catch {
+    throw new Error("Invalid order payload.");
+  }
+
+  const address = orderAddressSchema.parse(rawAddress);
+  const shoes = z.array(orderShoeSchema).min(1).parse(rawShoes);
+  const rawDelivery = input.get("deliveryType");
+  const deliveryType: "Pickup" | "Shipping" =
+    rawDelivery === "Pickup" ? "Pickup" : "Shipping";
   const rawAddrId = input.get("selectedAddressId");
   const selectedAddressId =
     typeof rawAddrId === "string" && rawAddrId.trim().length > 0
@@ -126,7 +159,7 @@ function parseOrderSubmission(
     input
       .getAll(`shoe_image_${idx}`)
       .filter((f): f is File => f instanceof File && f.size > 0)
-      .slice(0, 10)
+      .slice(0, MAX_SHOE_IMAGES)
   );
 
   return { address, shoes, deliveryType, selectedAddressId, imageFiles };
@@ -145,8 +178,12 @@ async function createResoleItems(
     const shoe = shoes[i];
     subtotal += getServicePrice(shoe.serviceType);
 
+    const numericSize = parseFloat(String(shoe.size));
     const shoeFormData = new FormData();
-    shoeFormData.append("size", String(Number(shoe.size) || shoe.size));
+    shoeFormData.append(
+      "size",
+      String(Number.isFinite(numericSize) ? numericSize : 0)
+    );
     shoeFormData.append(
       "manufacturer",
       resolveManufacturer(shoe.manufacturer, shoe.otherManufacturer)
@@ -175,13 +212,25 @@ async function resolveShippingAddress(
   submission: ParsedOrderSubmission,
   userId?: string
 ): Promise<string | undefined> {
+  if (submission.selectedAddressId) {
+    if (!userId) {
+      throw new Error("Authentication required for saved shipping address.");
+    }
+    const existing = await pb
+      .collection(Collections.Addresses)
+      .getOne(submission.selectedAddressId);
+    if (existing.user !== userId) {
+      throw new Error("Invalid shipping address selection.");
+    }
+    return existing.id;
+  }
+
   if (
-    submission.selectedAddressId ||
     !userId ||
     submission.deliveryType !== "Shipping" ||
     !submission.address.address
   ) {
-    return submission.selectedAddressId;
+    return undefined;
   }
 
   try {
@@ -232,11 +281,15 @@ export async function postResoleOrder(
 }> {
   const { pb, user } = await getServerAuthContext();
   const userId = user?.id;
-  const submission = parseOrderSubmission(
-    input,
-    legacyShoes,
-    legacyDeliveryType
-  );
+  let submission: ParsedOrderSubmission;
+  try {
+    submission = parseOrderSubmission(input, legacyShoes, legacyDeliveryType);
+  } catch (error: unknown) {
+    return {
+      status: "error",
+      message: getErrorMessage(error, "Invalid resole order data."),
+    };
+  }
   let createdShoeIds: string[] = [];
 
   try {

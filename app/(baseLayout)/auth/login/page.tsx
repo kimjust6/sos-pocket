@@ -3,7 +3,7 @@
 import { AuthSplitShell } from "@/components/shared/auth-split-shell";
 import { GoogleOAuthButton } from "@/components/shared/google-oauth-button";
 import Spinner from "@/components/shared/spinner";
-import { getErrorMessage } from "@/lib/utils";
+import { getErrorMessage, getSafeCallbackUrl } from "@/lib/utils";
 import { loginWithEmail } from "@/services/pocketbase.service";
 import { Button } from "@/components/ui/button";
 import {
@@ -35,7 +35,7 @@ function LoginForm() {
   const [showPassword, setShowPassword] = useState(false);
   const router = useRouter();
   const searchParams = useSearchParams();
-  const callbackUrl = searchParams.get("callbackUrl") || "/account";
+  const callbackUrl = getSafeCallbackUrl(searchParams.get("callbackUrl"));
 
   const form = useForm<z.infer<typeof LoginFormSchema>>({
     resolver: zodResolver(LoginFormSchema),
@@ -169,7 +169,7 @@ function LoginForm() {
 
 function LoginPageContent() {
   const searchParams = useSearchParams();
-  const callbackUrl = searchParams.get("callbackUrl") || "/account";
+  const callbackUrl = getSafeCallbackUrl(searchParams.get("callbackUrl"));
 
   return (
     <AuthSplitShell

@@ -3,7 +3,7 @@
 import Spinner from "@/components/shared/spinner";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/use-toast";
-import { getErrorMessage } from "@/lib/utils";
+import { getErrorMessage, getSafeCallbackUrl } from "@/lib/utils";
 import { loginWithGoogle } from "@/services/pocketbase.service";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -35,7 +35,7 @@ export function GoogleOAuthButton({
           title: successTitle,
           description: "Signed in with Google.",
         });
-        router.push(redirectTo);
+        router.push(getSafeCallbackUrl(redirectTo));
       } else {
         toast({
           title: "Sign in failed",

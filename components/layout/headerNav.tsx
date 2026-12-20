@@ -9,7 +9,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { useAuth } from "@/hooks/use-auth";
+import { useAuth, useSignOut } from "@/hooks/use-auth";
 import {
   adminSidebarItems,
   guestSidebarItems,
@@ -25,6 +25,7 @@ import { useState } from "react";
 
 const HeaderNav = () => {
   const { user, isStaff } = useAuth();
+  const handleLogout = useSignOut();
   const [sidebar, setSidebar] = useAtom(sidebarAtom);
   const [mobileSidebar, setMobileSidebar] = useState(false);
 
@@ -78,6 +79,17 @@ const HeaderNav = () => {
                 {sideNavItem.name}
               </MobileLink>
             ))}
+            {user && (
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileSidebar(false);
+                  handleLogout();
+                }}
+                className="pt-2 text-left text-sm font-medium text-muted-foreground hover:text-foreground">
+                Sign Out
+              </button>
+            )}
           </nav>
         </SheetContent>
       </Sheet>

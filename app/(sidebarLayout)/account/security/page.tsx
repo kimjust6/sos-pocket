@@ -6,6 +6,7 @@ import { useAuth } from "@/hooks/use-auth";
 import {
   getPocketBase,
   getPocketBaseFileUrl,
+  refreshAuth,
 } from "@/services/pocketbase.service";
 import { Collections } from "@/pocketbase-types";
 import { Button } from "@/components/ui/button";
@@ -77,6 +78,7 @@ const SecurityPage = () => {
       }
 
       await pb.collection(Collections.Users).update(user.id, formData);
+      await refreshAuth();
       toast({
         title: "Profile Updated",
         description: "Your account details have been successfully saved.",

@@ -1,7 +1,9 @@
 "use client";
 
+import { AuthPromptCard } from "@/components/shared/auth-guards";
 import Spinner from "@/components/shared/spinner";
 import { useAuth } from "@/hooks/use-auth";
+import { getOrderTotals } from "@/lib/orders";
 import { OrdersResponse } from "@/pocketbase-types";
 import { getUserOrders } from "@/services/resole-order.service";
 import { Badge } from "@/components/ui/badge";
@@ -39,6 +41,17 @@ export default function BillingPage() {
       <div className="flex min-h-[60vh] items-center justify-center">
         <Spinner />
       </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <AuthPromptCard
+        icon={<Receipt className="h-6 w-6" />}
+        title="Sign in to view billing"
+        description="Review payment status and totals across your resole orders."
+        callbackUrl="/billing"
+      />
     );
   }
 
@@ -90,7 +103,7 @@ export default function BillingPage() {
                       {order.payment_status || "Pending"}
                     </Badge>
                     <span className="font-semibold text-sm">
-                      ${Number(order.subtotals || 0).toFixed(2)}
+                      ${getOrderTotals(order).total.toFixed(2)}
                     </span>
                     <Button asChild variant="ghost" size="sm">
                       <Link

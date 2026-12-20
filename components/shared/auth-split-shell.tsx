@@ -1,6 +1,7 @@
 "use client";
 
 import { useAuth } from "@/hooks/use-auth";
+import { getSafeCallbackUrl } from "@/lib/utils";
 import { ArrowLeft, Mountain } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -37,7 +38,7 @@ export function AuthSplitShell({
 
   useEffect(() => {
     if (!isLoading && isAuthenticated) {
-      router.push(redirectIfAuthenticated);
+      router.push(getSafeCallbackUrl(redirectIfAuthenticated));
     }
   }, [isLoading, isAuthenticated, redirectIfAuthenticated, router]);
 

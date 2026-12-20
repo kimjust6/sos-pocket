@@ -57,12 +57,14 @@ function syncAuthCookie() {
   document.cookie = client.authStore.exportToCookie({
     httpOnly: false,
     secure: isHttps,
+    sameSite: "Lax",
   });
 }
 
 function clearAuthCookie() {
   if (typeof document === "undefined") return;
-  document.cookie = "pb_auth=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+  document.cookie =
+    "pb_auth=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; SameSite=Lax;";
 }
 
 export async function loginWithEmail(email: string, password: string) {

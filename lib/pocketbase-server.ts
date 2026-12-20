@@ -1,7 +1,11 @@
 import { cookies } from "next/headers";
 import PocketBase from "pocketbase";
 import { isStaffRole } from "@/lib/utils";
-import { TypedPocketBase, UsersResponse } from "@/pocketbase-types";
+import {
+  Collections,
+  TypedPocketBase,
+  UsersResponse,
+} from "@/pocketbase-types";
 import { POCKETBASE_URL } from "./pocketbase-config";
 
 export { isStaffRole };
@@ -23,17 +27,27 @@ export async function getServerPocketBase(): Promise<TypedPocketBase> {
 }
 
 /**
- * Return the authenticated server user if the `pb_auth` cookie is valid.
+ * Return the authenticated server user after verifying the `pb_auth` token with PocketBase.
  */
 export async function getServerAuthContext(): Promise<{
   pb: TypedPocketBase;
   user: UsersResponse | null;
 }> {
   const pb = await getServerPocketBase();
-  const user = pb.authStore.isValid
-    ? (pb.authStore.record as UsersResponse | null)
-    : null;
-  return { pb, user };
+  if (!pb.authStore.isValid) {
+    return { pb, user: null };
+  }
+
+  try {
+    await pb.collection(Collections.Users).authRefresh();
+    const user = pb.authStore.isValid
+      ? (pb.authStore.record as UsersResponse | null)
+      : null;
+    return { pb, user };
+  } catch {
+    pb.authStore.clear();
+    return { pb, user: null };
+  }
 }
 
 /**

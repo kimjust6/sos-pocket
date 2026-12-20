@@ -5,7 +5,7 @@ import { UploadCloud, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useDropzone } from "react-dropzone";
 
-const MAX_PHOTOS = 10;
+const MAX_PHOTOS = 5;
 
 interface MultiImageDropzoneProps {
   value?: File[];

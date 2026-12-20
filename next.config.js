@@ -2,6 +2,11 @@
 const nextConfig = {
   reactStrictMode: false,
   output: "standalone",
+  experimental: {
+    serverActions: {
+      bodySizeLimit: "25mb",
+    },
+  },
   images: {
     remotePatterns: [
       {

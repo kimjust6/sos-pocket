@@ -12,7 +12,14 @@ export async function proxy(request: NextRequest) {
   const authCookie = request.cookies.get("pb_auth")?.value;
 
   if (authCookie) {
-    pb.authStore.loadFromCookie(request.headers.get("cookie") || "");
+    pb.authStore.loadFromCookie(`pb_auth=${authCookie}`);
+    if (pb.authStore.isValid) {
+      try {
+        await pb.collection("users").authRefresh();
+      } catch {
+        pb.authStore.clear();
+      }
+    }
   }
 
   const isLoggedIn = pb.authStore.isValid;

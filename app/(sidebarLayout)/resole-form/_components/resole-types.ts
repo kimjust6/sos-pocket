@@ -43,7 +43,13 @@ export const shoeItemSchema = z
     manufacturer: z.string().min(1, "Please select a brand."),
     otherManufacturer: z.string().optional(),
     model: z.string().min(2, "Please enter the shoe model."),
-    size: z.string().min(1, "Shoe size is required."),
+    size: z
+      .string()
+      .min(1, "Shoe size is required.")
+      .refine((v) => {
+        const n = parseFloat(v);
+        return Number.isFinite(n) && n > 0;
+      }, "Please enter a valid numeric shoe size (e.g. 41.5 or 8.5)."),
     sizeUnit: z.enum(["EU", "US"]),
     serviceType: z.string().min(1, "Please select a service."),
     imageFiles: z.array(z.any()).optional(),

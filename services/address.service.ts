@@ -25,6 +25,17 @@ export async function getUserAddresses(): Promise<AddressesResponse[]> {
   }
 }
 
+function sanitizeAddressData(
+  data: Partial<AddressesRecord>
+): Partial<AddressesRecord> {
+  const sanitized = { ...data } as Record<string, unknown>;
+  delete sanitized.user;
+  delete sanitized.id;
+  delete sanitized.created;
+  delete sanitized.updated;
+  return sanitized as Partial<AddressesRecord>;
+}
+
 export async function createAddress(data: Partial<AddressesRecord>) {
   const { pb, user } = await getServerAuthContext();
   if (!user) {
@@ -33,7 +44,7 @@ export async function createAddress(data: Partial<AddressesRecord>) {
 
   try {
     const record = await pb.collection(Collections.Addresses).create({
-      ...data,
+      ...sanitizeAddressData(data),
       user: user.id,
     });
     return { success: true, data: record } as const;
@@ -74,7 +85,9 @@ export async function updateAddress(
   }
 
   try {
-    const record = await pb.collection(Collections.Addresses).update(id, data);
+    const record = await pb
+      .collection(Collections.Addresses)
+      .update(id, sanitizeAddressData(data));
     return { success: true, data: record } as const;
   } catch (error: unknown) {
     console.error("updateAddress error:", error);

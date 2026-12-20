@@ -330,7 +330,7 @@ export default function ResoleWizardPage() {
       formData.append("selectedAddressId", selectedSavedAddressId);
     }
     values.shoes.forEach((shoe, idx) => {
-      const files = (shoe.imageFiles || []).slice(0, 10);
+      const files = (shoe.imageFiles || []).slice(0, 5);
       files.forEach((file) => {
         if (file instanceof File) {
           formData.append(`shoe_image_${idx}`, file);

@@ -37,7 +37,17 @@ function AuthCallbackContent() {
         return;
       }
 
-      const provider = JSON.parse(providerJson);
+      let provider: {
+        name: string;
+        state: string;
+        codeVerifier: string;
+      };
+      try {
+        provider = JSON.parse(providerJson);
+      } catch {
+        setError("Invalid authentication session. Please try again.");
+        return;
+      }
 
       // Compare the redirect's state param and the stored provider's one
       if (provider.state !== state) {
