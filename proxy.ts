@@ -1,52 +1,52 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import PocketBase from "pocketbase";
-import { POCKETBASE_URL } from "@/lib/pocketbase-config";
-import { isStaffRole } from "@/lib/pocketbase-server";
+import { isStaffRole, verifyAuthCookie } from "@/lib/pocketbase-server";
 import { UsersResponse } from "@/pocketbase-types";
 
+interface RouteGuard {
+  prefix: string;
+  requireStaff?: boolean;
+}
+
+const ROUTE_GUARDS: RouteGuard[] = [
+  { prefix: "/admin", requireStaff: true },
+  { prefix: "/account" },
+  { prefix: "/orders" },
+];
+
+function evaluateRouteGuard(
+  pathname: string,
+  isLoggedIn: boolean,
+  user: UsersResponse | null,
+  requestUrl: string
+): NextResponse | null {
+  const guard = ROUTE_GUARDS.find((g) => pathname.startsWith(g.prefix));
+  if (!guard) return null;
+
+  if (!isLoggedIn) {
+    const url = new URL("/auth/login", requestUrl);
+    url.searchParams.set("callbackUrl", pathname);
+    return NextResponse.redirect(url);
+  }
+
+  if (guard.requireStaff && !isStaffRole(user?.role)) {
+    return NextResponse.redirect(new URL("/", requestUrl));
+  }
+
+  return null;
+}
+
 export async function proxy(request: NextRequest) {
-  const { nextUrl } = request;
-
-  const pb = new PocketBase(POCKETBASE_URL);
   const authCookie = request.cookies.get("pb_auth")?.value;
+  const { isLoggedIn, user } = await verifyAuthCookie(authCookie);
 
-  if (authCookie) {
-    pb.authStore.loadFromCookie(`pb_auth=${authCookie}`);
-    if (pb.authStore.isValid) {
-      try {
-        await pb.collection("users").authRefresh();
-      } catch {
-        pb.authStore.clear();
-      }
-    }
-  }
-
-  const isLoggedIn = pb.authStore.isValid;
-  const user = pb.authStore.record as UsersResponse | null;
-
-  if (
-    nextUrl.pathname.startsWith("/account") ||
-    nextUrl.pathname.startsWith("/orders")
-  ) {
-    if (!isLoggedIn) {
-      const url = new URL("/auth/login", request.url);
-      url.searchParams.set("callbackUrl", nextUrl.pathname);
-      return NextResponse.redirect(url);
-    }
-  } else if (nextUrl.pathname.startsWith("/admin")) {
-    if (!isLoggedIn) {
-      const url = new URL("/auth/login", request.url);
-      url.searchParams.set("callbackUrl", nextUrl.pathname);
-      return NextResponse.redirect(url);
-    }
-
-    if (!isStaffRole(user?.role)) {
-      return NextResponse.redirect(new URL("/", request.url));
-    }
-  }
-
-  return NextResponse.next();
+  const redirect = evaluateRouteGuard(
+    request.nextUrl.pathname,
+    isLoggedIn,
+    user,
+    request.url
+  );
+  return redirect ?? NextResponse.next();
 }
 
 export const config = {

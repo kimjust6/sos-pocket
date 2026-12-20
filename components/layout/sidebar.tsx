@@ -8,11 +8,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { useAuth, useSignOut } from "@/hooks/use-auth";
-import {
-  adminSidebarItems,
-  guestSidebarItems,
-  userSidebarItems,
-} from "@/lib/constants";
+import { getSidebarItemsForRole } from "@/components/layout/sidebar-config";
 import { cn } from "@/lib/utils";
 import { sidebarAtom } from "@/stores/atoms";
 import { TooltipArrow } from "@radix-ui/react-tooltip";
@@ -28,11 +24,7 @@ const Sidebar = () => {
   const { user, isStaff } = useAuth();
   const handleLogout = useSignOut();
 
-  const items = isStaff
-    ? adminSidebarItems
-    : user
-      ? userSidebarItems
-      : guestSidebarItems;
+  const items = getSidebarItemsForRole(isStaff, Boolean(user));
 
   return (
     <aside

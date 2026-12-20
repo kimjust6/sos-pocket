@@ -51,7 +51,10 @@ import {
 interface ShoePairCardProps {
   index: number;
   totalPairs: number;
-  form: UseFormReturn<ResoleWizardFormValues>;
+  form: Pick<
+    UseFormReturn<ResoleWizardFormValues>,
+    "control" | "watch" | "setValue" | "clearErrors"
+  >;
   isExpanded: boolean;
   onToggleExpand: () => void;
   onDuplicate: () => void;

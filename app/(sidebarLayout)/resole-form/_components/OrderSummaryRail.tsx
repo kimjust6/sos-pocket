@@ -29,6 +29,12 @@ interface OrderSummaryRailProps {
   onBack: () => void;
 }
 
+const PRIMARY_STEP_LABELS: Record<ResoleStep, string> = {
+  1: "Continue to Delivery",
+  2: "Review Order",
+  3: "Submit Resole Order",
+};
+
 export function OrderSummaryRail({
   shoes,
   deliveryType,
@@ -42,12 +48,7 @@ export function OrderSummaryRail({
     0
   );
 
-  const primaryLabel =
-    currentStep === 1
-      ? "Continue to Delivery"
-      : currentStep === 2
-        ? "Review Order"
-        : "Submit Resole Order";
+  const primaryLabel = PRIMARY_STEP_LABELS[currentStep];
 
   return (
     <>
@@ -173,49 +174,80 @@ export function OrderSummaryRail({
         </Card>
       </div>
 
-      {/* Mobile Sticky Bottom Bar */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80 px-4 py-3 lg:hidden">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            {currentStep > 1 && (
-              <Button
-                type="button"
-                variant="outline"
-                size="icon"
-                disabled={isSubmitting}
-                aria-label="Go back"
-                onClick={onBack}>
-                <ArrowLeft className="h-4 w-4" />
-              </Button>
-            )}
-            <div>
-              <p className="text-[11px] text-muted-foreground">
-                {shoes.length} {shoes.length === 1 ? "pair" : "pairs"} · Est.
-              </p>
-              <p className="text-base font-bold leading-tight">
-                {estimatedSubtotal > 0 ? `From $${estimatedSubtotal}` : "$0"}
-              </p>
-            </div>
-          </div>
-
-          <Button
-            type="button"
-            variant="gradient"
-            size="default"
-            disabled={isSubmitting}
-            onClick={onNext}
-            className="gap-1.5 px-5">
-            {isSubmitting ? (
-              <Spinner />
-            ) : (
-              <>
-                {primaryLabel}
-                <ArrowRight className="h-4 w-4" />
-              </>
-            )}
-          </Button>
-        </div>
-      </div>
+      <MobileOrderBar
+        pairCount={shoes.length}
+        estimatedSubtotal={estimatedSubtotal}
+        currentStep={currentStep}
+        primaryLabel={primaryLabel}
+        isSubmitting={isSubmitting}
+        onNext={onNext}
+        onBack={onBack}
+      />
     </>
+  );
+}
+
+interface MobileOrderBarProps {
+  pairCount: number;
+  estimatedSubtotal: number;
+  currentStep: ResoleStep;
+  primaryLabel: string;
+  isSubmitting: boolean;
+  onNext: () => void;
+  onBack: () => void;
+}
+
+function MobileOrderBar({
+  pairCount,
+  estimatedSubtotal,
+  currentStep,
+  primaryLabel,
+  isSubmitting,
+  onNext,
+  onBack,
+}: MobileOrderBarProps) {
+  return (
+    <div className="fixed inset-x-0 bottom-0 z-30 border-t bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80 px-4 py-3 lg:hidden">
+      <div className="mx-auto flex max-w-5xl items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
+          {currentStep > 1 && (
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              disabled={isSubmitting}
+              aria-label="Go back"
+              onClick={onBack}>
+              <ArrowLeft className="h-4 w-4" />
+            </Button>
+          )}
+          <div>
+            <p className="text-[11px] text-muted-foreground">
+              {pairCount} {pairCount === 1 ? "pair" : "pairs"} · Est.
+            </p>
+            <p className="text-base font-bold leading-tight">
+              {estimatedSubtotal > 0 ? `From $${estimatedSubtotal}` : "$0"}
+            </p>
+          </div>
+        </div>
+
+        <Button
+          type="button"
+          variant="gradient"
+          size="default"
+          disabled={isSubmitting}
+          onClick={onNext}
+          className="gap-1.5 px-5">
+          {isSubmitting ? (
+            <Spinner />
+          ) : (
+            <>
+              {primaryLabel}
+              <ArrowRight className="h-4 w-4" />
+            </>
+          )}
+        </Button>
+      </div>
+    </div>
   );
 }

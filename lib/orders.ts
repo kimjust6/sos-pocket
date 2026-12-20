@@ -81,13 +81,18 @@ export function getOrderTotals(order: {
   return { subtotal, shipping, tax, discount, total, hasAdjustments };
 }
 
-export function getOrderStatusVariant(
-  status?: string
-): "default" | "secondary" | "destructive" | "outline" {
-  const s = (status || "").toLowerCase();
-  if (s.includes("cancel")) return "destructive";
-  if (s.includes("complete") || s.includes("shipped") || s.includes("ready")) {
-    return "default";
-  }
-  return "secondary";
+type OrderStatusVariant = "default" | "secondary" | "destructive" | "outline";
+
+const ORDER_STATUS_VARIANTS: Record<string, OrderStatusVariant> = {
+  cancelled: "destructive",
+  completed: "default",
+  shipped: "default",
+  "ready for pickup": "default",
+  "in progress": "secondary",
+  "order received": "secondary",
+};
+
+export function getOrderStatusVariant(status?: string): OrderStatusVariant {
+  const normalized = (status || "").trim().toLowerCase();
+  return ORDER_STATUS_VARIANTS[normalized] ?? "secondary";
 }

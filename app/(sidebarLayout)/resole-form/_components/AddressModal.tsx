@@ -1,31 +1,25 @@
 "use client";
 
-import Spinner from "@/components/shared/spinner";
-import { provinces } from "@/lib/constants";
-import { CANADIAN_POSTAL_REGEX, formatPostalCodeInput } from "@/lib/utils";
-import { createAddress, updateAddress } from "@/services/address.service";
-import { Button } from "@/components/ui/button";
+import { useMemo, useState } from "react";
+import {
+  AddressForm,
+  AddressFormValues,
+} from "@/components/shared/address-form";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { useToast } from "@/components/ui/use-toast";
-import { AddressesResponse, AddressesTypeOptions } from "@/pocketbase-types";
-import { useEffect, useState } from "react";
+import {
+  AddressesRecord,
+  AddressesResponse,
+  AddressesTypeOptions,
+} from "@/pocketbase-types";
+import { createAddress, updateAddress } from "@/services/address.service";
+import { ActionResult } from "@/types";
 
 interface AddressModalProps {
   open: boolean;
@@ -36,6 +30,10 @@ interface AddressModalProps {
     lName?: string;
     phone?: string;
   };
+  onSave?: (
+    payload: Partial<AddressesRecord>,
+    existingId?: string
+  ) => Promise<ActionResult<AddressesResponse>>;
   onSaved: (savedRecord: AddressesResponse) => void;
 }
 
@@ -44,82 +42,34 @@ export function AddressModal({
   onOpenChange,
   editingAddress,
   defaultContact,
+  onSave,
   onSaved,
 }: AddressModalProps) {
   const { toast } = useToast();
   const [isSaving, setIsSaving] = useState(false);
-  const [errors, setErrors] = useState<Record<string, string>>({});
 
-  const [firstName, setFirstName] = useState("");
-  const [lastName, setLastName] = useState("");
-  const [phone, setPhone] = useState("");
-  const [street1, setStreet1] = useState("");
-  const [street2, setStreet2] = useState("");
-  const [city, setCity] = useState("");
-  const [province, setProvince] = useState("");
-  const [postal, setPostal] = useState("");
+  const initialData = useMemo(() => {
+    if (editingAddress) return editingAddress;
+    return {
+      first_name: defaultContact?.fName || "",
+      last_name: defaultContact?.lName || "",
+      phone: defaultContact?.phone || "",
+    };
+  }, [editingAddress, defaultContact]);
 
-  useEffect(() => {
-    if (!open) return;
-    setErrors({});
-    if (editingAddress) {
-      setFirstName(editingAddress.first_name || "");
-      setLastName(editingAddress.last_name || "");
-      setPhone(editingAddress.phone || "");
-      setStreet1(editingAddress.street_line1 || "");
-      setStreet2(editingAddress.street_line2 || "");
-      setCity(editingAddress.city || "");
-      setProvince(editingAddress.province || "");
-      setPostal(editingAddress.postal_code || "");
-    } else {
-      setFirstName(defaultContact?.fName || "");
-      setLastName(defaultContact?.lName || "");
-      setPhone(defaultContact?.phone || "");
-      setStreet1("");
-      setStreet2("");
-      setCity("");
-      setProvince("");
-      setPostal("");
-    }
-  }, [open, editingAddress, defaultContact]);
-
-  const validate = () => {
-    const next: Record<string, string> = {};
-    if (!firstName.trim()) next.firstName = "First name is required.";
-    if (!lastName.trim()) next.lastName = "Last name is required.";
-    if (phone.trim().length < 10)
-      next.phone = "Valid phone number is required.";
-    if (!street1.trim()) next.street1 = "Street address is required.";
-    if (city.trim().length < 2) next.city = "City is required.";
-    if (!province) next.province = "Province is required.";
-    if (!CANADIAN_POSTAL_REGEX.test(postal.trim())) {
-      next.postal = "Enter a valid Canadian postal code.";
-    }
-    setErrors(next);
-    return Object.keys(next).length === 0;
-  };
-
-  const handleSave = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!validate()) return;
-
+  const handleSave = async (values: AddressFormValues) => {
     setIsSaving(true);
     const payload = {
+      ...values,
       type: AddressesTypeOptions.shipping,
-      first_name: firstName.trim(),
-      last_name: lastName.trim(),
-      phone: phone.trim(),
-      street_line1: street1.trim(),
-      street_line2: street2.trim(),
-      city: city.trim(),
-      province,
-      postal_code: postal.trim().toUpperCase(),
-      country: "Canada",
+      postal_code: values.postal_code.trim().toUpperCase(),
     };
 
-    const res = editingAddress?.id
-      ? await updateAddress(editingAddress.id, payload)
-      : await createAddress(payload);
+    const res = onSave
+      ? await onSave(payload, editingAddress?.id)
+      : editingAddress?.id
+        ? await updateAddress(editingAddress.id, payload)
+        : await createAddress(payload);
 
     setIsSaving(false);
 
@@ -153,140 +103,13 @@ export function AddressModal({
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSave} className="space-y-4">
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1.5">
-              <Label htmlFor="addr-fname">First Name</Label>
-              <Input
-                id="addr-fname"
-                value={firstName}
-                onChange={(e) => setFirstName(e.target.value)}
-                placeholder="Alex"
-              />
-              {errors.firstName && (
-                <p className="text-xs text-destructive">{errors.firstName}</p>
-              )}
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="addr-lname">Last Name</Label>
-              <Input
-                id="addr-lname"
-                value={lastName}
-                onChange={(e) => setLastName(e.target.value)}
-                placeholder="Honnold"
-              />
-              {errors.lastName && (
-                <p className="text-xs text-destructive">{errors.lastName}</p>
-              )}
-            </div>
-          </div>
-
-          <div className="space-y-1.5">
-            <Label htmlFor="addr-phone">Phone</Label>
-            <Input
-              id="addr-phone"
-              type="tel"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              placeholder="(416) 555-0199"
-            />
-            {errors.phone && (
-              <p className="text-xs text-destructive">{errors.phone}</p>
-            )}
-          </div>
-
-          <div className="space-y-1.5">
-            <Label htmlFor="addr-street1">Street Address</Label>
-            <Input
-              id="addr-street1"
-              value={street1}
-              onChange={(e) => setStreet1(e.target.value)}
-              placeholder="123 Summit Ave"
-            />
-            {errors.street1 && (
-              <p className="text-xs text-destructive">{errors.street1}</p>
-            )}
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1.5">
-              <Label htmlFor="addr-street2">Apt / Unit (Optional)</Label>
-              <Input
-                id="addr-street2"
-                value={street2}
-                onChange={(e) => setStreet2(e.target.value)}
-                placeholder="Unit 4B"
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="addr-city">City</Label>
-              <Input
-                id="addr-city"
-                value={city}
-                onChange={(e) => setCity(e.target.value)}
-                placeholder="Mississauga"
-              />
-              {errors.city && (
-                <p className="text-xs text-destructive">{errors.city}</p>
-              )}
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1.5">
-              <Label>Province</Label>
-              <Select value={province} onValueChange={setProvince}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Select province" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectGroup>
-                    {provinces.map((p) => (
-                      <SelectItem key={p.code} value={p.code}>
-                        {p.name}
-                      </SelectItem>
-                    ))}
-                  </SelectGroup>
-                </SelectContent>
-              </Select>
-              {errors.province && (
-                <p className="text-xs text-destructive">{errors.province}</p>
-              )}
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="addr-postal">Postal Code</Label>
-              <Input
-                id="addr-postal"
-                value={postal}
-                onChange={(e) =>
-                  setPostal(formatPostalCodeInput(e.target.value))
-                }
-                placeholder="L5B 2T4"
-              />
-              {errors.postal && (
-                <p className="text-xs text-destructive">{errors.postal}</p>
-              )}
-            </div>
-          </div>
-
-          <DialogFooter className="pt-2">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => onOpenChange(false)}>
-              Cancel
-            </Button>
-            <Button type="submit" disabled={isSaving}>
-              {isSaving ? (
-                <Spinner />
-              ) : editingAddress ? (
-                "Save Changes"
-              ) : (
-                "Save Address"
-              )}
-            </Button>
-          </DialogFooter>
-        </form>
+        <AddressForm
+          initialData={initialData}
+          onSubmit={handleSave}
+          onCancel={() => onOpenChange(false)}
+          isSubmitting={isSaving}
+          submitLabel={editingAddress ? "Save Changes" : "Save Address"}
+        />
       </DialogContent>
     </Dialog>
   );

@@ -14,6 +14,55 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 
+interface RoleGuardProps {
+  children: React.ReactNode;
+  hasAccess?: (auth: ReturnType<typeof useAuth>) => boolean;
+  deniedTitle?: string;
+  deniedDescription?: string;
+  fallbackHref?: string;
+  fallbackLabel?: string;
+}
+
+export function RoleGuard({
+  children,
+  hasAccess = (auth) => auth.isAuthenticated,
+  deniedTitle = "Access Restricted",
+  deniedDescription = "You do not have permission to view this page.",
+  fallbackHref = "/",
+  fallbackLabel = "Back to Home",
+}: RoleGuardProps) {
+  const auth = useAuth();
+
+  if (auth.isLoading) {
+    return (
+      <div className="flex min-h-[60vh] items-center justify-center">
+        <Spinner />
+      </div>
+    );
+  }
+
+  if (!hasAccess(auth)) {
+    return (
+      <div className="mx-auto flex min-h-[60vh] max-w-md items-center justify-center px-4">
+        <Card className="w-full text-center">
+          <CardHeader>
+            <ShieldAlert className="mx-auto h-10 w-10 text-destructive" />
+            <CardTitle>{deniedTitle}</CardTitle>
+            <CardDescription>{deniedDescription}</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Button asChild variant="outline">
+              <Link href={fallbackHref}>{fallbackLabel}</Link>
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  return <>{children}</>;
+}
+
 interface AdminGuardProps {
   children: React.ReactNode;
   deniedDescription?: string;
@@ -23,36 +72,14 @@ export function AdminGuard({
   children,
   deniedDescription = "You do not have permission to view this page.",
 }: AdminGuardProps) {
-  const { isStaff, isLoading } = useAuth();
-
-  if (isLoading) {
-    return (
-      <div className="flex min-h-[60vh] items-center justify-center">
-        <Spinner />
-      </div>
-    );
-  }
-
-  if (!isStaff) {
-    return (
-      <div className="mx-auto flex min-h-[60vh] max-w-md items-center justify-center px-4">
-        <Card className="w-full text-center">
-          <CardHeader>
-            <ShieldAlert className="mx-auto h-10 w-10 text-destructive" />
-            <CardTitle>Admin Access Required</CardTitle>
-            <CardDescription>{deniedDescription}</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Button asChild variant="outline">
-              <Link href="/">Back to Home</Link>
-            </Button>
-          </CardContent>
-        </Card>
-      </div>
-    );
-  }
-
-  return <>{children}</>;
+  return (
+    <RoleGuard
+      hasAccess={(auth) => auth.isStaff}
+      deniedTitle="Admin Access Required"
+      deniedDescription={deniedDescription}>
+      {children}
+    </RoleGuard>
+  );
 }
 
 interface AuthPromptCardProps {

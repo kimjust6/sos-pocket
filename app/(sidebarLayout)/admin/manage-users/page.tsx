@@ -2,9 +2,8 @@
 
 import { AdminGuard } from "@/components/shared/auth-guards";
 import Spinner from "@/components/shared/spinner";
+import { useAdminUsers } from "@/hooks/use-admin-users";
 import { useAuth } from "@/hooks/use-auth";
-import { UsersResponse } from "@/pocketbase-types";
-import { getAllUsers } from "@/services/auth.service";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -16,26 +15,10 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Users } from "lucide-react";
-import { useEffect, useState } from "react";
 
 export default function ManageUsersPage() {
   const { isStaff, isLoading: authLoading } = useAuth();
-  const [users, setUsers] = useState<UsersResponse[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    if (authLoading) return;
-    if (isStaff) {
-      getAllUsers(1, 50).then((res) => {
-        if (res.status === "success") {
-          setUsers(res.data);
-        }
-        setLoading(false);
-      });
-    } else {
-      setLoading(false);
-    }
-  }, [authLoading, isStaff]);
+  const { users, loading } = useAdminUsers(isStaff, authLoading);
 
   return (
     <AdminGuard deniedDescription="Only admins and employees can view user accounts.">

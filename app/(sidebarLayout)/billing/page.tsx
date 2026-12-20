@@ -29,7 +29,7 @@ export default function BillingPage() {
     const load = async () => {
       if (user?.id) {
         const res = await getUserOrders(user.id);
-        setOrders(res?.items || []);
+        setOrders(res.success ? res.data.items : []);
       }
       setLoading(false);
     };

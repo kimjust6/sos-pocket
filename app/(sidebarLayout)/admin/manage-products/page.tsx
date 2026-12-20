@@ -2,11 +2,8 @@
 
 import { AdminGuard } from "@/components/shared/auth-guards";
 import Spinner from "@/components/shared/spinner";
+import { useAdminProducts } from "@/hooks/use-admin-products";
 import { useAuth } from "@/hooks/use-auth";
-import {
-  getAllResoleShoes,
-  updateResoleShoeById,
-} from "@/services/resole-order.service";
 import { Card, CardContent } from "@/components/ui/card";
 import {
   Select,
@@ -24,50 +21,31 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useToast } from "@/components/ui/use-toast";
-import {
-  ResoleItemsResponse,
-  ResoleItemsStatusOptions,
-} from "@/pocketbase-types";
+import { ResoleItemsStatusOptions } from "@/pocketbase-types";
 import { Footprints } from "lucide-react";
-import { useEffect, useState } from "react";
 
 const SHOE_STATUSES = Object.values(ResoleItemsStatusOptions);
 
 export default function ManageProductsPage() {
   const { isStaff, isLoading: authLoading } = useAuth();
-  const [shoes, setShoes] = useState<ResoleItemsResponse[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { shoes, loading, updateShoeStatus } = useAdminProducts(
+    isStaff,
+    authLoading
+  );
   const { toast } = useToast();
-
-  useEffect(() => {
-    if (authLoading) return;
-    if (isStaff) {
-      getAllResoleShoes(1, 50).then((res) => {
-        if (res.status === "success") {
-          setShoes(res.data || []);
-        }
-        setLoading(false);
-      });
-    } else {
-      setLoading(false);
-    }
-  }, [authLoading, isStaff]);
 
   const handleStatusUpdate = async (
     shoeId: string,
     status: ResoleItemsStatusOptions
   ) => {
-    const res = await updateResoleShoeById(shoeId, { status });
-    if (res.status === "success") {
-      setShoes((prev) =>
-        prev.map((s) => (s.id === shoeId ? { ...s, status } : s))
-      );
+    const res = await updateShoeStatus(shoeId, status);
+    if (res.success) {
       toast({ title: "Updated", description: `Shoe status set to ${status}` });
     } else {
       toast({
         title: "Update failed",
         variant: "destructive",
-        description: res.message,
+        description: res.error,
       });
     }
   };

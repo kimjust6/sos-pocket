@@ -42,6 +42,33 @@ function ActionCard({ title, description, icon: Icon, href }: ActionCardProps) {
   );
 }
 
+const ACCOUNT_SECTIONS = [
+  {
+    title: "Your Orders",
+    description: "Track, return, or view your order history.",
+    icon: Package,
+    href: "/orders",
+  },
+  {
+    title: "Login & Security",
+    description: "Edit login, name, and mobile number.",
+    icon: Shield,
+    href: "/account/security",
+  },
+  {
+    title: "Your Addresses",
+    description: "Edit addresses for orders and gifts.",
+    icon: MapPin,
+    href: "/account/addresses",
+  },
+  {
+    title: "Payment Options",
+    description: "Edit or add payment methods.",
+    icon: CreditCard,
+    href: "/account/payments",
+  },
+] as const;
+
 const ProfilePage = () => {
   const { user, isLoading } = useAuth();
 
@@ -106,37 +133,9 @@ const ProfilePage = () => {
           </div>
 
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {/* 1. Orders Card */}
-            <ActionCard
-              title="Your Orders"
-              description="Track, return, or view your order history."
-              icon={Package}
-              href="/orders"
-            />
-
-            {/* 2. Login & Security Card */}
-            <ActionCard
-              title="Login & Security"
-              description="Edit login, name, and mobile number."
-              icon={Shield}
-              href="/account/security"
-            />
-
-            {/* 3. Addresses Card */}
-            <ActionCard
-              title="Your Addresses"
-              description="Edit addresses for orders and gifts."
-              icon={MapPin}
-              href="/account/addresses"
-            />
-
-            {/* 4. Payment Options Card */}
-            <ActionCard
-              title="Payment Options"
-              description="Edit or add payment methods."
-              icon={CreditCard}
-              href="/account/payments"
-            />
+            {ACCOUNT_SECTIONS.map((section) => (
+              <ActionCard key={section.href} {...section} />
+            ))}
           </div>
         </div>
       </section>

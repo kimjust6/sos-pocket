@@ -1,7 +1,12 @@
 "use server";
 
-import { z } from "zod";
-import { getServicePrice } from "@/lib/constants";
+import {
+  createResoleItems,
+  ParsedOrderSubmission,
+  parseOrderSubmission,
+  resolveShippingAddress,
+  rollbackResoleItems,
+} from "@/lib/order-submission";
 import { ExpandedOrderRecord } from "@/lib/orders";
 import {
   getServerAuthContext,
@@ -9,69 +14,89 @@ import {
   isStaffRole,
   requireServerAdmin,
 } from "@/lib/pocketbase-server";
+import { getErrorMessage, normalizePostalCode } from "@/lib/utils";
 import {
-  getErrorMessage,
-  normalizePostalCode,
-  resolveManufacturer,
-} from "@/lib/utils";
-import {
-  AddressesTypeOptions,
   Collections,
   OrdersResponse,
   ResoleItemsResponse,
-  ResoleItemsStatusOptions,
 } from "@/pocketbase-types";
-import { IAddress, IResoleInfo } from "@/types";
+import { ActionResult } from "@/types";
+
+export interface PaginatedOrdersData<T = OrdersResponse> {
+  items: T[];
+  totalItems: number;
+}
 
 /**
  * Fetch paginated resole orders (admin/employee only).
  */
-export async function getAllResoleOrders(page: number, limit: number) {
+export async function getAllResoleOrders(
+  page: number,
+  limit: number
+): Promise<ActionResult<PaginatedOrdersData<OrdersResponse>>> {
   const auth = await requireServerAdmin();
   if (!auth) {
-    return { items: [], totalItems: 0 };
+    return { success: false, error: "Unauthorized" };
   }
 
   try {
-    return await auth.pb
+    const result = await auth.pb
       .collection(Collections.Orders)
       .getList<OrdersResponse>(page, limit, {
         sort: "-created",
         expand: "shoes,shipping_address",
       });
-  } catch (error) {
+    return {
+      success: true,
+      data: { items: result.items, totalItems: result.totalItems },
+    };
+  } catch (error: unknown) {
     console.error("getAllResoleOrders error:", error);
-    return { items: [], totalItems: 0 };
+    return {
+      success: false,
+      error: getErrorMessage(error, "Failed to fetch orders"),
+    };
   }
 }
 
 /**
  * Fetch orders belonging to the specified user (or any user if called by staff).
  */
-export async function getUserOrders(userId: string) {
+export async function getUserOrders(
+  userId: string
+): Promise<ActionResult<PaginatedOrdersData<OrdersResponse>>> {
   const { pb, user } = await getServerAuthContext();
   if (!user || (user.id !== userId && !isStaffRole(user.role))) {
-    return { items: [], totalItems: 0 };
+    return { success: false, error: "Unauthorized" };
   }
 
   try {
-    return await pb
+    const result = await pb
       .collection(Collections.Orders)
       .getList<OrdersResponse>(1, 50, {
         filter: pb.filter("user = {:userId}", { userId }),
         sort: "-created",
         expand: "shoes,shipping_address",
       });
-  } catch (error) {
+    return {
+      success: true,
+      data: { items: result.items, totalItems: result.totalItems },
+    };
+  } catch (error: unknown) {
     console.error("getUserOrders error:", error);
-    return { items: [], totalItems: 0 };
+    return {
+      success: false,
+      error: getErrorMessage(error, "Failed to fetch user orders"),
+    };
   }
 }
 
 /**
  * Fetch a single resole order by ID.
  */
-export async function getUserResoleOrdersByID(orderID: string) {
+export async function getUserResoleOrdersByID(
+  orderID: string
+): Promise<ActionResult<ExpandedOrderRecord>> {
   const pb = await getServerPocketBase();
 
   try {
@@ -80,190 +105,13 @@ export async function getUserResoleOrdersByID(orderID: string) {
       .getOne<ExpandedOrderRecord>(orderID, {
         expand: "shoes,shipping_address,order_items(order)",
       });
-    return { status: "success" as const, data: record };
-  } catch (error) {
+    return { success: true, data: record };
+  } catch (error: unknown) {
     console.error("getUserResoleOrdersByID error:", error);
-    return null;
-  }
-}
-
-interface ParsedOrderSubmission {
-  address: IAddress;
-  shoes: IResoleInfo[];
-  deliveryType: "Pickup" | "Shipping";
-  selectedAddressId?: string;
-  imageFiles: File[][];
-}
-
-const MAX_SHOE_IMAGES = 5;
-
-const orderAddressSchema = z.object({
-  fName: z.string().trim().min(1),
-  lName: z.string().trim().min(1),
-  email: z.string().trim().email(),
-  phone: z.string().trim().min(7),
-  address: z.string().optional().default(""),
-  apartment: z.string().optional().default(""),
-  city: z.string().optional().default(""),
-  province: z.string().optional().default(""),
-  postal: z.string().optional().default(""),
-});
-
-const orderShoeSchema = z.object({
-  size: z.union([z.string(), z.number()]).transform((v) => String(v)),
-  manufacturer: z.string().trim().min(1),
-  otherManufacturer: z.string().optional().default(""),
-  model: z.string().trim().min(1),
-  serviceType: z.string().trim().min(1),
-  image: z.string().optional().default(""),
-});
-
-function parseOrderSubmission(
-  input: FormData | IAddress,
-  legacyShoes?: IResoleInfo[],
-  legacyDeliveryType: "Pickup" | "Shipping" = "Shipping"
-): ParsedOrderSubmission {
-  if (!(input instanceof FormData)) {
     return {
-      address: orderAddressSchema.parse(input),
-      shoes: z
-        .array(orderShoeSchema)
-        .min(1)
-        .parse(legacyShoes || []),
-      deliveryType: legacyDeliveryType === "Pickup" ? "Pickup" : "Shipping",
-      imageFiles: [],
+      success: false,
+      error: getErrorMessage(error, "Order not found"),
     };
-  }
-
-  let rawAddress: unknown;
-  let rawShoes: unknown;
-  try {
-    rawAddress = JSON.parse((input.get("address") as string) || "{}");
-    rawShoes = JSON.parse((input.get("shoes") as string) || "[]");
-  } catch {
-    throw new Error("Invalid order payload.");
-  }
-
-  const address = orderAddressSchema.parse(rawAddress);
-  const shoes = z.array(orderShoeSchema).min(1).parse(rawShoes);
-  const rawDelivery = input.get("deliveryType");
-  const deliveryType: "Pickup" | "Shipping" =
-    rawDelivery === "Pickup" ? "Pickup" : "Shipping";
-  const rawAddrId = input.get("selectedAddressId");
-  const selectedAddressId =
-    typeof rawAddrId === "string" && rawAddrId.trim().length > 0
-      ? rawAddrId.trim()
-      : undefined;
-
-  const imageFiles = shoes.map((_, idx) =>
-    input
-      .getAll(`shoe_image_${idx}`)
-      .filter((f): f is File => f instanceof File && f.size > 0)
-      .slice(0, MAX_SHOE_IMAGES)
-  );
-
-  return { address, shoes, deliveryType, selectedAddressId, imageFiles };
-}
-
-async function createResoleItems(
-  pb: Awaited<ReturnType<typeof getServerPocketBase>>,
-  shoes: IResoleInfo[],
-  imageFiles: File[][],
-  userId?: string
-): Promise<{ createdIds: string[]; subtotal: number }> {
-  const createdIds: string[] = [];
-  let subtotal = 0;
-
-  for (let i = 0; i < shoes.length; i++) {
-    const shoe = shoes[i];
-    subtotal += getServicePrice(shoe.serviceType);
-
-    const numericSize = parseFloat(String(shoe.size));
-    const shoeFormData = new FormData();
-    shoeFormData.append(
-      "size",
-      String(Number.isFinite(numericSize) ? numericSize : 0)
-    );
-    shoeFormData.append(
-      "manufacturer",
-      resolveManufacturer(shoe.manufacturer, shoe.otherManufacturer)
-    );
-    shoeFormData.append("model", shoe.model);
-    shoeFormData.append("service_type", shoe.serviceType);
-    shoeFormData.append("addons", "");
-    shoeFormData.append("location", "Mississauga");
-    shoeFormData.append("status", ResoleItemsStatusOptions["Ordered"]);
-    if (userId) shoeFormData.append("user", userId);
-    for (const file of imageFiles[i] || []) {
-      shoeFormData.append("image", file);
-    }
-
-    const record = await pb
-      .collection(Collections.ResoleItems)
-      .create(shoeFormData);
-    createdIds.push(record.id);
-  }
-
-  return { createdIds, subtotal };
-}
-
-async function resolveShippingAddress(
-  pb: Awaited<ReturnType<typeof getServerPocketBase>>,
-  submission: ParsedOrderSubmission,
-  userId?: string
-): Promise<string | undefined> {
-  if (submission.selectedAddressId) {
-    if (!userId) {
-      throw new Error("Authentication required for saved shipping address.");
-    }
-    const existing = await pb
-      .collection(Collections.Addresses)
-      .getOne(submission.selectedAddressId);
-    if (existing.user !== userId) {
-      throw new Error("Invalid shipping address selection.");
-    }
-    return existing.id;
-  }
-
-  if (
-    !userId ||
-    submission.deliveryType !== "Shipping" ||
-    !submission.address.address
-  ) {
-    return undefined;
-  }
-
-  try {
-    const record = await pb.collection(Collections.Addresses).create({
-      user: userId,
-      type: AddressesTypeOptions.shipping,
-      first_name: submission.address.fName,
-      last_name: submission.address.lName,
-      phone: submission.address.phone,
-      street_line1: submission.address.address,
-      street_line2: submission.address.apartment || "",
-      city: submission.address.city,
-      province: submission.address.province,
-      postal_code: normalizePostalCode(submission.address.postal || ""),
-      country: "Canada",
-    });
-    return record.id;
-  } catch (addrErr) {
-    console.warn("Could not create shipping address record:", addrErr);
-    return undefined;
-  }
-}
-
-async function rollbackResoleItems(
-  pb: Awaited<ReturnType<typeof getServerPocketBase>>,
-  shoeIds: string[]
-) {
-  for (const shoeId of shoeIds) {
-    try {
-      await pb.collection(Collections.ResoleItems).delete(shoeId);
-    } catch (cleanupErr) {
-      console.error("Failed to cleanup resole item:", shoeId, cleanupErr);
-    }
   }
 }
 
@@ -271,23 +119,17 @@ async function rollbackResoleItems(
  * Create a resole order in PocketBase (supports FormData with file uploads).
  */
 export async function postResoleOrder(
-  input: FormData | IAddress,
-  legacyShoes?: IResoleInfo[],
-  legacyDeliveryType: "Pickup" | "Shipping" = "Shipping"
-): Promise<{
-  status: "success" | "error";
-  data?: ExpandedOrderRecord;
-  message?: string;
-}> {
+  input: FormData
+): Promise<ActionResult<ExpandedOrderRecord>> {
   const { pb, user } = await getServerAuthContext();
   const userId = user?.id;
   let submission: ParsedOrderSubmission;
   try {
-    submission = parseOrderSubmission(input, legacyShoes, legacyDeliveryType);
+    submission = parseOrderSubmission(input);
   } catch (error: unknown) {
     return {
-      status: "error",
-      message: getErrorMessage(error, "Invalid resole order data."),
+      success: false,
+      error: getErrorMessage(error, "Invalid resole order data."),
     };
   }
   let createdShoeIds: string[] = [];
@@ -333,13 +175,13 @@ export async function postResoleOrder(
     const order = await pb
       .collection(Collections.Orders)
       .create<ExpandedOrderRecord>(orderData);
-    return { status: "success", data: order };
+    return { success: true, data: order };
   } catch (error: unknown) {
     console.error("postResoleOrder error:", error);
     await rollbackResoleItems(pb, createdShoeIds);
     return {
-      status: "error",
-      message: getErrorMessage(error, "Failed to submit resole order."),
+      success: false,
+      error: getErrorMessage(error, "Failed to submit resole order."),
     };
   }
 }
@@ -350,22 +192,22 @@ export async function postResoleOrder(
 export async function updateResoleOrderById(
   orderID: string,
   data: Record<string, unknown>
-) {
+): Promise<ActionResult<OrdersResponse>> {
   const auth = await requireServerAdmin();
   if (!auth) {
-    return { status: "error" as const, message: "Unauthorized" };
+    return { success: false, error: "Unauthorized" };
   }
 
   try {
     const record = await auth.pb
       .collection(Collections.Orders)
       .update<OrdersResponse>(orderID, data);
-    return { status: "success" as const, data: record };
+    return { success: true, data: record };
   } catch (error: unknown) {
     console.error("updateResoleOrderById error:", error);
     return {
-      status: "error" as const,
-      message: getErrorMessage(error, "Update failed"),
+      success: false,
+      error: getErrorMessage(error, "Update failed"),
     };
   }
 }
@@ -373,20 +215,22 @@ export async function updateResoleOrderById(
 /**
  * Delete an order in PocketBase by ID (admin/employee only).
  */
-export async function deleteResoleOrderById(orderID: string) {
+export async function deleteResoleOrderById(
+  orderID: string
+): Promise<ActionResult<void>> {
   const auth = await requireServerAdmin();
   if (!auth) {
-    return { status: "error" as const, message: "Unauthorized" };
+    return { success: false, error: "Unauthorized" };
   }
 
   try {
     await auth.pb.collection(Collections.Orders).delete(orderID);
-    return { status: "success" as const };
+    return { success: true, data: undefined };
   } catch (error: unknown) {
     console.error("deleteResoleOrderById error:", error);
     return {
-      status: "error" as const,
-      message: getErrorMessage(error, "Delete failed"),
+      success: false,
+      error: getErrorMessage(error, "Delete failed"),
     };
   }
 }
@@ -394,14 +238,13 @@ export async function deleteResoleOrderById(orderID: string) {
 /**
  * Fetch all resole items from PocketBase (admin/employee only).
  */
-export async function getAllResoleShoes(page = 1, limit = 50) {
+export async function getAllResoleShoes(
+  page = 1,
+  limit = 50
+): Promise<ActionResult<PaginatedOrdersData<ResoleItemsResponse>>> {
   const auth = await requireServerAdmin();
   if (!auth) {
-    return {
-      status: "error" as const,
-      data: [] as ResoleItemsResponse[],
-      message: "Unauthorized",
-    };
+    return { success: false, error: "Unauthorized" };
   }
 
   try {
@@ -409,16 +252,17 @@ export async function getAllResoleShoes(page = 1, limit = 50) {
       .collection(Collections.ResoleItems)
       .getList<ResoleItemsResponse>(page, limit, { sort: "-created" });
     return {
-      status: "success" as const,
-      data: result.items,
-      totalItems: result.totalItems,
+      success: true,
+      data: {
+        items: result.items,
+        totalItems: result.totalItems,
+      },
     };
   } catch (error: unknown) {
     console.error("getAllResoleShoes error:", error);
     return {
-      status: "error" as const,
-      data: [] as ResoleItemsResponse[],
-      message: getErrorMessage(error, "Failed to fetch shoes"),
+      success: false,
+      error: getErrorMessage(error, "Failed to fetch shoes"),
     };
   }
 }
@@ -429,22 +273,22 @@ export async function getAllResoleShoes(page = 1, limit = 50) {
 export async function updateResoleShoeById(
   shoeID: string,
   data: Record<string, unknown>
-) {
+): Promise<ActionResult<ResoleItemsResponse>> {
   const auth = await requireServerAdmin();
   if (!auth) {
-    return { status: "error" as const, message: "Unauthorized" };
+    return { success: false, error: "Unauthorized" };
   }
 
   try {
     const record = await auth.pb
       .collection(Collections.ResoleItems)
       .update<ResoleItemsResponse>(shoeID, data);
-    return { status: "success" as const, data: record };
+    return { success: true, data: record };
   } catch (error: unknown) {
     console.error("updateResoleShoeById error:", error);
     return {
-      status: "error" as const,
-      message: getErrorMessage(error, "Update failed"),
+      success: false,
+      error: getErrorMessage(error, "Update failed"),
     };
   }
 }

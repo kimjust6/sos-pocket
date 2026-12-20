@@ -3,6 +3,12 @@
 import { requireServerAdmin } from "@/lib/pocketbase-server";
 import { getErrorMessage } from "@/lib/utils";
 import { Collections, UsersResponse } from "@/pocketbase-types";
+import { ActionResult } from "@/types";
+
+export interface PaginatedData<T> {
+  items: T[];
+  totalItems: number;
+}
 
 /**
  * Fetch paginated users for admin management.
@@ -10,15 +16,10 @@ import { Collections, UsersResponse } from "@/pocketbase-types";
 export async function getAllUsers(
   page = 1,
   limit = 50
-): Promise<{
-  status: "success" | "error";
-  data: UsersResponse[];
-  totalItems?: number;
-  message?: string;
-}> {
+): Promise<ActionResult<PaginatedData<UsersResponse>>> {
   const auth = await requireServerAdmin();
   if (!auth) {
-    return { status: "error", data: [], message: "Unauthorized" };
+    return { success: false, error: "Unauthorized" };
   }
 
   try {
@@ -29,16 +30,17 @@ export async function getAllUsers(
       });
 
     return {
-      status: "success",
-      data: result.items,
-      totalItems: result.totalItems,
+      success: true,
+      data: {
+        items: result.items,
+        totalItems: result.totalItems,
+      },
     };
   } catch (error: unknown) {
     console.error("getAllUsers error:", error);
     return {
-      status: "error",
-      data: [],
-      message: getErrorMessage(error, "Failed to fetch users"),
+      success: false,
+      error: getErrorMessage(error, "Failed to fetch users"),
     };
   }
 }

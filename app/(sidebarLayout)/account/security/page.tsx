@@ -4,11 +4,9 @@ import { ProfileAvatar } from "@/components/shared/profile-avatar";
 import React, { useEffect, useState, useRef } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import {
-  getPocketBase,
   getPocketBaseFileUrl,
-  refreshAuth,
+  updateUserProfile,
 } from "@/services/pocketbase.service";
-import { Collections } from "@/pocketbase-types";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -68,27 +66,25 @@ const SecurityPage = () => {
     e.preventDefault();
     if (!user) return;
 
-    try {
-      const pb = getPocketBase();
-      const formData = new FormData();
-      formData.append("name", editForm.name);
-      formData.append("phone", editForm.phone);
-      if (avatarFile) {
-        formData.append("avatar", avatarFile);
-      }
+    const formData = new FormData();
+    formData.append("name", editForm.name);
+    formData.append("phone", editForm.phone);
+    if (avatarFile) {
+      formData.append("avatar", avatarFile);
+    }
 
-      await pb.collection(Collections.Users).update(user.id, formData);
-      await refreshAuth();
+    const result = await updateUserProfile(user.id, formData);
+    if (result.success) {
       toast({
         title: "Profile Updated",
         description: "Your account details have been successfully saved.",
       });
       router.push("/account");
-    } catch (error) {
-      console.error("Failed to update profile", error);
+    } else {
       toast({
         title: "Update Failed",
         description:
+          result.error ||
           "There was an error updating your profile. Please try again.",
         variant: "destructive",
       });

@@ -10,11 +10,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { useAuth, useSignOut } from "@/hooks/use-auth";
-import {
-  adminSidebarItems,
-  guestSidebarItems,
-  userSidebarItems,
-} from "@/lib/constants";
+import { getSidebarItemsForRole } from "@/components/layout/sidebar-config";
 import { cn } from "@/lib/utils";
 import { sidebarAtom } from "@/stores/atoms";
 import { useAtom } from "jotai";
@@ -29,11 +25,7 @@ const HeaderNav = () => {
   const [sidebar, setSidebar] = useAtom(sidebarAtom);
   const [mobileSidebar, setMobileSidebar] = useState(false);
 
-  const sideNavItems = isStaff
-    ? adminSidebarItems
-    : user
-      ? userSidebarItems
-      : guestSidebarItems;
+  const sideNavItems = getSidebarItemsForRole(isStaff, Boolean(user));
 
   return (
     <>

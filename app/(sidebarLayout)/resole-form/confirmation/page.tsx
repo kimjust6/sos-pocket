@@ -34,7 +34,7 @@ function ConfirmationContent() {
     setIsLoadingOrder(true);
     getUserResoleOrdersByID(orderIdFromUrl)
       .then((res) => {
-        if (!cancelled && res?.status === "success" && res.data) {
+        if (!cancelled && res.success) {
           setLastOrder(res.data);
         }
       })

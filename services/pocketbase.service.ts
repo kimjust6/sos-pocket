@@ -1,37 +1,14 @@
-import PocketBase from "pocketbase";
 import { POCKETBASE_URL } from "@/lib/pocketbase-config";
 import { getErrorMessage, isStaffRole } from "@/lib/utils";
+import { Collections, UsersResponse } from "@/pocketbase-types";
 import {
-  Collections,
-  TypedPocketBase,
-  UsersResponse,
-} from "@/pocketbase-types";
+  clearAuthCookie,
+  getPocketBase,
+  getPocketBaseFileUrl,
+  syncAuthCookie,
+} from "@/services/pocketbase-client";
 
-let pb: TypedPocketBase | null = null;
-
-/**
- * Get the PocketBase client instance (browser singleton).
- */
-export function getPocketBase(): TypedPocketBase {
-  if (!pb) {
-    pb = new PocketBase(POCKETBASE_URL) as TypedPocketBase;
-  }
-  return pb;
-}
-
-/**
- * Build a public PocketBase file URL from a record and filename (or array of filenames).
- */
-export function getPocketBaseFileUrl(
-  record: { id: string; collectionId?: string; collectionName?: string },
-  filename?: string | string[] | null
-): string | null {
-  const file = Array.isArray(filename) ? filename[0] : filename;
-  if (!file) return null;
-  if (file.startsWith("http://") || file.startsWith("https://")) return file;
-  const col = record.collectionId || record.collectionName || "resole_items";
-  return `${POCKETBASE_URL}/api/files/${col}/${record.id}/${file}`;
-}
+export { getPocketBase, getPocketBaseFileUrl };
 
 export function isAuthenticated(): boolean {
   return getPocketBase().authStore.isValid;
@@ -47,24 +24,6 @@ export function isStaffUser(user?: UsersResponse | null): boolean {
 
 export function getAuthToken(): string | null {
   return getPocketBase().authStore.token || null;
-}
-
-function syncAuthCookie() {
-  if (typeof document === "undefined") return;
-  const client = getPocketBase();
-  const isHttps =
-    typeof window !== "undefined" && window.location.protocol === "https:";
-  document.cookie = client.authStore.exportToCookie({
-    httpOnly: false,
-    secure: isHttps,
-    sameSite: "Lax",
-  });
-}
-
-function clearAuthCookie() {
-  if (typeof document === "undefined") return;
-  document.cookie =
-    "pb_auth=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; SameSite=Lax;";
 }
 
 export async function loginWithEmail(email: string, password: string) {
@@ -223,6 +182,24 @@ export async function refreshAuth() {
     return {
       success: false as const,
       error: getErrorMessage(error, "Auth refresh failed"),
+    };
+  }
+}
+
+export async function updateUserProfile(userId: string, data: FormData) {
+  const client = getPocketBase();
+  try {
+    const updated = await client
+      .collection(Collections.Users)
+      .update<UsersResponse>(userId, data);
+    await client.collection(Collections.Users).authRefresh();
+    syncAuthCookie();
+    return { success: true as const, data: updated };
+  } catch (error: unknown) {
+    console.error("Profile update error:", error);
+    return {
+      success: false as const,
+      error: getErrorMessage(error, "Failed to update profile"),
     };
   }
 }

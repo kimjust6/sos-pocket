@@ -5,7 +5,8 @@ import { getUserAddresses } from "@/services/address.service";
 import { AddressesView } from "./addresses-view";
 
 const AddressesPage = async () => {
-  const addresses = await getUserAddresses();
+  const res = await getUserAddresses();
+  const addresses = res.success ? res.data : [];
 
   return (
     <div className="min-h-screen bg-muted/5 py-12">

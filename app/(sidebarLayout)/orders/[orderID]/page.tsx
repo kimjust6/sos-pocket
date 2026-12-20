@@ -1,14 +1,9 @@
 "use client";
 
 import Spinner from "@/components/shared/spinner";
-import {
-  ExpandedOrderRecord,
-  getOrderTotals,
-  NormalizedOrder,
-  normalizeOrder,
-} from "@/lib/orders";
+import { useOrderDetails } from "@/hooks/use-order-details";
+import { getOrderTotals } from "@/lib/orders";
 import { getPocketBaseFileUrl } from "@/services/pocketbase.service";
-import { getUserResoleOrdersByID } from "@/services/resole-order.service";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -23,29 +18,10 @@ import { ArrowLeft, Footprints, MapPin, Package } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useEffect, useState } from "react";
 
 export default function OrderDetailsPage() {
   const params = useParams<{ orderID: string }>();
-  const [order, setOrder] = useState<NormalizedOrder | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    const loadOrder = async () => {
-      setIsLoading(true);
-      const res = await getUserResoleOrdersByID(params.orderID);
-      if (res?.status === "success" && res?.data) {
-        setOrder(normalizeOrder(res.data as ExpandedOrderRecord));
-      } else {
-        setOrder(null);
-      }
-      setIsLoading(false);
-    };
-
-    if (params.orderID) {
-      loadOrder();
-    }
-  }, [params.orderID]);
+  const { order, isLoading } = useOrderDetails(params.orderID);
 
   const shoes = order?.shoesList ?? [];
 

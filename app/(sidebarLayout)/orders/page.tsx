@@ -3,14 +3,11 @@
 import { AuthPromptCard } from "@/components/shared/auth-guards";
 import Spinner from "@/components/shared/spinner";
 import { useAuth } from "@/hooks/use-auth";
+import { OrderTimeFilter, useUserOrders } from "@/hooks/use-orders";
 import {
-  ExpandedOrderRecord,
   getOrderStatusVariant as getStatusVariant,
   getOrderTotals,
-  NormalizedOrder,
-  normalizeOrder,
 } from "@/lib/orders";
-import { getUserOrders } from "@/services/resole-order.service";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -41,77 +38,20 @@ import {
   Truck,
 } from "lucide-react";
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState } from "react";
 
 export default function OrdersPage() {
   const { user, isLoading: authLoading } = useAuth();
-  const [orders, setOrders] = useState<NormalizedOrder[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [timeFilter, setTimeFilter] = useState("all");
-  const [activeTab, setActiveTab] = useState<"all" | "active" | "cancelled">(
-    "all"
-  );
-
-  const fetchOrders = useCallback(async (userId?: string) => {
-    if (!userId) {
-      setOrders([]);
-      setLoading(false);
-      return;
-    }
-
-    setLoading(true);
-    try {
-      const response = await getUserOrders(userId);
-      const ordersData = (response?.items || []) as ExpandedOrderRecord[];
-      setOrders(ordersData.map(normalizeOrder));
-    } catch (error) {
-      console.error("Error fetching orders:", error);
-      setOrders([]);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (!authLoading) {
-      fetchOrders(user?.id);
-    }
-  }, [authLoading, user?.id, fetchOrders]);
-
-  const filteredOrders = useMemo(() => {
-    const now = Date.now();
-    return orders.filter((order) => {
-      const status = (order.statusLabel || "").toLowerCase();
-      if (activeTab === "cancelled" && !status.includes("cancel")) {
-        return false;
-      }
-      if (activeTab === "active" && status.includes("cancel")) {
-        return false;
-      }
-
-      if (timeFilter !== "all" && order.created) {
-        const daysAgo = (now - new Date(order.created).getTime()) / 86400000;
-        if (timeFilter === "30d" && daysAgo > 30) return false;
-        if (timeFilter === "90d" && daysAgo > 90) return false;
-        if (timeFilter === "365d" && daysAgo > 365) return false;
-      }
-
-      if (searchQuery.trim()) {
-        const q = searchQuery.toLowerCase();
-        const matchesId = order.id?.toLowerCase().includes(q);
-        const matchesShoes = order.shoesList.some(
-          (s) =>
-            s.manufacturer?.toLowerCase().includes(q) ||
-            s.model?.toLowerCase().includes(q) ||
-            (s.service_type || "").toLowerCase().includes(q)
-        );
-        if (!matchesId && !matchesShoes) return false;
-      }
-
-      return true;
-    });
-  }, [orders, activeTab, timeFilter, searchQuery]);
+  const {
+    orders,
+    filteredOrders,
+    loading,
+    searchQuery,
+    setSearchQuery,
+    timeFilter,
+    setTimeFilter,
+    activeTab,
+    setActiveTab,
+  } = useUserOrders(user?.id, authLoading);
 
   if (loading) {
     return (
@@ -183,7 +123,9 @@ export default function OrdersPage() {
               className="pl-9"
             />
           </div>
-          <Select value={timeFilter} onValueChange={setTimeFilter}>
+          <Select
+            value={timeFilter}
+            onValueChange={(v) => setTimeFilter(v as OrderTimeFilter)}>
             <SelectTrigger className="w-[140px]">
               <SelectValue />
             </SelectTrigger>

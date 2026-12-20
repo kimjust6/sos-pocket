@@ -12,8 +12,15 @@ import {
 } from "@/components/ui/dialog";
 import { MapPin, Plus, Trash2, Pencil, MoreVertical } from "lucide-react";
 import { AddressesRecord } from "@/pocketbase-types";
-import { AddressForm } from "@/components/shared/address-form";
-import { deleteAddress } from "@/services/address.service";
+import {
+  AddressForm,
+  AddressFormValues,
+} from "@/components/shared/address-form";
+import {
+  createAddress,
+  deleteAddress,
+  updateAddress,
+} from "@/services/address.service";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/components/ui/use-toast";
 import {
@@ -29,6 +36,7 @@ interface AddressesViewProps {
 
 export function AddressesView({ addresses }: AddressesViewProps) {
   const [open, setOpen] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
   const [editingAddress, setEditingAddress] = useState<
     AddressesRecord | undefined
   >(undefined);
@@ -38,6 +46,38 @@ export function AddressesView({ addresses }: AddressesViewProps) {
   const handleEdit = (address: AddressesRecord) => {
     setEditingAddress(address);
     setOpen(true);
+  };
+
+  const handleSave = async (values: AddressFormValues) => {
+    setIsSaving(true);
+    try {
+      const result = editingAddress?.id
+        ? await updateAddress(editingAddress.id, values)
+        : await createAddress(values);
+
+      if (result.success) {
+        toast({
+          title: "Success",
+          description: editingAddress ? "Address updated" : "Address added",
+        });
+        router.refresh();
+        closeDialog();
+      } else {
+        toast({
+          title: "Error",
+          description: result.error,
+          variant: "destructive",
+        });
+      }
+    } catch {
+      toast({
+        title: "Error",
+        description: "Something went wrong",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const handleDelete = async (id: string, e: React.MouseEvent) => {
@@ -84,7 +124,11 @@ export function AddressesView({ addresses }: AddressesViewProps) {
                 {editingAddress ? "Edit Address" : "Add New Address"}
               </DialogTitle>
             </DialogHeader>
-            <AddressForm onSuccess={closeDialog} initialData={editingAddress} />
+            <AddressForm
+              initialData={editingAddress}
+              onSubmit={handleSave}
+              isSubmitting={isSaving}
+            />
           </DialogContent>
         </Dialog>
       </div>

@@ -7,21 +7,30 @@ import {
   AddressesResponse,
   Collections,
 } from "@/pocketbase-types";
+import { ActionResult } from "@/types";
 
-export async function getUserAddresses(): Promise<AddressesResponse[]> {
+export async function getUserAddresses(): Promise<
+  ActionResult<AddressesResponse[]>
+> {
   const { pb, user } = await getServerAuthContext();
-  if (!user) return [];
+  if (!user) {
+    return { success: false, error: "Not authenticated" };
+  }
 
   try {
-    return await pb
+    const records = await pb
       .collection(Collections.Addresses)
       .getFullList<AddressesResponse>({
         filter: pb.filter("user = {:userId}", { userId: user.id }),
         sort: "-created",
       });
-  } catch (error) {
+    return { success: true, data: records };
+  } catch (error: unknown) {
     console.error("getUserAddresses error:", error);
-    return [];
+    return {
+      success: false,
+      error: getErrorMessage(error, "Failed to load addresses"),
+    };
   }
 }
 
