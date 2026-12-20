@@ -10,26 +10,43 @@ import {
   onAuthStateChange,
 } from "@/services/auth.service";
 
-function subscribeAuth(onStoreChange: () => void) {
-  return onAuthStateChange(() => {
-    onStoreChange();
-  });
+let cachedJson: string | undefined;
+let cachedUser: UsersResponse | null = null;
+
+function getClientSnapshot(): UsersResponse | null {
+  const current = getCurrentUser();
+  const nextJson = current ? JSON.stringify(current) : "";
+  if (nextJson !== cachedJson) {
+    cachedJson = nextJson;
+    cachedUser = current;
+  }
+  return cachedUser;
 }
 
 function getServerSnapshot(): UsersResponse | null {
   return null;
 }
 
+function subscribeAuth(onStoreChange: () => void) {
+  return onAuthStateChange(() => {
+    onStoreChange();
+  });
+}
+
+const emptySubscribe = () => () => {};
+const getClientLoading = () => false;
+const getServerLoading = () => true;
+
 export function useAuth() {
   const user = useSyncExternalStore(
     subscribeAuth,
-    getCurrentUser,
+    getClientSnapshot,
     getServerSnapshot
   );
   const isLoading = useSyncExternalStore(
-    subscribeAuth,
-    () => false,
-    () => true
+    emptySubscribe,
+    getClientLoading,
+    getServerLoading
   );
 
   return {
