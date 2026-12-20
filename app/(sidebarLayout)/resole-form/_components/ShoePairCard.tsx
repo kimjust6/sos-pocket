@@ -39,7 +39,7 @@ import {
   Trash2,
   Wrench,
 } from "lucide-react";
-import { UseFormReturn } from "react-hook-form";
+import { useFormContext } from "react-hook-form";
 import { MultiImageDropzone } from "./MultiImageDropzone";
 import { ServiceSelectorCards } from "./ServiceSelectorCards";
 import {
@@ -51,10 +51,6 @@ import {
 interface ShoePairCardProps {
   index: number;
   totalPairs: number;
-  form: Pick<
-    UseFormReturn<ResoleWizardFormValues>,
-    "control" | "watch" | "setValue" | "clearErrors"
-  >;
   isExpanded: boolean;
   onToggleExpand: () => void;
   onDuplicate: () => void;
@@ -64,19 +60,19 @@ interface ShoePairCardProps {
 export function ShoePairCard({
   index,
   totalPairs,
-  form,
   isExpanded,
   onToggleExpand,
   onDuplicate,
   onRemove,
 }: ShoePairCardProps) {
+  const form = useFormContext<ResoleWizardFormValues>();
   const manufacturer = form.watch(`shoes.${index}.manufacturer`);
   const otherManufacturer = form.watch(`shoes.${index}.otherManufacturer`);
   const model = form.watch(`shoes.${index}.model`);
   const size = form.watch(`shoes.${index}.size`);
   const sizeUnit = form.watch(`shoes.${index}.sizeUnit`) || "EU";
   const serviceType = form.watch(`shoes.${index}.serviceType`);
-  const imageFiles = (form.watch(`shoes.${index}.imageFiles`) || []) as File[];
+  const imageFiles = form.watch(`shoes.${index}.imageFiles`) || [];
   const firstImage = imageFiles[0];
 
   const pairPrice = getServicePrice(serviceType || "");
@@ -330,7 +326,7 @@ export function ShoePairCard({
                 </div>
                 <FormControl>
                   <MultiImageDropzone
-                    value={(field.value as File[]) || []}
+                    value={field.value || []}
                     onChange={(files) => field.onChange(files)}
                   />
                 </FormControl>

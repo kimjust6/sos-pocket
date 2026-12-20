@@ -24,7 +24,7 @@ import { ActionResult } from "@/types";
 interface AddressModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  editingAddress?: AddressesResponse | null;
+  editingAddress?: Partial<AddressesRecord> | null;
   defaultContact?: {
     fName?: string;
     lName?: string;
@@ -73,7 +73,7 @@ export function AddressModal({
 
     setIsSaving(false);
 
-    if (res.success && res.data) {
+    if (res.success) {
       toast({
         title: editingAddress ? "Address updated" : "Address added",
         description: `${payload.street_line1}, ${payload.city}`,

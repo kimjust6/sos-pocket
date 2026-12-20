@@ -13,7 +13,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useAuth, useSignOut } from "@/hooks/use-auth";
-import { getPocketBaseFileUrl } from "@/services/pocketbase.service";
+import { getPocketBaseFileUrl } from "@/services/pocketbase-client";
 import {
   ChevronDown,
   CreditCard,

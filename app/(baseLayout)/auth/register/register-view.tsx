@@ -4,7 +4,7 @@ import { AuthSplitShell } from "@/components/shared/auth-split-shell";
 import { GoogleOAuthButton } from "@/components/shared/google-oauth-button";
 import Spinner from "@/components/shared/spinner";
 import { getErrorMessage } from "@/lib/utils";
-import { registerWithEmail } from "@/services/pocketbase.service";
+import { registerWithEmail } from "@/services/auth.service";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { TermsOfServiceDialog } from "@/components/shared/terms-of-service-dialog";

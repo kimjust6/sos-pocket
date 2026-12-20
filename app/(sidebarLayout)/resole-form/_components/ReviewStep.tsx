@@ -10,11 +10,9 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { resolveManufacturer } from "@/lib/utils";
 import { Edit2, MapPin, ShieldCheck, Truck } from "lucide-react";
 import {
-  formatShoeSize,
-  getServicePrice,
+  formatShoeDisplay,
   ResoleStep,
   ResoleWizardFormValues,
 } from "./resole-types";
@@ -51,13 +49,7 @@ export function ReviewStep({ values, onEditStep }: ReviewStepProps) {
         </CardHeader>
         <CardContent className="divide-y pt-2">
           {values.shoes.map((shoe, idx) => {
-            const brand = resolveManufacturer(
-              shoe.manufacturer,
-              shoe.otherManufacturer,
-              "Custom"
-            );
-            const price = getServicePrice(shoe.serviceType);
-            const sizeText = formatShoeSize(shoe.size, shoe.sizeUnit || "EU");
+            const { price, sizeText, title } = formatShoeDisplay(shoe);
 
             return (
               <div
@@ -65,14 +57,12 @@ export function ReviewStep({ values, onEditStep }: ReviewStepProps) {
                 className="flex items-center justify-between gap-4 py-3.5">
                 <div className="flex items-center gap-3 min-w-0">
                   <FileThumbnail
-                    file={(shoe.imageFiles || [])[0] as File | undefined}
+                    file={(shoe.imageFiles || [])[0]}
                     className="h-12 w-12"
                     iconClassName="h-5 w-5"
                   />
                   <div className="min-w-0">
-                    <p className="font-medium text-sm truncate">
-                      {brand} {shoe.model}
-                    </p>
+                    <p className="font-medium text-sm truncate">{title}</p>
                     <p className="text-xs text-muted-foreground">
                       Size {sizeText} · {shoe.serviceType}
                     </p>

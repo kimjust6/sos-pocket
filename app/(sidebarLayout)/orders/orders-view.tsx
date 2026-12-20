@@ -1,11 +1,13 @@
 "use client";
 
 import {
+  filterOrders,
   getOrderStatusVariant as getStatusVariant,
   getOrderTotals,
   NormalizedOrder,
+  OrderTabFilter,
+  OrderTimeFilter,
 } from "@/lib/orders";
-import { OrderTabFilter, OrderTimeFilter } from "@/hooks/use-orders";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -32,12 +34,6 @@ import {
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
-const TIME_FILTER_DAYS: Record<Exclude<OrderTimeFilter, "all">, number> = {
-  "30d": 30,
-  "90d": 90,
-  "365d": 365,
-};
-
 interface OrdersViewProps {
   initialOrders: NormalizedOrder[];
 }
@@ -48,33 +44,16 @@ export function OrdersView({ initialOrders }: OrdersViewProps) {
   const [activeTab, setActiveTab] = useState<OrderTabFilter>("all");
   const [now] = useState(() => Date.now());
 
-  const filteredOrders = useMemo(() => {
-    return initialOrders.filter((order) => {
-      const status = (order.statusLabel || "").toLowerCase();
-      if (activeTab === "cancelled" && !status.includes("cancel")) return false;
-      if (activeTab === "active" && status.includes("cancel")) return false;
-
-      if (timeFilter !== "all" && order.created) {
-        const maxDays = TIME_FILTER_DAYS[timeFilter];
-        const daysAgo = (now - new Date(order.created).getTime()) / 86400000;
-        if (daysAgo > maxDays) return false;
-      }
-
-      if (searchQuery.trim()) {
-        const q = searchQuery.toLowerCase();
-        const matchesId = order.id?.toLowerCase().includes(q);
-        const matchesShoes = order.shoesList.some(
-          (s) =>
-            s.manufacturer?.toLowerCase().includes(q) ||
-            s.model?.toLowerCase().includes(q) ||
-            (s.service_type || "").toLowerCase().includes(q)
-        );
-        if (!matchesId && !matchesShoes) return false;
-      }
-
-      return true;
-    });
-  }, [initialOrders, activeTab, timeFilter, searchQuery, now]);
+  const filteredOrders = useMemo(
+    () =>
+      filterOrders(initialOrders, {
+        tab: activeTab,
+        timeFilter,
+        searchQuery,
+        now,
+      }),
+    [initialOrders, activeTab, timeFilter, searchQuery, now]
+  );
 
   return (
     <div className="mx-auto max-w-7xl 3xl:max-w-[1800px] space-y-6 px-4 py-8 sm:px-6 lg:px-8">

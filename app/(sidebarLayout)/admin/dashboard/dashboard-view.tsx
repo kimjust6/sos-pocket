@@ -29,12 +29,10 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useToast } from "@/components/ui/use-toast";
+import { AdminOrderRow } from "@/lib/orders";
 import { Package, Search } from "lucide-react";
 import { useState } from "react";
-import {
-  AdminOrderRow,
-  OrderDetailDialog,
-} from "./_components/OrderDetailDialog";
+import { OrderDetailDialog } from "./_components/OrderDetailDialog";
 
 interface AdminDashboardProps {
   initialOrders: AdminOrderRow[];
@@ -59,7 +57,7 @@ export default function AdminDashboard({
     updateOrderStatus,
     activeCount,
     completedCount,
-  } = useAdminOrders(true, false, {
+  } = useAdminOrders({
     orders: initialOrders,
     totalItems: initialTotalItems,
   });

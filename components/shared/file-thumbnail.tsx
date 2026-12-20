@@ -2,7 +2,7 @@
 
 import { cn } from "@/lib/utils";
 import { Footprints } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo } from "react";
 
 interface FileThumbnailProps {
   file?: File | null;
@@ -20,19 +20,20 @@ export function FileThumbnail({
   className = "h-10 w-10",
   iconClassName = "h-5 w-5",
 }: FileThumbnailProps) {
-  const [url, setUrl] = useState<string | null>(null);
+  const url = useMemo(
+    () => (file instanceof File ? URL.createObjectURL(file) : null),
+    [file]
+  );
 
   useEffect(() => {
-    if (file instanceof File) {
-      const nextUrl = URL.createObjectURL(file);
-      setUrl(nextUrl);
-      return () => URL.revokeObjectURL(nextUrl);
-    }
-    setUrl(null);
-  }, [file]);
+    return () => {
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [url]);
 
   if (url) {
     return (
+      // eslint-disable-next-line @next/next/no-img-element
       <img
         src={url}
         alt={alt}

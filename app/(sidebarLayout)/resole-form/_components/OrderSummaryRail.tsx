@@ -11,11 +11,9 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { resolveManufacturer } from "@/lib/utils";
 import { ArrowLeft, ArrowRight, Clock, MapPin, Truck } from "lucide-react";
 import {
-  formatShoeSize,
-  getServicePrice,
+  formatShoeDisplay,
   ResoleShoeFormItem,
   ResoleStep,
 } from "./resole-types";
@@ -44,7 +42,7 @@ export function OrderSummaryRail({
   onBack,
 }: OrderSummaryRailProps) {
   const estimatedSubtotal = shoes.reduce(
-    (sum, s) => sum + getServicePrice(s.serviceType || ""),
+    (sum, s) => sum + formatShoeDisplay(s).price,
     0
   );
 
@@ -83,20 +81,12 @@ export function OrderSummaryRail({
           <CardContent className="space-y-4 pt-4">
             <div className="space-y-3 max-h-[320px] overflow-y-auto pr-1">
               {shoes.map((shoe, idx) => {
-                const brand = resolveManufacturer(
-                  shoe.manufacturer,
-                  shoe.otherManufacturer,
-                  "Custom"
-                );
-                const price = getServicePrice(shoe.serviceType || "");
-                const sizeText = formatShoeSize(
-                  shoe.size || "",
-                  shoe.sizeUnit || "EU"
-                );
-                const title =
-                  brand || shoe.model
-                    ? `${brand || ""} ${shoe.model || ""}`.trim()
-                    : `Pair #${idx + 1}`;
+                const {
+                  price,
+                  sizeText,
+                  title: formattedTitle,
+                } = formatShoeDisplay(shoe);
+                const title = formattedTitle || `Pair #${idx + 1}`;
 
                 return (
                   <div
@@ -104,7 +94,7 @@ export function OrderSummaryRail({
                     className="flex items-center justify-between gap-3 text-sm">
                     <div className="flex items-center gap-2.5 min-w-0">
                       <FileThumbnail
-                        file={(shoe.imageFiles || [])[0] as File | undefined}
+                        file={(shoe.imageFiles || [])[0]}
                         alt="Pair thumbnail"
                         className="h-9 w-9"
                         iconClassName="h-4 w-4"

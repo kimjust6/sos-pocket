@@ -1,6 +1,5 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -25,15 +24,11 @@ import {
 import { AddressesResponse } from "@/pocketbase-types";
 import { cn } from "@/lib/utils";
 import { Check, Clock, MapPin, Truck } from "lucide-react";
-import { UseFormReturn } from "react-hook-form";
+import { useFormContext } from "react-hook-form";
 import { ResoleWizardFormValues } from "./resole-types";
 import { SavedAddressSection } from "./SavedAddressSection";
 
 interface DeliveryStepProps {
-  form: Pick<
-    UseFormReturn<ResoleWizardFormValues>,
-    "control" | "watch" | "getValues" | "setValue" | "clearErrors"
-  >;
   isAuthenticated: boolean;
   savedAddresses: AddressesResponse[];
   selectedSavedAddressId: string | null;
@@ -63,13 +58,13 @@ const DELIVERY_OPTIONS = [
 ];
 
 export function DeliveryStep({
-  form,
   isAuthenticated,
   savedAddresses,
   selectedSavedAddressId,
   onSelectAddress,
   onAddressSaved,
 }: DeliveryStepProps) {
+  const form = useFormContext<ResoleWizardFormValues>();
   const deliveryType = form.watch("deliveryType");
 
   return (

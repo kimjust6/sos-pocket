@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { authenticateWithGoogle } from "@/services/pocketbase.service";
+import { authenticateWithGoogle } from "@/services/auth.service";
 import Spinner from "@/components/shared/spinner";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/use-toast";

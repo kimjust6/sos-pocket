@@ -2,10 +2,8 @@
 
 import { ProfileAvatar } from "@/components/shared/profile-avatar";
 import { UsersResponse } from "@/pocketbase-types";
-import {
-  getPocketBaseFileUrl,
-  updateUserProfile,
-} from "@/services/pocketbase.service";
+import { updateUserProfile } from "@/services/auth.service";
+import { getPocketBaseFileUrl } from "@/services/pocketbase-client";
 import { Button } from "@/components/ui/button";
 import {
   Card,

@@ -4,7 +4,7 @@ import Spinner from "@/components/shared/spinner";
 import {
   confirmPasswordReset,
   requestPasswordReset,
-} from "@/services/pocketbase.service";
+} from "@/services/auth.service";
 import { Button } from "@/components/ui/button";
 import {
   Card,

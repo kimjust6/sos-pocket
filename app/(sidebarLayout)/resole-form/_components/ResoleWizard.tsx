@@ -87,7 +87,6 @@ export function ResoleWizard() {
                         key={field.id}
                         index={index}
                         totalPairs={fields.length}
-                        form={form}
                         isExpanded={expandedIndex === index}
                         onToggleExpand={() =>
                           setExpandedIndex((prev) =>
@@ -113,7 +112,6 @@ export function ResoleWizard() {
 
               {currentStep === 2 && (
                 <DeliveryStep
-                  form={form}
                   isAuthenticated={isAuthenticated}
                   savedAddresses={savedAddresses}
                   selectedSavedAddressId={selectedSavedAddressId}

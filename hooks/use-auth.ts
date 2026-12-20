@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { UsersResponse } from "@/pocketbase-types";
 import {
@@ -8,20 +8,29 @@ import {
   isStaffUser,
   logout,
   onAuthStateChange,
-} from "@/services/pocketbase.service";
+} from "@/services/auth.service";
+
+function subscribeAuth(onStoreChange: () => void) {
+  return onAuthStateChange(() => {
+    onStoreChange();
+  });
+}
+
+function getServerSnapshot(): UsersResponse | null {
+  return null;
+}
 
 export function useAuth() {
-  const [user, setUser] = useState<UsersResponse | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    setUser(getCurrentUser());
-    setIsLoading(false);
-
-    return onAuthStateChange((_token, record) => {
-      setUser(record);
-    });
-  }, []);
+  const user = useSyncExternalStore(
+    subscribeAuth,
+    getCurrentUser,
+    getServerSnapshot
+  );
+  const isLoading = useSyncExternalStore(
+    subscribeAuth,
+    () => false,
+    () => true
+  );
 
   return {
     user,

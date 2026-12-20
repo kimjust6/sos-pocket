@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { AddressesResponse } from "@/pocketbase-types";
-import { AddressModal } from "./AddressModal";
+import { AddressModal } from "@/components/shared/address-modal";
 
 interface SavedAddressSectionProps {
   isAuthenticated: boolean;

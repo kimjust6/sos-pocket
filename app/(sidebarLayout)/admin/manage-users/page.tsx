@@ -1,15 +1,9 @@
 import type { Metadata } from "next";
+import { AdminAccessDenied } from "@/components/shared/admin-access-denied";
 import { requireServerAdmin } from "@/lib/pocketbase-server";
-import { getAllUsers } from "@/services/auth.service";
+import { getAllUsers } from "@/services/admin-users.service";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import {
   Table,
   TableBody,
@@ -18,8 +12,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { ShieldAlert, Users } from "lucide-react";
-import Link from "next/link";
+import { Users } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Manage Users",
@@ -30,22 +23,7 @@ export default async function ManageUsersPage() {
   const auth = await requireServerAdmin();
   if (!auth) {
     return (
-      <div className="mx-auto flex min-h-[60vh] max-w-md items-center justify-center px-4">
-        <Card className="w-full text-center">
-          <CardHeader>
-            <ShieldAlert className="mx-auto h-10 w-10 text-destructive" />
-            <CardTitle>Admin Access Required</CardTitle>
-            <CardDescription>
-              Only admins and employees can view user accounts.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Button asChild variant="outline">
-              <Link href="/">Back to Home</Link>
-            </Button>
-          </CardContent>
-        </Card>
-      </div>
+      <AdminAccessDenied description="Only admins and employees can view user accounts." />
     );
   }
 

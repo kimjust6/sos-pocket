@@ -1,0 +1,94 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { UseFormReturn } from "react-hook-form";
+import { AddressesResponse } from "@/pocketbase-types";
+import { getUserAddresses } from "@/services/address.service";
+import { ResoleWizardFormValues } from "./resole-types";
+
+export function useResoleAddresses(
+  form: UseFormReturn<ResoleWizardFormValues>,
+  userId?: string,
+  userEmail?: string
+) {
+  const [savedAddresses, setSavedAddresses] = useState<AddressesResponse[]>([]);
+  const [selectedSavedAddressId, setSelectedSavedAddressId] = useState<
+    string | null
+  >(null);
+
+  const applyAddressRecord = useCallback(
+    (saved: AddressesResponse, onlyEmptyContact = false) => {
+      setSelectedSavedAddressId(saved.id);
+      if (!onlyEmptyContact || !form.getValues("fName")) {
+        form.setValue("fName", saved.first_name || "", {
+          shouldValidate: true,
+        });
+      }
+      if (!onlyEmptyContact || !form.getValues("lName")) {
+        form.setValue("lName", saved.last_name || "", {
+          shouldValidate: true,
+        });
+      }
+      if (!onlyEmptyContact || !form.getValues("phone")) {
+        form.setValue("phone", saved.phone || "", { shouldValidate: true });
+      }
+      form.setValue("address", saved.street_line1 || "", {
+        shouldValidate: true,
+      });
+      form.setValue("apartment", saved.street_line2 || "", {
+        shouldValidate: true,
+      });
+      form.setValue("city", saved.city || "", { shouldValidate: true });
+      form.setValue("province", saved.province || "", { shouldValidate: true });
+      form.setValue("postal", (saved.postal_code || "").toUpperCase(), {
+        shouldValidate: true,
+      });
+    },
+    [form]
+  );
+
+  useEffect(() => {
+    let cancelled = false;
+    if (userEmail && !form.getValues("email")) {
+      form.setValue("email", userEmail, { shouldDirty: true });
+    }
+    if (userId) {
+      getUserAddresses().then((res) => {
+        if (cancelled || !res.success) return;
+        setSavedAddresses(res.data);
+        if (res.data.length > 0) {
+          applyAddressRecord(res.data[0], true);
+        }
+      });
+    }
+    return () => {
+      cancelled = true;
+    };
+  }, [userId, userEmail, form, applyAddressRecord]);
+
+  const handleApplySavedAddress = useCallback(
+    (saved: AddressesResponse) => {
+      applyAddressRecord(saved, false);
+    },
+    [applyAddressRecord]
+  );
+
+  const handleAddressSaved = useCallback(
+    (saved: AddressesResponse, isEdit: boolean) => {
+      setSavedAddresses((prev) =>
+        isEdit
+          ? prev.map((a) => (a.id === saved.id ? saved : a))
+          : [saved, ...prev]
+      );
+      applyAddressRecord(saved, false);
+    },
+    [applyAddressRecord]
+  );
+
+  return {
+    savedAddresses: userId ? savedAddresses : [],
+    selectedSavedAddressId: userId ? selectedSavedAddressId : null,
+    handleApplySavedAddress,
+    handleAddressSaved,
+  };
+}

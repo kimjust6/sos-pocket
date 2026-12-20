@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { footerItems } from "@/lib/constants";
+import { footerItems } from "./footer-config";
 import { Instagram, Mountain } from "lucide-react";
 
 const Footer = () => {

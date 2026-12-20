@@ -21,7 +21,7 @@ import {
   ResoleItemsResponse,
   ResoleItemsStatusOptions,
 } from "@/pocketbase-types";
-import { updateResoleShoeById } from "@/services/resole-order.service";
+import { updateResoleShoeById } from "@/services/resole-item.service";
 import { Footprints } from "lucide-react";
 import { useState } from "react";
 

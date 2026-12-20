@@ -1,3 +1,4 @@
+import { DEFAULT_COUNTRY } from "@/lib/constants";
 import {
   AddressesResponse,
   OrdersResponse,
@@ -39,6 +40,12 @@ export interface NormalizedOrder extends ExpandedOrderRecord {
   shoesList: ResoleItemsResponse[];
 }
 
+export interface AdminOrderRow extends NormalizedOrder {
+  customerName: string;
+  customerEmail: string;
+  customerPhone: string;
+}
+
 export function normalizeOrder(order: ExpandedOrderRecord): NormalizedOrder {
   const expandedShoes = order.expand?.shoes;
   const shoesList = expandedShoes
@@ -61,8 +68,18 @@ export function normalizeOrder(order: ExpandedOrderRecord): NormalizedOrder {
     city: shipping?.city || notes.city || "",
     province: shipping?.province || notes.province || "",
     postal_code: shipping?.postal_code || notes.postal_code || "",
-    country: shipping?.country || notes.country || "Canada",
+    country: shipping?.country || notes.country || DEFAULT_COUNTRY,
     shoesList,
+  };
+}
+
+export function toAdminOrderRow(raw: ExpandedOrderRecord): AdminOrderRow {
+  const order = normalizeOrder(raw);
+  return {
+    ...order,
+    customerName: `${order.first_name} ${order.last_name}`.trim() || "Guest",
+    customerEmail: order.email || "—",
+    customerPhone: order.phone || "—",
   };
 }
 
@@ -95,4 +112,73 @@ const ORDER_STATUS_VARIANTS: Record<string, OrderStatusVariant> = {
 export function getOrderStatusVariant(status?: string): OrderStatusVariant {
   const normalized = (status || "").trim().toLowerCase();
   return ORDER_STATUS_VARIANTS[normalized] ?? "secondary";
+}
+
+export type OrderTabFilter = "all" | "active" | "cancelled";
+export type OrderTimeFilter = "all" | "30d" | "90d" | "365d";
+
+const TIME_FILTER_DAYS: Record<Exclude<OrderTimeFilter, "all">, number> = {
+  "30d": 30,
+  "90d": 90,
+  "365d": 365,
+};
+
+export interface OrderFilterCriteria {
+  tab: OrderTabFilter;
+  timeFilter: OrderTimeFilter;
+  searchQuery: string;
+  now?: number;
+}
+
+export function filterOrders(
+  orders: NormalizedOrder[],
+  { tab, timeFilter, searchQuery, now = Date.now() }: OrderFilterCriteria
+): NormalizedOrder[] {
+  const trimmedQuery = searchQuery.trim().toLowerCase();
+
+  return orders.filter((order) => {
+    const status = (order.statusLabel || "").toLowerCase();
+    if (tab === "cancelled" && !status.includes("cancel")) return false;
+    if (tab === "active" && status.includes("cancel")) return false;
+
+    if (timeFilter !== "all" && order.created) {
+      const maxDays = TIME_FILTER_DAYS[timeFilter];
+      const daysAgo = (now - new Date(order.created).getTime()) / 86400000;
+      if (daysAgo > maxDays) return false;
+    }
+
+    if (trimmedQuery) {
+      const matchesId = order.id?.toLowerCase().includes(trimmedQuery);
+      const matchesShoes = order.shoesList.some(
+        (s) =>
+          s.manufacturer?.toLowerCase().includes(trimmedQuery) ||
+          s.model?.toLowerCase().includes(trimmedQuery) ||
+          (s.service_type || "").toLowerCase().includes(trimmedQuery)
+      );
+      if (!matchesId && !matchesShoes) return false;
+    }
+
+    return true;
+  });
+}
+
+export function filterAdminOrders(
+  orders: AdminOrderRow[],
+  statusFilter: string,
+  search: string
+): AdminOrderRow[] {
+  const q = search.trim().toLowerCase();
+  return orders.filter((o) => {
+    if (statusFilter !== "all" && o.statusLabel !== statusFilter) {
+      return false;
+    }
+    if (q) {
+      const matches =
+        o.id?.toLowerCase().includes(q) ||
+        o.customerName?.toLowerCase().includes(q) ||
+        o.customerEmail?.toLowerCase().includes(q);
+      if (!matches) return false;
+    }
+    return true;
+  });
 }

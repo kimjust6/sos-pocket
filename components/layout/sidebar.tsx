@@ -56,16 +56,21 @@ const Sidebar = () => {
             "justify-start mt-1"
           );
 
+          const Icon = navItem.icon;
           return sidebar ? (
             <Link key={navItem.link} href={navItem.link} className={linkClass}>
-              <div>{navItem.icon}</div>
+              <div>
+                <Icon />
+              </div>
               <span className="ml-3">{navItem.name}</span>
             </Link>
           ) : (
             <Tooltip delayDuration={0} key={"tooltip" + navItem.link}>
               <TooltipTrigger asChild>
                 <Link href={navItem.link} className={linkClass}>
-                  <div>{navItem.icon}</div>
+                  <div>
+                    <Icon />
+                  </div>
                 </Link>
               </TooltipTrigger>
               <TooltipContent side="right">

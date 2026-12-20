@@ -1,5 +1,5 @@
 import { getServicePrice, resoleServices } from "@/lib/constants";
-import { CANADIAN_POSTAL_REGEX } from "@/lib/utils";
+import { CANADIAN_POSTAL_REGEX, resolveManufacturer } from "@/lib/utils";
 import { z } from "zod";
 
 export { getServicePrice };
@@ -13,29 +13,11 @@ export interface ServiceOptionMeta {
   description: string;
 }
 
-const SERVICE_DESCRIPTIONS: Record<
-  string,
-  { tagline: string; description: string }
-> = {
-  "Half Resole": {
-    tagline: "Half-sole rubber replacement",
-    description:
-      "Best when sole rubber is worn thin, before a hole reaches the rand.",
-  },
-  "Resole + Rand Repair": {
-    tagline: "Sole + toe cap rebuild",
-    description:
-      "Needed when wear has broken through the toe rubber into the rand.",
-  },
-};
-
 export const SERVICE_OPTIONS: ServiceOptionMeta[] = resoleServices.map((s) => ({
   name: s.name,
   price: s.price,
-  tagline: SERVICE_DESCRIPTIONS[s.name]?.tagline ?? "Climbing shoe repair",
-  description:
-    SERVICE_DESCRIPTIONS[s.name]?.description ??
-    "Professional climbing shoe repair.",
+  tagline: s.tagline,
+  description: s.description,
 }));
 
 export const shoeItemSchema = z
@@ -52,7 +34,7 @@ export const shoeItemSchema = z
       }, "Please enter a valid numeric shoe size (e.g. 41.5 or 8.5)."),
     sizeUnit: z.enum(["EU", "US"]),
     serviceType: z.string().min(1, "Please select a service."),
-    imageFiles: z.array(z.any()).optional(),
+    imageFiles: z.array(z.custom<File>((v) => v instanceof File)).optional(),
   })
   .refine(
     (val) =>
@@ -145,4 +127,29 @@ export function parseStoredSize(rawSize: string): {
     return { size: euMatch[1].trim(), sizeUnit: "EU" };
   }
   return { size: trimmed, sizeUnit: "EU" };
+}
+
+export function formatShoeDisplay(
+  shoe: Pick<
+    ResoleShoeFormItem,
+    | "manufacturer"
+    | "otherManufacturer"
+    | "model"
+    | "size"
+    | "sizeUnit"
+    | "serviceType"
+  >,
+  fallbackBrand = "Custom"
+) {
+  const brand = resolveManufacturer(
+    shoe.manufacturer,
+    shoe.otherManufacturer,
+    fallbackBrand
+  );
+  const price = getServicePrice(shoe.serviceType || "");
+  const sizeText = formatShoeSize(shoe.size || "", shoe.sizeUnit || "EU");
+  const title =
+    brand || shoe.model ? `${brand || ""} ${shoe.model || ""}`.trim() : "";
+
+  return { brand, price, sizeText, title };
 }

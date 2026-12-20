@@ -4,7 +4,7 @@ import Spinner from "@/components/shared/spinner";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/use-toast";
 import { getErrorMessage, getSafeCallbackUrl } from "@/lib/utils";
-import { loginWithGoogle } from "@/services/pocketbase.service";
+import { loginWithGoogle } from "@/services/auth.service";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { FcGoogle } from "react-icons/fc";

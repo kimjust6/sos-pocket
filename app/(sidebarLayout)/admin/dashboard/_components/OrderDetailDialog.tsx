@@ -16,14 +16,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { ORDER_STATUSES } from "@/lib/constants";
-import { NormalizedOrder } from "@/lib/orders";
+import { AdminOrderRow } from "@/lib/orders";
 import { Footprints } from "lucide-react";
-
-export interface AdminOrderRow extends NormalizedOrder {
-  customerName: string;
-  customerEmail: string;
-  customerPhone: string;
-}
 
 interface OrderDetailDialogProps {
   order: AdminOrderRow | null;

@@ -2,7 +2,7 @@
 
 import { cn } from "@/lib/utils";
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 const FALLBACK_AVATAR = "/images/avatar-fallback.svg";
 
@@ -19,12 +19,8 @@ export function ProfileAvatar({
   size = 40,
   className,
 }: ProfileAvatarProps) {
-  const [hasError, setHasError] = useState(false);
-
-  useEffect(() => {
-    setHasError(false);
-  }, [src]);
-
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const hasError = Boolean(src && failedSrc === src);
   const resolvedSrc = !hasError && src ? src : FALLBACK_AVATAR;
 
   return (
@@ -34,7 +30,9 @@ export function ProfileAvatar({
       width={size}
       height={size}
       unoptimized={resolvedSrc.endsWith(".svg")}
-      onError={() => setHasError(true)}
+      onError={() => {
+        if (src) setFailedSrc(src);
+      }}
       className={cn("rounded-full aspect-square object-cover", className)}
     />
   );

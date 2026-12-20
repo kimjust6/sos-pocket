@@ -2,7 +2,7 @@
 
 import { cn } from "@/lib/utils";
 import { UploadCloud, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo } from "react";
 import { useDropzone } from "react-dropzone";
 
 const MAX_PHOTOS = 5;
@@ -20,15 +20,16 @@ export function MultiImageDropzone({
   disabled = false,
   className,
 }: MultiImageDropzoneProps) {
-  const [previews, setPreviews] = useState<string[]>([]);
+  const previews = useMemo(
+    () => value.map((file) => URL.createObjectURL(file)),
+    [value]
+  );
 
   useEffect(() => {
-    const urls = value.map((file) => URL.createObjectURL(file));
-    setPreviews(urls);
     return () => {
-      urls.forEach((url) => URL.revokeObjectURL(url));
+      previews.forEach((url) => URL.revokeObjectURL(url));
     };
-  }, [value]);
+  }, [previews]);
 
   const { getRootProps, getInputProps, isDragAccept, isDragReject, isFocused } =
     useDropzone({
@@ -75,6 +76,7 @@ export function MultiImageDropzone({
             <div
               key={`${value[idx]?.name ?? "img"}-${idx}`}
               className="group relative aspect-square overflow-hidden rounded-lg border bg-muted">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={src}
                 alt={`Uploaded shoe photo ${idx + 1}`}

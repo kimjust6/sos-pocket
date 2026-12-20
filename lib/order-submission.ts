@@ -1,5 +1,9 @@
 import { z } from "zod";
-import { getServicePrice } from "@/lib/constants";
+import {
+  DEFAULT_COUNTRY,
+  DEFAULT_WORKSHOP_LOCATION,
+  getServicePrice,
+} from "@/lib/constants";
 import { getServerPocketBase } from "@/lib/pocketbase-server";
 import { normalizePostalCode, resolveManufacturer } from "@/lib/utils";
 import {
@@ -103,7 +107,7 @@ export async function createResoleItems(
     shoeFormData.append("model", shoe.model);
     shoeFormData.append("service_type", shoe.serviceType);
     shoeFormData.append("addons", "");
-    shoeFormData.append("location", "Mississauga");
+    shoeFormData.append("location", DEFAULT_WORKSHOP_LOCATION);
     shoeFormData.append("status", ResoleItemsStatusOptions["Ordered"]);
     if (userId) shoeFormData.append("user", userId);
     for (const file of imageFiles[i] || []) {
@@ -157,7 +161,7 @@ export async function resolveShippingAddress(
       city: submission.address.city,
       province: submission.address.province,
       postal_code: normalizePostalCode(submission.address.postal || ""),
-      country: "Canada",
+      country: DEFAULT_COUNTRY,
     });
     return record.id;
   } catch (addrErr) {
