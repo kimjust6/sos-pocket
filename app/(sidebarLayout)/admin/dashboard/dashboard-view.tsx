@@ -4,17 +4,7 @@ import { EmptyStateCard } from "@/components/shared/empty-state-card";
 import { PageContainer } from "@/components/shared/page-container";
 import { TableRowsSkeleton } from "@/components/shared/page-skeletons";
 import Spinner from "@/components/shared/spinner";
-import { useAdminOrders } from "@/hooks/use-admin-orders";
-import { ORDER_STATUSES } from "@/lib/constants";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -23,21 +13,18 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { useToast } from "@/components/ui/use-toast";
+import { useAdminOrders } from "@/hooks/use-admin-orders";
+import { ORDER_STATUSES } from "@/lib/constants";
 import { AdminOrderRow } from "@/lib/orders";
-import { formatShortDate } from "@/lib/utils";
 import { Package, Search } from "lucide-react";
 import { useState } from "react";
+import { AdminKpiCards } from "./_components/AdminKpiCards";
+import {
+  AdminOrdersMobileList,
+  AdminOrdersTable,
+} from "./_components/AdminOrdersList";
 import { OrderDetailDialog } from "./_components/OrderDetailDialog";
-import { OrderStatusSelect } from "./_components/OrderStatusSelect";
 
 interface AdminDashboardProps {
   initialOrders: AdminOrderRow[];
@@ -104,31 +91,12 @@ export default function AdminDashboard({
         </p>
       </div>
 
-      {/* KPI Summary */}
-      <div className="grid gap-4 sm:grid-cols-3">
-        <Card>
-          <CardHeader className="pb-2">
-            <CardDescription>Total Orders</CardDescription>
-            <CardTitle className="text-3xl">
-              {totalItems || orders.length}
-            </CardTitle>
-          </CardHeader>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardDescription>Active in Workshop</CardDescription>
-            <CardTitle className="text-3xl">{activeCount}</CardTitle>
-          </CardHeader>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardDescription>Completed / Shipped</CardDescription>
-            <CardTitle className="text-3xl">{completedCount}</CardTitle>
-          </CardHeader>
-        </Card>
-      </div>
+      <AdminKpiCards
+        totalOrders={totalItems || orders.length}
+        activeCount={activeCount}
+        completedCount={completedCount}
+      />
 
-      {/* Filters */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative flex-1 sm:max-w-sm">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -154,95 +122,22 @@ export default function AdminDashboard({
         </Select>
       </div>
 
-      {/* Orders Table / Cards */}
       {loading && orders.length === 0 ? (
         <TableRowsSkeleton columns={6} />
       ) : filteredOrders.length === 0 ? (
         <EmptyStateCard icon={Package} title="No orders found" />
       ) : (
         <>
-          <div className="hidden rounded-lg border bg-card md:block">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Order</TableHead>
-                  <TableHead>Customer</TableHead>
-                  <TableHead>Pairs</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Date</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filteredOrders.map((order) => (
-                  <TableRow key={order.id}>
-                    <TableCell className="font-mono text-xs">
-                      {order.id}
-                    </TableCell>
-                    <TableCell>
-                      <p className="font-medium text-sm">
-                        {order.customerName}
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        {order.customerEmail}
-                      </p>
-                    </TableCell>
-                    <TableCell>{order.shoesList.length}</TableCell>
-                    <TableCell>
-                      <OrderStatusSelect
-                        value={order.statusLabel}
-                        disabled={updatingId === order.id}
-                        onValueChange={(val) =>
-                          handleStatusChange(order.id, val)
-                        }
-                      />
-                    </TableCell>
-                    <TableCell className="text-xs text-muted-foreground">
-                      {formatShortDate(order.created)}
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setSelectedOrder(order)}>
-                        Inspect
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
-
-          <div className="grid gap-3 md:hidden">
-            {filteredOrders.map((order) => (
-              <Card key={order.id}>
-                <CardHeader className="pb-2">
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs text-muted-foreground">
-                      #{order.id}
-                    </span>
-                    <Badge variant="secondary">{order.statusLabel}</Badge>
-                  </div>
-                  <CardTitle className="text-base">
-                    {order.customerName}
-                  </CardTitle>
-                  <CardDescription>{order.customerEmail}</CardDescription>
-                </CardHeader>
-                <CardContent className="flex items-center justify-between pt-2">
-                  <span className="text-xs text-muted-foreground">
-                    {order.shoesList.length} pair(s)
-                  </span>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setSelectedOrder(order)}>
-                    Inspect
-                  </Button>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
+          <AdminOrdersTable
+            orders={filteredOrders}
+            updatingId={updatingId}
+            onStatusChange={handleStatusChange}
+            onInspect={setSelectedOrder}
+          />
+          <AdminOrdersMobileList
+            orders={filteredOrders}
+            onInspect={setSelectedOrder}
+          />
 
           {orders.length < totalItems && (
             <div className="flex justify-center pt-4">
