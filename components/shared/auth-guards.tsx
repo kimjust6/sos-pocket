@@ -4,7 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { LogIn, ShieldAlert } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
-import Spinner from "@/components/shared/spinner";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -35,8 +35,17 @@ export function RoleGuard({
 
   if (auth.isLoading) {
     return (
-      <div className="flex min-h-[60vh] items-center justify-center">
-        <Spinner />
+      <div className="mx-auto flex min-h-[60vh] max-w-md items-center justify-center px-4">
+        <Card className="w-full">
+          <CardHeader className="items-center space-y-3">
+            <Skeleton className="h-10 w-10 rounded-full" />
+            <Skeleton className="h-6 w-40" />
+            <Skeleton className="h-4 w-56" />
+          </CardHeader>
+          <CardContent className="flex justify-center">
+            <Skeleton className="h-9 w-28" />
+          </CardContent>
+        </Card>
       </div>
     );
   }

@@ -2,6 +2,7 @@
 
 import { AuthSplitShell } from "@/components/shared/auth-split-shell";
 import { GoogleOAuthButton } from "@/components/shared/google-oauth-button";
+import { AuthCardSkeleton } from "@/components/shared/page-skeletons";
 import Spinner from "@/components/shared/spinner";
 import { getErrorMessage, getSafeCallbackUrl } from "@/lib/utils";
 import { loginWithEmail } from "@/services/auth.service";
@@ -189,12 +190,7 @@ function LoginPageContent() {
 
 export default function LoginPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="flex min-h-screen items-center justify-center">
-          <Spinner />
-        </div>
-      }>
+    <Suspense fallback={<AuthCardSkeleton />}>
       <LoginPageContent />
     </Suspense>
   );

@@ -4,7 +4,7 @@ import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { authenticateWithGoogle } from "@/services/auth.service";
-import Spinner from "@/components/shared/spinner";
+import { AuthCardSkeleton } from "@/components/shared/page-skeletons";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/use-toast";
 
@@ -88,23 +88,12 @@ function AuthCallbackContent() {
     );
   }
 
-  return (
-    <section className="h-full w-full flex flex-col items-center justify-center gap-4">
-      <Spinner className="h-8 w-8 animate-spin" />
-      <p className="text-muted-foreground">Completing sign in...</p>
-    </section>
-  );
+  return <AuthCardSkeleton />;
 }
 
 export default function AuthCallback() {
   return (
-    <Suspense
-      fallback={
-        <section className="h-full w-full flex flex-col items-center justify-center gap-4">
-          <Spinner className="h-8 w-8 animate-spin" />
-          <p className="text-muted-foreground">Completing sign in...</p>
-        </section>
-      }>
+    <Suspense fallback={<AuthCardSkeleton />}>
       <AuthCallbackContent />
     </Suspense>
   );

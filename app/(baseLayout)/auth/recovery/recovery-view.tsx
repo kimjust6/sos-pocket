@@ -1,5 +1,6 @@
 "use client";
 
+import { AuthCardSkeleton } from "@/components/shared/page-skeletons";
 import Spinner from "@/components/shared/spinner";
 import {
   confirmPasswordReset,
@@ -208,12 +209,7 @@ function RecoveryContent() {
 
 export default function RecoveryPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="flex min-h-screen items-center justify-center">
-          <Spinner />
-        </div>
-      }>
+    <Suspense fallback={<AuthCardSkeleton />}>
       <RecoveryContent />
     </Suspense>
   );

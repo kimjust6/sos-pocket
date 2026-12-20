@@ -32,6 +32,7 @@ interface DeliveryStepProps {
   isAuthenticated: boolean;
   savedAddresses: AddressesResponse[];
   selectedSavedAddressId: string | null;
+  isLoadingAddresses?: boolean;
   onSelectAddress: (saved: AddressesResponse) => void;
   onAddressSaved: (saved: AddressesResponse, isEdit: boolean) => void;
 }
@@ -61,6 +62,7 @@ export function DeliveryStep({
   isAuthenticated,
   savedAddresses,
   selectedSavedAddressId,
+  isLoadingAddresses = false,
   onSelectAddress,
   onAddressSaved,
 }: DeliveryStepProps) {
@@ -261,6 +263,7 @@ export function DeliveryStep({
           isAuthenticated={isAuthenticated}
           savedAddresses={savedAddresses}
           selectedSavedAddressId={selectedSavedAddressId}
+          isLoadingAddresses={isLoadingAddresses}
           defaultContact={{
             fName: form.getValues("fName"),
             lName: form.getValues("lName"),

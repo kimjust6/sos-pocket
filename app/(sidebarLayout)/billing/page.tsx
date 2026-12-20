@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { AuthPromptCard } from "@/components/shared/auth-guards";
 import { getOrderTotals } from "@/lib/orders";
+import { formatShortDate } from "@/lib/utils";
 import { getServerAuthContext } from "@/lib/pocketbase-server";
 import { getUserOrders } from "@/services/resole-order.service";
 import { Badge } from "@/components/ui/badge";
@@ -75,9 +76,7 @@ export default async function BillingPage() {
                   <div>
                     <p className="font-mono text-sm font-medium">#{order.id}</p>
                     <p className="text-xs text-muted-foreground">
-                      {order.created
-                        ? new Date(order.created).toLocaleDateString()
-                        : "—"}
+                      {formatShortDate(order.created)}
                     </p>
                   </div>
                   <div className="flex items-center gap-3">

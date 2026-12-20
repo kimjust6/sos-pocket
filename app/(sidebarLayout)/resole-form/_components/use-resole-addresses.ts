@@ -15,6 +15,7 @@ export function useResoleAddresses(
   const [selectedSavedAddressId, setSelectedSavedAddressId] = useState<
     string | null
   >(null);
+  const [loadedUserId, setLoadedUserId] = useState<string | null>(null);
 
   const applyAddressRecord = useCallback(
     (saved: AddressesResponse, onlyEmptyContact = false) => {
@@ -53,13 +54,17 @@ export function useResoleAddresses(
       form.setValue("email", userEmail, { shouldDirty: true });
     }
     if (userId) {
-      getUserAddresses().then((res) => {
-        if (cancelled || !res.success) return;
-        setSavedAddresses(res.data);
-        if (res.data.length > 0) {
-          applyAddressRecord(res.data[0], true);
-        }
-      });
+      getUserAddresses()
+        .then((res) => {
+          if (cancelled || !res.success) return;
+          setSavedAddresses(res.data);
+          if (res.data.length > 0) {
+            applyAddressRecord(res.data[0], true);
+          }
+        })
+        .finally(() => {
+          if (!cancelled) setLoadedUserId(userId);
+        });
     }
     return () => {
       cancelled = true;
@@ -88,6 +93,7 @@ export function useResoleAddresses(
   return {
     savedAddresses: userId ? savedAddresses : [],
     selectedSavedAddressId: userId ? selectedSavedAddressId : null,
+    isLoadingAddresses: Boolean(userId && loadedUserId !== userId),
     handleApplySavedAddress,
     handleAddressSaved,
   };

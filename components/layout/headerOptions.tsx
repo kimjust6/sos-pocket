@@ -1,6 +1,7 @@
 "use client";
 
 import { ProfileAvatar } from "@/components/shared/profile-avatar";
+import { Skeleton } from "@/components/ui/skeleton";
 import { ThemeToggle } from "@/components/shared/themeToggle";
 import { Button } from "@/components/ui/button";
 import {
@@ -13,7 +14,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useAuth, useSignOut } from "@/hooks/use-auth";
-import { getPocketBaseFileUrl } from "@/services/pocketbase-client";
+import { getRecordFileUrl } from "@/lib/media";
 import {
   ChevronDown,
   CreditCard,
@@ -31,11 +32,16 @@ const HeaderOptions = () => {
   const handleLogout = useSignOut();
 
   if (isLoading) {
-    return null;
+    return (
+      <div className="flex items-center gap-2">
+        <Skeleton className="h-9 w-9 rounded-md" />
+        <Skeleton className="h-9 w-28 rounded-md" />
+      </div>
+    );
   }
 
   const displayName = user?.name || user?.email;
-  const profileImage = user ? getPocketBaseFileUrl(user, user.avatar) : null;
+  const profileImage = user ? getRecordFileUrl(user, user.avatar) : null;
 
   return (
     <>

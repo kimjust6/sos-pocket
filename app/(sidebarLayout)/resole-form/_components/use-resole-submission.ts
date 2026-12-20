@@ -5,7 +5,11 @@ import { useRouter } from "next/navigation";
 import { useSetAtom } from "jotai";
 import { useToast } from "@/components/ui/use-toast";
 import { postResoleOrder } from "@/services/resole-order.service";
-import { lastCreatedOrderAtom, shoeDetailsAtom } from "@/stores/atoms";
+import {
+  EMPTY_STORED_SHOE,
+  lastCreatedOrderAtom,
+  shoeDetailsAtom,
+} from "@/stores/atoms";
 import { IResoleInfo } from "@/types";
 import { formatShoeSize, ResoleWizardFormValues } from "./resole-types";
 
@@ -73,16 +77,7 @@ export function useResoleSubmission() {
     if (result.success) {
       setLastCreatedOrder(result.data);
       setShoeDetails({
-        shoes: [
-          {
-            size: "",
-            manufacturer: "",
-            otherManufacturer: "",
-            model: "",
-            serviceType: "",
-            image: "",
-          },
-        ],
+        shoes: [{ ...EMPTY_STORED_SHOE }],
       });
       router.push(
         `/resole-form/confirmation?orderId=${encodeURIComponent(

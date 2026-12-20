@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { AdminAccessDenied } from "@/components/shared/admin-access-denied";
+import { formatShortDate } from "@/lib/utils";
+import { EmptyStateCard } from "@/components/shared/empty-state-card";
 import { requireServerAdmin } from "@/lib/pocketbase-server";
 import { getAllUsers } from "@/services/admin-users.service";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
 import {
   Table,
   TableBody,
@@ -40,12 +41,7 @@ export default async function ManageUsersPage() {
       </div>
 
       {users.length === 0 ? (
-        <Card className="py-12 text-center">
-          <CardContent className="space-y-2">
-            <Users className="mx-auto h-10 w-10 text-muted-foreground" />
-            <p className="font-semibold">No users found</p>
-          </CardContent>
-        </Card>
+        <EmptyStateCard icon={Users} title="No users found" />
       ) : (
         <div className="rounded-lg border bg-card">
           <Table>
@@ -69,7 +65,7 @@ export default async function ManageUsersPage() {
                     </Badge>
                   </TableCell>
                   <TableCell className="text-xs text-muted-foreground">
-                    {u.created ? new Date(u.created).toLocaleDateString() : "—"}
+                    {formatShortDate(u.created)}
                   </TableCell>
                 </TableRow>
               ))}

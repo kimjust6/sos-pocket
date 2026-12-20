@@ -8,16 +8,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { ORDER_STATUSES } from "@/lib/constants";
 import { AdminOrderRow } from "@/lib/orders";
 import { Footprints } from "lucide-react";
+import { OrderStatusSelect } from "./OrderStatusSelect";
 
 interface OrderDetailDialogProps {
   order: AdminOrderRow | null;
@@ -69,20 +62,11 @@ export function OrderDetailDialog({
             </div>
             <div className="flex items-center justify-between gap-4">
               <span className="text-sm font-medium">Order Status</span>
-              <Select
+              <OrderStatusSelect
                 value={order.statusLabel}
-                onValueChange={(val) => onStatusChange(order.id, val)}>
-                <SelectTrigger className="w-[200px]">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {ORDER_STATUSES.map((s) => (
-                    <SelectItem key={s} value={s}>
-                      {s}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+                className="w-[200px]"
+                onValueChange={(val) => onStatusChange(order.id, val)}
+              />
             </div>
           </div>
         )}

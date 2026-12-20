@@ -6,6 +6,7 @@ const pb = spawn(
     "serve",
     "--dir=./pocketbase/pb_data",
     "--migrationsDir=./pocketbase/pb_migrations",
+    "--hooksDir=./pocketbase/pb_hooks",
     "--http=localhost:8090",
   ],
   { stdio: "inherit" }

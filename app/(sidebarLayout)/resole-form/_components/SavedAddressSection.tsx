@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { Check, LogIn, MapPin, Pencil, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Card,
   CardContent,
@@ -19,6 +20,7 @@ interface SavedAddressSectionProps {
   isAuthenticated: boolean;
   savedAddresses: AddressesResponse[];
   selectedSavedAddressId: string | null;
+  isLoadingAddresses?: boolean;
   defaultContact: {
     fName?: string;
     lName?: string;
@@ -32,6 +34,7 @@ export function SavedAddressSection({
   isAuthenticated,
   savedAddresses,
   selectedSavedAddressId,
+  isLoadingAddresses = false,
   defaultContact,
   onSelectAddress,
   onAddressSaved,
@@ -94,6 +97,16 @@ export function SavedAddressSection({
                   Sign In
                 </Link>
               </Button>
+            </div>
+          ) : isLoadingAddresses ? (
+            <div className="grid gap-3 sm:grid-cols-2">
+              {Array.from({ length: 2 }).map((_, i) => (
+                <div key={i} className="rounded-lg border p-4 space-y-2">
+                  <Skeleton className="h-4 w-32" />
+                  <Skeleton className="h-3 w-44" />
+                  <Skeleton className="h-3 w-36" />
+                </div>
+              ))}
             </div>
           ) : savedAddresses.length === 0 ? (
             <div className="flex flex-col items-center justify-center rounded-lg border border-dashed bg-muted/20 p-6 text-center space-y-3">

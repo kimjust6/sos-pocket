@@ -1,5 +1,6 @@
 "use client";
 
+import { formatShortDate } from "@/lib/utils";
 import {
   filterOrders,
   getOrderStatusVariant as getStatusVariant,
@@ -8,6 +9,7 @@ import {
   OrderTabFilter,
   OrderTimeFilter,
 } from "@/lib/orders";
+import { EmptyStateCard } from "@/components/shared/empty-state-card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -124,28 +126,26 @@ export function OrdersView({ initialOrders }: OrdersViewProps) {
 
       {/* Order List */}
       {filteredOrders.length === 0 ? (
-        <Card className="py-12 text-center">
-          <CardContent className="space-y-3">
-            <Package className="mx-auto h-10 w-10 text-muted-foreground" />
-            <h2 className="text-lg font-semibold">
-              {initialOrders.length === 0
-                ? "No resole orders yet"
-                : "No matching orders"}
-            </h2>
-            <p className="text-sm text-muted-foreground">
-              {initialOrders.length === 0
-                ? "Submit your first pair to get started."
-                : "Try clearing your search or changing the date filter."}
-            </p>
-            {initialOrders.length === 0 && (
-              <div className="pt-2">
-                <Button asChild>
-                  <Link href="/resole-form">Start a Resole</Link>
-                </Button>
-              </div>
-            )}
-          </CardContent>
-        </Card>
+        <EmptyStateCard
+          icon={Package}
+          title={
+            initialOrders.length === 0
+              ? "No resole orders yet"
+              : "No matching orders"
+          }
+          description={
+            initialOrders.length === 0
+              ? "Submit your first pair to get started."
+              : "Try clearing your search or changing the date filter."
+          }
+          action={
+            initialOrders.length === 0 ? (
+              <Button asChild>
+                <Link href="/resole-form">Start a Resole</Link>
+              </Button>
+            ) : undefined
+          }
+        />
       ) : (
         <div className="space-y-4">
           {filteredOrders.map((order) => {
@@ -156,12 +156,8 @@ export function OrdersView({ initialOrders }: OrdersViewProps) {
               deliveryLabel.toLowerCase() !== "pickup" && order.city
                 ? [order.city, order.province].filter(Boolean).join(", ")
                 : "";
-            const createdDate = order.created
-              ? new Date(order.created).toLocaleDateString()
-              : "—";
-            const updatedDate = order.updated
-              ? new Date(order.updated).toLocaleDateString()
-              : "";
+            const createdDate = formatShortDate(order.created);
+            const updatedDate = formatShortDate(order.updated, "");
             const showUpdated =
               Boolean(updatedDate) && updatedDate !== createdDate;
 

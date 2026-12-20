@@ -4,7 +4,7 @@ import { ProfileAvatar } from "@/components/shared/profile-avatar";
 import React from "react";
 import Link from "next/link";
 import { getServerAuthContext } from "@/lib/pocketbase-server";
-import { getPocketBaseFileUrl } from "@/services/pocketbase-client";
+import { getRecordFileUrl } from "@/lib/media";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -87,7 +87,7 @@ export default async function ProfilePage() {
     );
   }
 
-  const profileImage = getPocketBaseFileUrl(user, user.avatar);
+  const profileImage = getRecordFileUrl(user, user.avatar);
   const displayName = user.name || user.email;
 
   return (

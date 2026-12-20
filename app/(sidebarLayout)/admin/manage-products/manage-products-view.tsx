@@ -1,6 +1,6 @@
 "use client";
 
-import { Card, CardContent } from "@/components/ui/card";
+import { EmptyStateCard } from "@/components/shared/empty-state-card";
 import {
   Select,
   SelectContent,
@@ -66,12 +66,7 @@ export default function ManageProductsView({
       </div>
 
       {shoes.length === 0 ? (
-        <Card className="py-12 text-center">
-          <CardContent className="space-y-2">
-            <Footprints className="mx-auto h-10 w-10 text-muted-foreground" />
-            <p className="font-semibold">No shoes in queue</p>
-          </CardContent>
-        </Card>
+        <EmptyStateCard icon={Footprints} title="No shoes in queue" />
       ) : (
         <div className="rounded-lg border bg-card">
           <Table>

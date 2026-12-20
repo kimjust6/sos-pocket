@@ -2,7 +2,7 @@
 
 import { ExpandedOrderRecord } from "@/lib/orders";
 import { lastCreatedOrderAtom } from "@/stores/atoms";
-import Spinner from "@/components/shared/spinner";
+import { Skeleton } from "@/components/ui/skeleton";
 import { getUserResoleOrdersByID } from "@/services/resole-order.service";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -112,8 +112,9 @@ export function ConfirmationView({
 
         <CardContent className="space-y-6">
           {isLoadingOrder && (
-            <div className="flex justify-center py-2">
-              <Spinner />
+            <div className="flex justify-center gap-2 py-2">
+              <Skeleton className="h-6 w-28 rounded-full" />
+              <Skeleton className="h-6 w-24 rounded-full" />
             </div>
           )}
 

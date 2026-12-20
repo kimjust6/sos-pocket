@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { AuthPromptCard } from "@/components/shared/auth-guards";
+import { Shield } from "lucide-react";
 import { getServerAuthContext } from "@/lib/pocketbase-server";
-import { ArrowLeft, Shield } from "lucide-react";
-import Link from "next/link";
+import { BackLink } from "@/components/shared/back-link";
 import { SecurityForm } from "./security-form";
 
 export const metadata: Metadata = {
@@ -28,11 +28,7 @@ export default async function SecurityPage() {
     <div className="py-10 px-4 sm:px-6">
       <div className="mx-auto max-w-4xl 3xl:max-w-5xl">
         <div className="mb-6">
-          <Link
-            href="/account"
-            className="text-sm text-muted-foreground hover:text-primary flex items-center gap-1">
-            <ArrowLeft className="w-4 h-4" /> Back to Account
-          </Link>
+          <BackLink href="/account" label="Back to Account" />
         </div>
 
         <SecurityForm user={user} />

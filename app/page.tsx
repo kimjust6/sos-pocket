@@ -8,21 +8,9 @@ import {
 } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import {
-  ArrowRight,
-  Clock,
-  Mountain,
-  Recycle,
-  Sparkles,
-  Star,
-} from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
+import { ServiceHighlightCards } from "@/components/shared/service-highlight-cards";
+import { ArrowRight, Clock, Mountain, Star } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -44,25 +32,6 @@ const supportedBrands = [
   "Black Diamond",
   "Tenaya",
   "Mad Rock",
-];
-
-const services = [
-  {
-    icon: Recycle,
-    title: "Full Resole",
-    badge: "Most Popular",
-    featured: true,
-    price: "From $45",
-    summary: "Half-sole replacement with Vibram® or Unparallel® rubber.",
-  },
-  {
-    icon: Sparkles,
-    title: "Rand Repair",
-    badge: "Add-on",
-    featured: false,
-    price: "From $25",
-    summary: "Toe rand patch to restore tension before upper damage.",
-  },
 ];
 
 const processSteps = [
@@ -284,54 +253,10 @@ const Home = () => {
               Services &amp; Pricing
             </h2>
 
-            <div className="mx-auto grid max-w-4xl gap-6 md:grid-cols-2">
-              {services.map((service) => (
-                <Card
-                  key={service.title}
-                  className={`flex flex-col justify-between transition-shadow hover:shadow-md ${
-                    service.featured
-                      ? "border-primary/50 bg-gradient-summit-subtle shadow-sm"
-                      : ""
-                  }`}>
-                  <CardHeader>
-                    <div className="mb-3 flex items-center justify-between">
-                      <div
-                        className={`flex h-10 w-10 items-center justify-center rounded-lg ${
-                          service.featured
-                            ? "bg-gradient-summit text-white shadow-sm"
-                            : "bg-primary/10 text-primary"
-                        }`}>
-                        <service.icon className="h-5 w-5" />
-                      </div>
-                      <Badge
-                        variant={service.featured ? "highlight" : "secondary"}>
-                        {service.badge}
-                      </Badge>
-                    </div>
-                    <CardTitle className="text-xl">{service.title}</CardTitle>
-                    <div className="text-2xl font-bold">{service.price}</div>
-                  </CardHeader>
-
-                  <CardContent className="flex-1">
-                    <p className="text-sm text-muted-foreground">
-                      {service.summary}
-                    </p>
-                  </CardContent>
-
-                  <CardFooter>
-                    <Button
-                      asChild
-                      variant={service.featured ? "gradient" : "outline"}
-                      className="w-full gap-2">
-                      <Link href="/resole-form">
-                        Select {service.title}
-                        <ArrowRight className="h-4 w-4" />
-                      </Link>
-                    </Button>
-                  </CardFooter>
-                </Card>
-              ))}
-            </div>
+            <ServiceHighlightCards
+              ctaPrefix="Select"
+              gridClassName="mx-auto grid max-w-4xl gap-6 md:grid-cols-2"
+            />
           </div>
         </section>
 

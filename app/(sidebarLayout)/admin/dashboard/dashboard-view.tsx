@@ -1,5 +1,7 @@
 "use client";
 
+import { EmptyStateCard } from "@/components/shared/empty-state-card";
+import { TableRowsSkeleton } from "@/components/shared/page-skeletons";
 import Spinner from "@/components/shared/spinner";
 import { useAdminOrders } from "@/hooks/use-admin-orders";
 import { ORDER_STATUSES } from "@/lib/constants";
@@ -30,9 +32,11 @@ import {
 } from "@/components/ui/table";
 import { useToast } from "@/components/ui/use-toast";
 import { AdminOrderRow } from "@/lib/orders";
+import { formatShortDate } from "@/lib/utils";
 import { Package, Search } from "lucide-react";
 import { useState } from "react";
 import { OrderDetailDialog } from "./_components/OrderDetailDialog";
+import { OrderStatusSelect } from "./_components/OrderStatusSelect";
 
 interface AdminDashboardProps {
   initialOrders: AdminOrderRow[];
@@ -151,16 +155,9 @@ export default function AdminDashboard({
 
       {/* Orders Table / Cards */}
       {loading && orders.length === 0 ? (
-        <div className="flex py-16 justify-center">
-          <Spinner />
-        </div>
+        <TableRowsSkeleton columns={6} />
       ) : filteredOrders.length === 0 ? (
-        <Card className="py-12 text-center">
-          <CardContent className="space-y-2">
-            <Package className="mx-auto h-10 w-10 text-muted-foreground" />
-            <p className="font-semibold">No orders found</p>
-          </CardContent>
-        </Card>
+        <EmptyStateCard icon={Package} title="No orders found" />
       ) : (
         <>
           <div className="hidden rounded-lg border bg-card md:block">
@@ -191,28 +188,16 @@ export default function AdminDashboard({
                     </TableCell>
                     <TableCell>{order.shoesList.length}</TableCell>
                     <TableCell>
-                      <Select
+                      <OrderStatusSelect
                         value={order.statusLabel}
                         disabled={updatingId === order.id}
                         onValueChange={(val) =>
                           handleStatusChange(order.id, val)
-                        }>
-                        <SelectTrigger className="h-8 w-[160px] text-xs">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {ORDER_STATUSES.map((s) => (
-                            <SelectItem key={s} value={s}>
-                              {s}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+                        }
+                      />
                     </TableCell>
                     <TableCell className="text-xs text-muted-foreground">
-                      {order.created
-                        ? new Date(order.created).toLocaleDateString()
-                        : "—"}
+                      {formatShortDate(order.created)}
                     </TableCell>
                     <TableCell className="text-right">
                       <Button

@@ -37,6 +37,7 @@ export function ResoleWizard() {
     isAuthenticated,
     savedAddresses,
     selectedSavedAddressId,
+    isLoadingAddresses,
     isSubmitting,
     watchedShoes,
     watchedDeliveryType,
@@ -115,6 +116,7 @@ export function ResoleWizard() {
                   isAuthenticated={isAuthenticated}
                   savedAddresses={savedAddresses}
                   selectedSavedAddressId={selectedSavedAddressId}
+                  isLoadingAddresses={isLoadingAddresses}
                   onSelectAddress={handleApplySavedAddress}
                   onAddressSaved={handleAddressSaved}
                 />

@@ -90,6 +90,7 @@ export function useResoleWizard() {
   const {
     savedAddresses,
     selectedSavedAddressId,
+    isLoadingAddresses,
     handleApplySavedAddress,
     handleAddressSaved,
   } = useResoleAddresses(form, user?.id, user?.email);
@@ -237,6 +238,7 @@ export function useResoleWizard() {
     isAuthenticated,
     savedAddresses,
     selectedSavedAddressId,
+    isLoadingAddresses,
     isSubmitting,
     watchedShoes,
     watchedDeliveryType,

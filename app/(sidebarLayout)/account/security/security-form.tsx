@@ -2,8 +2,8 @@
 
 import { ProfileAvatar } from "@/components/shared/profile-avatar";
 import { UsersResponse } from "@/pocketbase-types";
+import { getRecordFileUrl } from "@/lib/media";
 import { updateUserProfile } from "@/services/auth.service";
-import { getPocketBaseFileUrl } from "@/services/pocketbase-client";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -51,7 +51,7 @@ export function SecurityForm({ user }: SecurityFormProps) {
     };
   }, [previewUrl]);
 
-  const profileImageSrc = previewUrl || getPocketBaseFileUrl(user, user.avatar);
+  const profileImageSrc = previewUrl || getRecordFileUrl(user, user.avatar);
 
   const handleUpdateProfile = async (e: React.FormEvent) => {
     e.preventDefault();

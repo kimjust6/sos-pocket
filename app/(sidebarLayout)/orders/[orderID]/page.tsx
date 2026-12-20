@@ -4,7 +4,9 @@ import {
   getOrderTotals,
   normalizeOrder,
 } from "@/lib/orders";
-import { getPocketBaseFileUrl } from "@/services/pocketbase-client";
+import { BackLink } from "@/components/shared/back-link";
+import { formatShortDate } from "@/lib/utils";
+import { getRecordFileUrl } from "@/lib/media";
 import { getUserResoleOrdersByID } from "@/services/resole-order.service";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -73,18 +75,16 @@ export default async function OrderDetailsPage({
     <div className="mx-auto max-w-7xl 3xl:max-w-[1800px] space-y-6 px-4 py-8 sm:px-6 lg:px-8">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <Link
+          <BackLink
             href="/orders"
-            className="mb-2 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
-            <ArrowLeft className="h-4 w-4" />
-            Back to My Orders
-          </Link>
+            label="Back to My Orders"
+            className="mb-2 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+          />
           <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
             Order #{order.id}
           </h1>
           <p className="text-sm text-muted-foreground">
-            Placed on{" "}
-            {order.created ? new Date(order.created).toLocaleDateString() : "—"}
+            Placed on {formatShortDate(order.created)}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -169,7 +169,7 @@ export default async function OrderDetailsPage({
             </p>
           ) : (
             shoes.map((shoe, idx) => {
-              const imageUrl = getPocketBaseFileUrl(shoe, shoe.image);
+              const imageUrl = getRecordFileUrl(shoe, shoe.image);
               return (
                 <div
                   key={shoe.id || idx}

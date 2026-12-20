@@ -19,20 +19,20 @@ export const addressAtom = atomWithStorage<IAddress>("shipAddress", {
   postal: "",
 });
 
+export const EMPTY_STORED_SHOE: IResoleInfo = {
+  size: "",
+  manufacturer: "",
+  otherManufacturer: "",
+  model: "",
+  serviceType: "",
+  image: "",
+};
+
 /** Persisted shoe list for the resole wizard */
 export const shoeDetailsAtom = atomWithStorage<{ shoes: IResoleInfo[] }>(
   "shoeDetails",
   {
-    shoes: [
-      {
-        size: "",
-        manufacturer: "",
-        otherManufacturer: "",
-        model: "",
-        serviceType: "",
-        image: "",
-      },
-    ],
+    shoes: [{ ...EMPTY_STORED_SHOE }],
   }
 );
 

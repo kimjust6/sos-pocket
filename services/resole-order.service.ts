@@ -14,7 +14,7 @@ import {
   getServerPocketBase,
   isStaffRole,
 } from "@/lib/pocketbase-server";
-import { withStaffAction } from "@/lib/server-action";
+import { withAuthAction, withStaffAction } from "@/lib/server-action";
 import { getErrorMessage, normalizePostalCode } from "@/lib/utils";
 import { Collections, OrdersResponse } from "@/pocketbase-types";
 import { ActionResult, err, ok, PaginatedData } from "@/types";
@@ -47,24 +47,23 @@ export async function getAllResoleOrders(
 export async function getUserOrders(
   userId: string
 ): Promise<ActionResult<PaginatedData<OrdersResponse>>> {
-  const { pb, user } = await getServerAuthContext();
-  if (!user || (user.id !== userId && !isStaffRole(user.role))) {
-    return err("Unauthorized");
-  }
-
-  try {
-    const result = await pb
-      .collection(Collections.Orders)
-      .getList<OrdersResponse>(1, 50, {
-        filter: pb.filter("user = {:userId}", { userId }),
-        sort: "-created",
-        expand: "shoes,shipping_address",
-      });
-    return ok({ items: result.items, totalItems: result.totalItems });
-  } catch (error: unknown) {
-    console.error("getUserOrders error:", error);
-    return err(getErrorMessage(error, "Failed to fetch user orders"));
-  }
+  return withAuthAction(
+    "getUserOrders",
+    "Failed to fetch user orders",
+    async ({ pb, user }) => {
+      if (user.id !== userId && !isStaffRole(user.role)) {
+        throw new Error("Unauthorized");
+      }
+      const result = await pb
+        .collection(Collections.Orders)
+        .getList<OrdersResponse>(1, 50, {
+          filter: pb.filter("user = {:userId}", { userId }),
+          sort: "-created",
+          expand: "shoes,shipping_address",
+        });
+      return { items: result.items, totalItems: result.totalItems };
+    }
+  );
 }
 
 /**
