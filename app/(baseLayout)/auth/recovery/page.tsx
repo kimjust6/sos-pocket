@@ -1,7 +1,11 @@
-import React from "react";
+import type { Metadata } from "next";
+import RecoveryPage from "./recovery-view";
 
-const Recovery = () => {
-  return <div>Recovery</div>;
+export const metadata: Metadata = {
+  title: "Reset Password",
+  robots: { index: false, follow: false },
 };
 
-export default Recovery;
+export default function Page() {
+  return <RecoveryPage />;
+}

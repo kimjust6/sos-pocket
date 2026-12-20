@@ -1,27 +1,30 @@
 "use client";
 
 import React, { useState } from "react";
+import { useRouter } from "next/navigation";
+import { MoreVertical, MapPin, Pencil, Plus, Trash2 } from "lucide-react";
+import { AddressModal } from "@/components/shared/address-modal";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-import { MapPin, Plus, Trash2, Pencil, MoreVertical } from "lucide-react";
-import { AddressesRecord } from "@/pocketbase-types";
-import { AddressForm } from "@/app/common/components/address-form";
-import { deleteAddress } from "@/app/common/services/address.service";
-import { useRouter } from "next/navigation";
-import { useToast } from "@/components/ui/use-toast";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useToast } from "@/components/ui/use-toast";
+import { AddressesRecord } from "@/pocketbase-types";
+import { deleteAddress } from "@/services/address.service";
 
 interface AddressesViewProps {
   addresses: AddressesRecord[];
@@ -32,21 +35,31 @@ export function AddressesView({ addresses }: AddressesViewProps) {
   const [editingAddress, setEditingAddress] = useState<
     AddressesRecord | undefined
   >(undefined);
+  const [deletingAddress, setDeletingAddress] =
+    useState<AddressesRecord | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
   const router = useRouter();
   const { toast } = useToast();
+
+  const handleCreate = () => {
+    setEditingAddress(undefined);
+    setOpen(true);
+  };
 
   const handleEdit = (address: AddressesRecord) => {
     setEditingAddress(address);
     setOpen(true);
   };
 
-  const handleDelete = async (id: string, e: React.MouseEvent) => {
-    e.preventDefault(); // Prevent bubbling if card is clicked
-    if (!confirm("Are you sure you want to delete this address?")) return;
+  const handleConfirmDelete = async () => {
+    if (!deletingAddress) return;
+    setIsDeleting(true);
+    const result = await deleteAddress(deletingAddress.id);
+    setIsDeleting(false);
 
-    const result = await deleteAddress(id);
     if (result.success) {
       toast({ title: "Address deleted" });
+      setDeletingAddress(null);
       router.refresh();
     } else {
       toast({
@@ -57,65 +70,76 @@ export function AddressesView({ addresses }: AddressesViewProps) {
     }
   };
 
-  const closeDialog = () => {
-    setOpen(false);
-    setTimeout(() => setEditingAddress(undefined), 300); // Reset after close animation
-  };
-
   return (
     <>
-      <div className="flex items-center justify-between mb-6">
+      <div className="mb-6 flex items-center justify-between">
         <h1 className="text-3xl font-bold tracking-tight">Your Addresses</h1>
-        <Dialog
-          open={open}
-          onOpenChange={(val) => {
-            setOpen(val);
-            if (!val) setEditingAddress(undefined);
-          }}>
-          <DialogTrigger asChild>
-            <Button className="gap-2">
-              <Plus className="w-4 h-4" />
-              Add Address
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="sm:max-w-[500px]">
-            <DialogHeader>
-              <DialogTitle>
-                {editingAddress ? "Edit Address" : "Add New Address"}
-              </DialogTitle>
-            </DialogHeader>
-            <AddressForm onSuccess={closeDialog} initialData={editingAddress} />
-          </DialogContent>
-        </Dialog>
+        <Button className="gap-2" onClick={handleCreate}>
+          <Plus className="h-4 w-4" />
+          Add Address
+        </Button>
       </div>
+
+      <AddressModal
+        open={open}
+        onOpenChange={(val) => {
+          setOpen(val);
+          if (!val) setEditingAddress(undefined);
+        }}
+        editingAddress={editingAddress}
+        onSaved={() => router.refresh()}
+      />
+
+      <AlertDialog
+        open={Boolean(deletingAddress)}
+        onOpenChange={(val) => !val && setDeletingAddress(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete address?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will permanently remove{" "}
+              {deletingAddress?.street_line1 || "this address"} from your saved
+              addresses.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={isDeleting}
+              onClick={(e) => {
+                e.preventDefault();
+                void handleConfirmDelete();
+              }}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+              {isDeleting ? "Deleting..." : "Delete"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {addresses.length === 0 ? (
           <Card className="col-span-full border-dashed">
-            <CardContent className="flex flex-col items-center justify-center py-16 text-center space-y-4">
-              <div className="bg-muted p-4 rounded-full">
+            <CardContent className="flex flex-col items-center justify-center space-y-4 py-16 text-center">
+              <div className="rounded-full bg-muted p-4">
                 <MapPin className="h-10 w-10 text-muted-foreground" />
               </div>
               <div>
                 <h3 className="text-lg font-medium">No saved addresses</h3>
-                <p className="text-muted-foreground max-w-xs mx-auto mt-1">
+                <p className="mx-auto mt-1 max-w-xs text-muted-foreground">
                   Add an address to speed up checkout for future orders.
                 </p>
               </div>
-              <Button
-                variant="outline"
-                className="mt-4"
-                onClick={() => setOpen(true)}>
+              <Button variant="outline" className="mt-4" onClick={handleCreate}>
                 Add New Address
               </Button>
             </CardContent>
           </Card>
         ) : (
           addresses.map((address) => (
-            <Card key={address.id} className="relative group overflow-hidden">
+            <Card key={address.id} className="group relative overflow-hidden">
               <CardContent className="p-6">
-                {/* Actions Menu */}
-                <div className="absolute top-4 right-4">
+                <div className="absolute right-4 top-4">
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <Button variant="ghost" className="h-8 w-8 p-0">
@@ -129,17 +153,17 @@ export function AddressesView({ addresses }: AddressesViewProps) {
                       </DropdownMenuItem>
                       <DropdownMenuItem
                         className="text-destructive focus:text-destructive"
-                        onClick={(e) => handleDelete(address.id, e as any)}>
+                        onClick={() => setDeletingAddress(address)}>
                         <Trash2 className="mr-2 h-4 w-4" /> Delete
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </div>
 
-                <div className="font-semibold mb-1">
+                <div className="mb-1 font-semibold">
                   {address.first_name} {address.last_name}
                 </div>
-                <div className="text-sm text-muted-foreground space-y-1">
+                <div className="space-y-1 text-sm text-muted-foreground">
                   <p>{address.street_line1}</p>
                   {address.street_line2 && <p>{address.street_line2}</p>}
                   <p>
@@ -151,7 +175,6 @@ export function AddressesView({ addresses }: AddressesViewProps) {
                   )}
                 </div>
               </CardContent>
-              {/* Default Badge could go here if implemented */}
             </Card>
           ))
         )}

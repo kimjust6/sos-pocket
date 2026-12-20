@@ -4,17 +4,22 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "dev:local": "node scripts/dev-local.mjs",
+    "pb:serve": "pocketbase serve --dir=./pocketbase/pb_data --migrationsDir=./pocketbase/pb_migrations --hooksDir=./pocketbase/pb_hooks --http=localhost:8090",
+    "pb:migrate": "pocketbase migrate up --dir=./pocketbase/pb_data --migrationsDir=./pocketbase/pb_migrations",
+    "pb:superuser": "pocketbase superuser upsert admin@sos.local admin123456 --dir=./pocketbase/pb_data",
+    "push": "node scripts/pb-push.mjs",
     "build": "next build",
-    "start": "next dev",
-    "lint": "next lint",
+    "start": "next start",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "prepare": "husky install .husky",
     "precommit": "npx lint-staged",
     "typegen": "npx pocketbase-typegen --env"
   },
   "dependencies": {
-    "@edgestore/react": "^0.7.0",
-    "@edgestore/server": "^0.7.0",
-    "@hookform/resolvers": "^3.3.3",
+    "@hookform/resolvers": "^7.0.22",
     "@radix-ui/react-accordion": "^1.2.12",
     "@radix-ui/react-alert-dialog": "^1.1.15",
     "@radix-ui/react-aspect-ratio": "^1.1.8",
@@ -57,7 +62,7 @@
     "next": "^16.1.6",
     "next-auth": "^5.0.0-beta.30",
     "next-themes": "^0.4.6",
-    "nodemailer": "^9.0.3",
+    "nodemailer": "^10.6.8",
     "pocketbase": "^0.25.2",
     "postcss": "^8.5.18",
     "react": "^19.2.4",
@@ -71,7 +76,7 @@
     "tailwindcss": "^4.0.0",
     "tailwindcss-animate": "^1.0.7",
     "typescript": "5.3.3",
-    "zod": "^3.22.4"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/bcryptjs": "^2.4.6",
@@ -82,22 +87,22 @@
     "cross-env": "^7.0.3",
     "husky": "^8.0.3",
     "lint-staged": "^15.2.0",
-    "prettier": "^3.1.1"
+    "prettier": "^3.1.1",
+    "vitest": "^5.1.2"
   },
   "overrides": {
-    "nodemailer": "^9.0.3",
+    "nodemailer": "^10.6.8",
     "sharp": "^0.35.3",
     "postcss": "^8.5.18",
     "uuid": "^11.1.1",
     "yaml": "^2.8.3",
     "picomatch": "^4.0.4",
     "lodash": "^4.17.23",
-    "lodash-es": "^4.17.23",
-    "brace-expansion": "^5.0.8"
+    "lodash-es": "^4.17.23"
   },
   "lint-staged": {
     "*": [
-      "prettier --write"
+      "prettier --write --ignore-unknown"
     ]
   }
 }

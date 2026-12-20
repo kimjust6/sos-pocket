@@ -1,220 +1,185 @@
-"use client";
-
+import type { Metadata } from "next";
 import {
-  sampleResoleOrders,
-  sampleResoleShoes,
-} from "@/app/common/data/interfaces";
-import {
-  getMultiShoesByOrder,
-  getUserResoleOrdersByID,
-} from "@/app/common/services/resole-order.service";
-import { getOrderTotal } from "@/app/common/utils/helper-functions";
+  ExpandedOrderRecord,
+  getOrderTotals,
+  normalizeOrder,
+} from "@/lib/orders";
+import { BackLink } from "@/components/shared/back-link";
+import { formatShortDate } from "@/lib/utils";
+import { getRecordFileUrl } from "@/lib/media";
+import { getUserResoleOrdersByID } from "@/services/resole-order.service";
+import { OrderShoeItemRow } from "@/components/shared/order-shoe-item-row";
+import { PageContainer } from "@/components/shared/page-container";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import Image from "next/image";
-import { useEffect, useState } from "react";
+import { ArrowLeft, MapPin, Package } from "lucide-react";
+import Link from "next/link";
 
-import { useParams } from "next/navigation";
+interface OrderDetailsPageProps {
+  params: Promise<{ orderID: string }>;
+}
 
-const OrderDetails = () => {
-  const params = useParams<{ orderID: string }>();
-  const [shippingInfo, setShippingInfo] = useState(sampleResoleOrders);
-  const [shoeInfo, setShoeInfo] = useState<any[]>([sampleResoleShoes]);
-  const [orderItems, setOrderItems] = useState<any[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+export async function generateMetadata({
+  params,
+}: OrderDetailsPageProps): Promise<Metadata> {
+  const { orderID } = await params;
+  return {
+    title: `Order #${orderID}`,
+    robots: { index: false, follow: false },
+  };
+}
 
-  useEffect(() => {
-    const getShippingInfo = async () => {
-      // get order info
-      const resoleOrder = await getUserResoleOrdersByID(params.orderID);
+export default async function OrderDetailsPage({
+  params,
+}: OrderDetailsPageProps) {
+  const { orderID } = await params;
+  const res = await getUserResoleOrdersByID(orderID);
+  const order = res.success
+    ? normalizeOrder(res.data as ExpandedOrderRecord)
+    : null;
 
-      if (resoleOrder?.status === "success" && resoleOrder?.data) {
-        const order = resoleOrder.data;
-        const expandedAddress = order.expand?.shipping_address;
+  if (!order) {
+    return (
+      <div className="mx-auto flex min-h-[60vh] max-w-md items-center justify-center px-4">
+        <Card className="w-full text-center">
+          <CardHeader>
+            <CardTitle>Order Not Found</CardTitle>
+            <CardDescription>
+              We couldn&apos;t find an order with ID {orderID}.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Button asChild className="gap-2">
+              <Link href="/orders">
+                <ArrowLeft className="h-4 w-4" />
+                Back to Orders
+              </Link>
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
-        // Extract order items from expansion using the reverse relation name
-        // PocketBase expands reverse relations as "collectionName(relationField)" e.g. "order_items(order)"
-        const items = order.expand?.["order_items(order)"] || [];
-        setOrderItems(items);
-
-        // Map address fields (prefer expanded address if flat fields are empty)
-        const mappedOrder = {
-          ...order,
-          first_name: order.first_name || expandedAddress?.first_name || "",
-          last_name: order.last_name || expandedAddress?.last_name || "",
-          street_address:
-            order.street_address || expandedAddress?.street_line1 || "",
-          city: order.city || expandedAddress?.city || "",
-          province: order.province || expandedAddress?.province || "",
-          postal_code: order.postal_code || expandedAddress?.postal_code || "",
-          country: order.country || expandedAddress?.country || "Canada",
-        };
-
-        setShippingInfo(mappedOrder);
-
-        // Handle shoes data
-        // If expanded, use it directly. If getting via helper, use that.
-        let shoes = order.expand?.shoes;
-
-        if (!shoes) {
-          const shoesList = await getMultiShoesByOrder([order]);
-          shoes = shoesList;
-        } else if (!Array.isArray(shoes)) {
-          shoes = [shoes];
-        }
-
-        setShoeInfo(shoes || []);
-      } else {
-        // Fallback or error state
-        setShippingInfo(sampleResoleOrders);
-        setShoeInfo([]);
-      }
-
-      setIsLoading(false);
-    };
-
-    getShippingInfo();
-  }, [params.orderID]);
+  const shoes = order.shoesList ?? [];
+  const { subtotal, shipping, tax, total } = getOrderTotals(order);
 
   return (
-    <section className="flex flex-col gap-6 p-6">
-      <Card>
-        <CardHeader>
-          <CardTitle>Shipping Details</CardTitle>
-        </CardHeader>
-        <CardContent className="capitalize gap-2">
-          <h2 className="font-semibold text-lg">Delivery Status</h2>
-          <p className="text-muted-foreground">{shippingInfo?.status}</p>
-          <Separator className="my-4" />
-          <h2 className="font-semibold text-lg">Delivery Method</h2>
-          <p className="text-muted-foreground">{shippingInfo?.delivery_type}</p>
+    <PageContainer>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <BackLink
+            href="/orders"
+            label="Back to My Orders"
+            className="mb-2 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+          />
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+            Order #{order.id}
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            Placed on {formatShortDate(order.created)}
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <Badge className="text-sm px-3 py-1">{order.statusLabel}</Badge>
+          {order.payment_status && (
+            <Badge variant="outline" className="text-sm px-3 py-1">
+              Payment: {order.payment_status}
+            </Badge>
+          )}
+        </div>
+      </div>
 
-          <Separator className="my-4" />
-          <h2 className="font-semibold text-lg">Delivery Address</h2>
-          <div className="text-muted-foreground">
-            <p>
-              {shippingInfo?.first_name} {shippingInfo?.last_name}
-            </p>
-            <p>{shippingInfo.street_address}</p>
-            <p>
-              {shippingInfo?.city}, {shippingInfo?.province}
-            </p>
-            <p className="uppercase">{shippingInfo?.postal_code}</p>
-          </div>
-
-          <Separator className="my-4" />
-          <div className="flex justify-between items-center">
-            <h2 className="font-semibold text-lg">Payment Status</h2>
-            <div
-              className={`px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase ${
-                shippingInfo?.payment_status?.toLowerCase() === "paid"
-                  ? "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
-                  : "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
-              }`}>
-              {shippingInfo?.payment_status || "Pending"}
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-      <Card>
-        <CardHeader>
-          <CardTitle>Order Summary</CardTitle>
-        </CardHeader>
-        <CardContent>
-          {/* <Image
-            src="https://i.imgur.com/C3bv3N5.jpg"
-            className=""
-            width={580}
-            height={580}
-            priority={true}
-            alt="shoe image"
-          /> */}
-
-          <section className="grid gap-6">
-            {shoeInfo &&
-              shoeInfo.map((shoe: any, index: number) => {
-                return (
-                  <div
-                    className="flex items-end justify-between text-sm"
-                    key={index}>
-                    <div>
-                      <h2 className="font-semibold text-lg capitalize">
-                        {shoe.manufacturer} {shoe.model}
-                      </h2>
-                      <span className="font-semibold">Size: </span>
-                      <span className="text-muted-foreground">{shoe.size}</span>
-                      <br />
-                      <span className="font-semibold">Status: </span>
-                      <span className="text-muted-foreground">
-                        {shoe.status}
-                      </span>
-                      <br />
-                      <span className="font-semibold">Service: </span>
-                      <span className="text-muted-foreground">
-                        {shoe.service_type}
-                      </span>
-                    </div>
-                    <span>${shoe?.price?.toFixed(2) ?? (0.0).toFixed(2)}</span>
-                  </div>
-                );
-              })}
-
-            {/* Order Items Section */}
-            {orderItems.length > 0 && (
-              <>
-                <Separator />
-                <div className="space-y-4">
-                  <h3 className="font-medium">Products</h3>
-                  {orderItems.map((item: any, idx: number) => (
-                    <div
-                      key={idx}
-                      className="flex justify-between items-start text-sm">
-                      <div>
-                        <p className="font-medium">{item.product_name}</p>
-                        <p className="text-slate-500">Qty: {item.quantity}</p>
-                      </div>
-                      <p>
-                        $
-                        {(
-                          (item.unit_price || 0) * (item.quantity || 1)
-                        ).toFixed(2)}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </>
-            )}
-
-            <Separator />
-            <div className="space-y-1.5 pt-2">
-              <div className="flex items-center justify-between text-muted-foreground text-sm">
-                <span>Subtotal</span>
-                <span>${shippingInfo?.subtotals?.toFixed(2) ?? "0.00"}</span>
-              </div>
-              <div className="flex items-center justify-between text-muted-foreground text-sm">
-                <span>Shipping</span>
-                <span>
-                  ${shippingInfo?.shipping_amount?.toFixed(2) ?? "0.00"}
-                </span>
-              </div>
-              <div className="flex items-center justify-between text-muted-foreground text-sm">
-                <span>Tax</span>
-                <span>${shippingInfo?.tax?.toFixed(2) ?? "0.00"}</span>
-              </div>
+      <div className="grid gap-6 md:grid-cols-2">
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-lg">
+              <MapPin className="h-4 w-4 text-primary" />
+              Shipping &amp; Delivery
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3 text-sm">
+            <div>
+              <p className="text-xs text-muted-foreground">Method</p>
+              <p className="font-medium">{order.delivery_type || "Shipping"}</p>
             </div>
             <Separator />
-            <div className="flex items-center justify-between">
-              <span className="font-medium">Total Price</span>
-              <span className="font-bold">
-                ${shippingInfo && getOrderTotal(shippingInfo).toFixed(2)}
-              </span>
+            <div>
+              <p className="text-xs text-muted-foreground">Address</p>
+              <p className="font-medium">
+                {order.first_name} {order.last_name}
+              </p>
+              <p className="text-muted-foreground">{order.street_address}</p>
+              <p className="text-muted-foreground">
+                {[order.city, order.province, order.postal_code]
+                  .filter(Boolean)
+                  .join(", ")}
+              </p>
+              <p className="text-muted-foreground">{order.country}</p>
             </div>
-          </section>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-lg">
+              <Package className="h-4 w-4 text-primary" />
+              Order Summary
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-2.5 text-sm">
+            <div className="flex justify-between">
+              <span className="text-muted-foreground">Subtotal</span>
+              <span>${subtotal.toFixed(2)}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-muted-foreground">Shipping</span>
+              <span>{shipping > 0 ? `$${shipping.toFixed(2)}` : "TBD"}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-muted-foreground">Tax</span>
+              <span>{tax > 0 ? `$${tax.toFixed(2)}` : "TBD"}</span>
+            </div>
+            <Separator />
+            <div className="flex justify-between text-base font-bold">
+              <span>Total</span>
+              <span>${total.toFixed(2)}</span>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg">
+            Shoes in This Order ({shoes.length})
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="divide-y">
+          {shoes.length === 0 ? (
+            <p className="py-4 text-sm text-muted-foreground">
+              No shoe items attached to this order.
+            </p>
+          ) : (
+            shoes.map((shoe, idx) => (
+              <OrderShoeItemRow
+                key={shoe.id || idx}
+                shoe={shoe}
+                imageUrl={getRecordFileUrl(shoe, shoe.image)}
+                badgeVariant="secondary"
+              />
+            ))
+          )}
         </CardContent>
       </Card>
-    </section>
+    </PageContainer>
   );
-};
-
-export default OrderDetails;
+}
